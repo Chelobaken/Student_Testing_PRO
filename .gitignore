@@ -62,3 +62,7 @@ backend/.env*
 
 # Portable distribution: Docker archives, model weights and local settings.
 /Система обучения и тестирования222/
+
+# Python
+__pycache__/
+*.pyc
