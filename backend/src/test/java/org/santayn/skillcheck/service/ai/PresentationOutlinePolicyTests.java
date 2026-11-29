@@ -17,7 +17,7 @@ class PresentationOutlinePolicyTests {
     @Test
     void russianShareCountsOnlyLetters() {
         assertThat(PresentationOutlineService.russianShare("Диаграммы классов UML")).isGreaterThan(0.7);
-        assertThat(PresentationOutlineService.russianShare("Seed Informatics Article")).isZero();
+        assertThat(PresentationOutlineService.russianShare("Phishing Awareness Basics")).isZero();
         assertThat(PresentationOutlineService.russianShare("123 — …")).isEqualTo(1.0);
     }
 
@@ -151,6 +151,101 @@ class PresentationOutlinePolicyTests {
         JsonNode image = outline.path("slides").get(0).path("image");
         assertThat(image.path("mode").asText()).isEqualTo("search");
         assertThat(image.path("query").asText()).isEqualTo("Отладка программ");
+    }
+
+    @Test
+    void markdownCopiedFromTheArticleIsRemovedFromSlideText() {
+        assertThat(PresentationOutlineService.cleanText("- различать `Error` и **проверяемые** исключения;"))
+                .isEqualTo("различать Error и проверяемые исключения;");
+        assertThat(PresentationOutlineService.cleanText("2. Сменить пароль")).isEqualTo("Сменить пароль");
+        assertThat(PresentationOutlineService.cleanText("• Срочность  и давление")).isEqualTo("Срочность и давление");
+        assertThat(PresentationOutlineService.cleanTitle("Что вы будете уметь после модуля:"))
+                .isEqualTo("Что вы будете уметь после модуля");
+        assertThat(PresentationOutlineService.cleanTitle("Как работает `GROUP BY`?")).isEqualTo("Как работает GROUP BY?");
+    }
+
+    @Test
+    void queriesAreRecognisedAsCodeButSentencesWithKeywordsAreNot() {
+        assertThat(PresentationOutlineService.looksLikeCode(
+                "Пример: SELECT c.segment, SUM(o.amount) FROM orders o JOIN customers c ON c.id = o.customer_id"))
+                .isTrue();
+        assertThat(PresentationOutlineService.looksLikeCode("INNER JOIN оставляет только совпавшие строки.")).isFalse();
+        assertThat(PresentationOutlineService.looksLikeCode("WHERE отбирает строки до группировки, а HAVING — после"))
+                .isFalse();
+    }
+
+    @Test
+    void tableIgnoredByTheModelIsInsertedAfterTheMatchingSlide() throws Exception {
+        String source = """
+                ## Текст статьи
+                ## Как измеряют качество
+                Текст.
+                ## Основные метрики
+                | Метрика | Что показывает |
+                |---|---|
+                | `CSAT` | Удовлетворённость |
+                | NPS | Лояльность |
+                ## Как работать с метриками
+                Текст.
+                """;
+        ObjectNode outline = outline("""
+                [{"layout": "bullets", "title": "Качество сервиса", "image": {"mode": "none"}},
+                 {"layout": "bullets", "title": "Метрики сервиса", "image": {"mode": "none"}},
+                 {"layout": "bullets", "title": "Работа с результатами", "image": {"mode": "none"}}]
+                """);
+
+        PresentationOutlineService.insertMissingTables(outline, source);
+
+        JsonNode table = outline.path("slides").get(2);
+        assertThat(outline.path("slides")).hasSize(4);
+        assertThat(table.path("layout").asText()).isEqualTo("table");
+        assertThat(table.path("title").asText()).isEqualTo("Основные метрики");
+        assertThat(table.path("table").path("rows").get(0).get(0).asText()).isEqualTo("CSAT");
+
+        PresentationOutlineService.insertMissingTables(outline, source);
+        assertThat(outline.path("slides")).as("таблица уже есть — второй раз не добавляется").hasSize(4);
+    }
+
+    @Test
+    void sectionTitleWithNothingAfterItIsDropped() throws Exception {
+        ObjectNode outline = outline("""
+                [{"layout": "section", "title": "Введение", "image": {"mode": "none"}},
+                 {"layout": "section", "title": "Основы", "image": {"mode": "none"}},
+                 {"layout": "bullets", "title": "Тезисы", "image": {"mode": "none"}},
+                 {"layout": "section", "title": "Рекомендации", "image": {"mode": "none"}}]
+                """);
+
+        PresentationOutlineService.dropDanglingSections(outline);
+
+        List<String> titles = new ArrayList<>();
+        outline.path("slides").forEach(slide -> titles.add(slide.path("title").asText()));
+        assertThat(titles).containsExactly("Основы", "Тезисы");
+    }
+
+    @Test
+    void untranslatedImageQueriesDoNotReachTheImageBank() throws Exception {
+        ObjectNode outline = outline("""
+                [{"layout": "bullets", "title": "Фишинг", "image": {"mode": "search", "query": "Признаки фишинга"}},
+                 {"layout": "bullets", "title": "Пароли", "image": {"mode": "search", "query": "password manager"}}]
+                """);
+
+        PresentationOutlineService.dropUntranslatedImageQueries(outline);
+
+        assertThat(modes(outline)).containsExactly("none", "search");
+    }
+
+    @Test
+    void autoPickedImageMustMatchEveryWordOfATwoWordQuery() {
+        ImageSearchService.FoundImage model = found("File:Woman posing at the office door, click 2.jpg");
+        ImageSearchService.FoundImage phishing = found("File:Phishing email example.png");
+
+        assertThat(ImageSearchService.matchesQuery(model, "actions after clicking link")).isFalse();
+        assertThat(ImageSearchService.matchesQuery(phishing, "phishing email")).isTrue();
+        assertThat(ImageSearchService.matchesQuery(phishing, "phishing")).as("одного слова мало").isFalse();
+        assertThat(ImageSearchService.matchesQuery(phishing, "phishing website")).isFalse();
+        assertThat(ImageSearchService.matchesQuery(found("File:Oak table with joined legs, 1700s.jpg"), "table join"))
+                .as("слова не рядом — не та картинка").isFalse();
+        assertThat(ImageSearchService.matchesQuery(found("File:SQL table join diagram.svg"), "table join")).isTrue();
     }
 
     private ObjectNode outline(String slides) throws Exception {

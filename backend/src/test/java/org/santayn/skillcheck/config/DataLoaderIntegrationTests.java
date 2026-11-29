@@ -82,45 +82,45 @@ class DataLoaderIntegrationTests {
     @Test
     void seedsConsistentSkillToAssessmentChains() {
         assertSeedChain(new SeedChain(
-                "Informatics",
-                "PI-201",
+                "Информационная безопасность",
+                "IT-DEV",
                 "mentor",
                 "employee",
-                "Seed Informatics Template",
-                "Seed Informatics Version",
-                "seed-informatics-article",
-                "Seed Informatics Topic",
-                "Seed Informatics Assessment",
+                "Кибергигиена для сотрудников",
+                "Кибергигиена — 2026",
+                "infosec-phishing",
+                "Фишинг и защита учётных записей",
+                "Ассессмент: кибергигиена",
                 1,
                 1,
                 2026,
                 "2.00"
         ));
         assertSeedChain(new SeedChain(
-                "Databases",
-                "PI-202",
+                "SQL и анализ данных",
+                "IT-DATA",
                 "mentor2",
                 "employee2",
-                "Seed Databases Template",
-                "Seed Databases Version",
-                "seed-databases-article",
-                "Seed Databases Topic",
-                "Seed Databases Assessment",
+                "SQL для аналитиков",
+                "SQL для аналитиков — 2026",
+                "sql-select",
+                "Запросы SELECT и агрегация",
+                "Ассессмент: SQL для отчётов",
                 1,
                 2,
                 2026,
                 "2.50"
         ));
         assertSeedChain(new SeedChain(
-                "Algorithms",
-                "IS-301",
+                "Клиентский сервис",
+                "CX-SUPPORT",
                 "mentor3",
                 "employee3",
-                "Seed Algorithms Template",
-                "Seed Algorithms Version",
-                "seed-algorithms-article",
-                "Seed Algorithms Topic",
-                "Seed Algorithms Assessment",
+                "Стандарты работы с клиентами",
+                "Стандарты сервиса — 2026",
+                "service-standards",
+                "Стандарты и метрики сервиса",
+                "Ассессмент: клиентский сервис",
                 2,
                 1,
                 2026,
@@ -130,45 +130,33 @@ class DataLoaderIntegrationTests {
 
     @Test
     void seededAssessmentsAreVisibleOnlyThroughTheirOwnSkills() {
-        assertSkillAssessments("Informatics", List.of("Seed Informatics Assessment"));
-        assertSkillAssessments("Databases", List.of("Seed Databases Assessment"));
-        assertSkillAssessments("Algorithms", List.of("Seed Algorithms Assessment"));
+        assertSkillAssessments("Информационная безопасность", List.of("Ассессмент: кибергигиена"));
+        assertSkillAssessments("SQL и анализ данных", List.of("Ассессмент: SQL для отчётов"));
+        assertSkillAssessments("Клиентский сервис", List.of("Ассессмент: клиентский сервис"));
     }
 
     @Test
     void seededMentorsHaveOneActiveSkillEach() {
-        assertActiveMentorSkills("mentor", List.of("Informatics"));
-        assertActiveMentorSkills("mentor2", List.of("Databases"));
-        assertActiveMentorSkills("mentor3", List.of("Algorithms"));
+        assertActiveMentorSkills("mentor", List.of("Информационная безопасность"));
+        assertActiveMentorSkills("mentor2", List.of("SQL и анализ данных"));
+        assertActiveMentorSkills("mentor3", List.of("Клиентский сервис"));
     }
 
     @Test
-    void rerunRetiresObsoleteSeedMentorSkillMemberships() {
-        Skill informatics = skillRepository.findByName("Informatics").orElseThrow();
-        Skill databases = skillRepository.findByName("Databases").orElseThrow();
-        User mentor = userRepository.findByLogin("mentor").orElseThrow();
-        User mentor2 = userRepository.findByLogin("mentor2").orElseThrow();
+    void seededArticlesHaveTextAndRerunDoesNotDuplicateData() {
+        long articles = articleRepository.count();
+        long assessments = assessmentRepository.count();
+        long questions = questionRepository.count();
 
-        SkillMembership obsoleteMentorDatabases = membershipService.addSkillMember(
-                databases.getId(),
-                mentor.getPersonId(),
-                1,
-                "Seed mentor assignment for Databases."
-        );
-        SkillMembership obsoleteMentor2Informatics = membershipService.addSkillMember(
-                informatics.getId(),
-                mentor2.getPersonId(),
-                1,
-                "Seed secondary mentor assignment for Informatics."
-        );
+        assertThat(articleRepository.findAll())
+                .hasSize(6)
+                .allSatisfy(article -> assertThat(article.getBody()).isNotBlank().contains("## "));
 
         dataLoader.run();
 
-        assertThat(membershipService.getSkillMembership(obsoleteMentorDatabases.getId()).getRemovedAtUtc()).isNotNull();
-        assertThat(membershipService.getSkillMembership(obsoleteMentor2Informatics.getId()).getRemovedAtUtc()).isNotNull();
-        assertActiveMentorSkills("mentor", List.of("Informatics"));
-        assertActiveMentorSkills("mentor2", List.of("Databases"));
-        assertActiveMentorSkills("mentor3", List.of("Algorithms"));
+        assertThat(articleRepository.count()).isEqualTo(articles);
+        assertThat(assessmentRepository.count()).isEqualTo(assessments);
+        assertThat(questionRepository.count()).isEqualTo(questions);
     }
 
     private void assertSeedChain(SeedChain expected) {
@@ -176,7 +164,7 @@ class DataLoaderIntegrationTests {
         Team team = teamRepository.findByCode(expected.teamCode()).orElseThrow();
         User mentor = userRepository.findByLogin(expected.mentorLogin()).orElseThrow();
         User employee = userRepository.findByLogin(expected.employeeLogin()).orElseThrow();
-        MentoringLoadType loadType = mentoringLoadTypeRepository.findByName("Main workload").orElseThrow();
+        MentoringLoadType loadType = mentoringLoadTypeRepository.findByName("Основная нагрузка").orElseThrow();
 
         assertThat(departmentSkillRepository.existsByDepartmentIdAndSkillId(team.getDepartmentId(), skill.getId()))
                 .as("team department is linked to skill")

@@ -192,7 +192,8 @@ public class PptxPresentationBuilder {
         double boxWidth = (WIDTH - 2 * MARGIN - (count - 1) * (arrow + 2 * gap)) / count;
         double y = 200;
         double height = 170;
-        int fontSize = count > 4 ? 14 : 17;
+        int longest = steps.stream().mapToInt(String::length).max().orElse(0);
+        int fontSize = longest > 90 ? 12 : longest > 60 || count > 4 ? 14 : 17;
         for (int index = 0; index < count; index++) {
             double x = MARGIN + index * (boxWidth + arrow + 2 * gap);
             XSLFAutoShape box = slide.createAutoShape();
@@ -230,7 +231,7 @@ public class PptxPresentationBuilder {
             }
             rows.add(cells);
         });
-        int fontSize = rows.size() <= 4 ? 16 : rows.size() <= 6 ? 14 : 12;
+        int fontSize = rows.size() <= 4 ? 18 : rows.size() <= 6 ? 15 : 13;
         double width = WIDTH - 2 * MARGIN;
         // createTable(строк, столбцов) заполняет и сетку столбцов (tblGrid): без неё PowerPoint
         // считает файл повреждённым.
@@ -242,7 +243,7 @@ public class PptxPresentationBuilder {
         for (int i = 0; i < columns.size(); i++) {
             shape.setColumnWidth(i, width / columns.size());
         }
-        shape.setAnchor(new Rectangle2D.Double(MARGIN, 136, width, 40.0 * (rows.size() + 1)));
+        shape.setAnchor(new Rectangle2D.Double(MARGIN, 136, width, (fontSize + 30.0) * (rows.size() + 1)));
     }
 
     private static void fillTableRow(XSLFTable table, int rowIndex, List<String> cells, Color fill, Color color,
@@ -271,8 +272,14 @@ public class PptxPresentationBuilder {
         if (items.isEmpty()) {
             return;
         }
+        // Мало текста — крупнее шрифт: два-три коротких тезиса мелким кеглем оставляют пустым
+        // почти весь слайд. В узкой колонке рядом с картинкой кегль ограничен, чтобы текст влез.
         int totalLength = items.stream().mapToInt(String::length).sum();
-        int fontSize = totalLength > 520 ? 15 : totalLength > 380 ? 17 : totalLength > 240 ? 19 : 22;
+        int fontSize = totalLength > 520 ? 15 : totalLength > 380 ? 17 : totalLength > 240 ? 20
+                : totalLength > 140 ? 24 : 28;
+        if (width < WIDTH - 2 * MARGIN - 1) {
+            fontSize = Math.min(fontSize, totalLength > 240 ? 18 : 22);
+        }
         XSLFTextBox box = slide.createTextBox();
         box.setAnchor(new Rectangle2D.Double(x, y, width, height));
         box.setWordWrap(true);

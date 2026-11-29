@@ -379,7 +379,7 @@ class AccessibilityUiTests(private val design: DesignTheme) {
     @Test
     fun employeeHomePassesAtf() {
         val home = EmployeeHome(
-            contextLine = "ПИ-201 · Информационные системы",
+            contextLine = "Команда разработки · ИТ-департамент",
             skills = listOf(
                 SkillItem(1, "Информатика", "Устройство компьютера и основы алгоритмов", null),
                 SkillItem(2, "Базы данных", null, null),

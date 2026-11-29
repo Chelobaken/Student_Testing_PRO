@@ -22,10 +22,10 @@ EMPLOYEE_FILE = OUT / "employee.json"
 
 ARTICLE_TITLE = "AI local test"
 ASSESSMENT_TITLE = "AI local test"
-TOPIC_ID = 1          # «Seed Informatics Topic»
+TOPIC_ID = 1          # «Фишинг и защита учётных записей»
 SKILL_ID = 1
-SKILL_MEMBERSHIP_ID = 1   # наставник mentor ↔ навык Informatics
-MENTORING_ASSIGNMENT_ID = 1   # наставник mentor ↔ команда PI-201
+SKILL_MEMBERSHIP_ID = 1   # наставник mentor ↔ навык «Информационная безопасность»
+MENTORING_ASSIGNMENT_ID = 1   # наставник mentor ↔ команда IT-DEV
 TEAM_ID = 1
 
 sys.stdout.reconfigure(encoding="utf-8")

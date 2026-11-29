@@ -253,12 +253,15 @@ BEGIN
     END IF;
 
     IF to_regclass('public."MentoringLoadTypes"') IS NOT NULL THEN
-        UPDATE "MentoringLoadTypes" SET "Name" = 'Theory', "Description" = 'Theory sessions'
-        WHERE "Name" = 'Lecture' AND NOT EXISTS (SELECT 1 FROM "MentoringLoadTypes" WHERE "Name" = 'Theory');
-        UPDATE "MentoringLoadTypes" SET "Name" = 'Workshop', "Description" = 'Workshop sessions'
-        WHERE "Name" = 'Laboratory' AND NOT EXISTS (SELECT 1 FROM "MentoringLoadTypes" WHERE "Name" = 'Workshop');
-        UPDATE "MentoringLoadTypes" SET "Description" = 'Practice sessions'
-        WHERE "Name" = 'Practice' AND "Description" = 'Practice classes';
+        UPDATE "MentoringLoadTypes" t SET "Name" = m.new_name, "Description" = m.description
+        FROM (VALUES
+            ('Lecture', 'Теория', 'Теоретические занятия'),
+            ('Practice', 'Практика', 'Практические занятия'),
+            ('Laboratory', 'Воркшоп', 'Воркшопы и разбор кейсов'),
+            ('Main workload', 'Основная нагрузка', 'Основная нагрузка наставника по навыку.')
+        ) AS m(old_name, new_name, description)
+        WHERE t."Name" = m.old_name
+          AND NOT EXISTS (SELECT 1 FROM "MentoringLoadTypes" x WHERE x."Name" = m.new_name);
     END IF;
 
     IF to_regclass('public."AiEngineSettings"') IS NOT NULL THEN
@@ -269,17 +272,5 @@ BEGIN
         UPDATE "AiJobs" SET "Type" = 'ARTICLE_SCAN' WHERE "Type" = 'LECTURE_SCAN';
     END IF;
 
-    -- Демо-данные DataLoader находит по этим ключам: без замены он создал бы дубликаты.
-    IF to_regclass('public."CourseArticles"') IS NOT NULL THEN
-        UPDATE "CourseArticles" a SET "ContentFolderKey" = replace(a."ContentFolderKey", '-lecture', '-article')
-        WHERE a."ContentFolderKey" IN ('seed-informatics-lecture', 'seed-databases-lecture', 'seed-algorithms-lecture')
-          AND NOT EXISTS (SELECT 1 FROM "CourseArticles" x
-                          WHERE x."ContentFolderKey" = replace(a."ContentFolderKey", '-lecture', '-article'));
-    END IF;
-    IF to_regclass('public."Assessments"') IS NOT NULL THEN
-        UPDATE "Assessments" t SET "Title" = replace(t."Title", ' Test', ' Assessment')
-        WHERE t."Title" IN ('Seed Informatics Test', 'Seed Databases Test', 'Seed Algorithms Test')
-          AND NOT EXISTS (SELECT 1 FROM "Assessments" x WHERE x."Title" = replace(t."Title", ' Test', ' Assessment'));
-    END IF;
 END
 $migration$;

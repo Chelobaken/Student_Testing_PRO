@@ -58,27 +58,32 @@ public class ImageSearchService {
     }
 
     /**
-     * Похожа ли находка на то, что искали: в названии файла есть не меньше половины значимых слов
-     * запроса (сравнение по первым 5 буквам, чтобы «diagrams» совпадало с «diagram»). Нужна для
-     * автоподбора картинок — при ручном выборе наставник видит все находки.
+     * Похожа ли находка на то, что искали: в запросе не меньше двух значимых слов и все они есть
+     * в названии файла (сравнение по первым 5 буквам, чтобы «diagrams» совпадало с «diagram»).
+     * Совпадения половины слов мало: на «actions after clicking link» находилось фото модели
+     * («Linkedin … click»). Нужна для автоподбора — при ручном выборе наставник видит все находки.
      */
     public static boolean matchesQuery(FoundImage image, String query) {
         String title = image.title() == null ? "" : image.title().toLowerCase(java.util.Locale.ROOT);
-        int words = 0;
-        int matched = 0;
+        List<String> stems = new ArrayList<>();
         for (String word : query.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
             if (word.length() >= 4 && !STOP_WORDS.contains(word)) {
-                words++;
-                if (title.contains(word.substring(0, Math.min(word.length(), 5)))) {
-                    matched++;
-                }
+                stems.add(java.util.regex.Pattern.quote(word.substring(0, Math.min(word.length(), 5))));
             }
         }
-        return matched > 0 && 2 * matched >= words;
+        if (stems.size() < 2) {
+            return false;
+        }
+        // Слова запроса должны стоять в названии рядом и по порядку, как фраза: иначе на «table join»
+        // находится старинный стол «Table with joined legs».
+        String phrase = "(?<![\\p{L}\\p{N}])" + String.join("[\\p{L}\\p{N}]*[^\\p{L}\\p{N}]+", stems);
+        return java.util.regex.Pattern.compile(phrase).matcher(title).find();
     }
 
     private static final java.util.Set<String> STOP_WORDS = java.util.Set.of(
-            "with", "from", "into", "that", "this", "their", "about", "using", "used", "based", "image", "photo");
+            "with", "from", "into", "that", "this", "their", "about", "using", "used", "based", "image", "photo",
+            "after", "before", "what", "when", "explanation", "concept", "example", "examples", "types",
+            "methods", "overview", "basics", "process", "actions", "illustration");
 
     public boolean isAvailable() {
         return properties.getImages().isSearchEnabled();

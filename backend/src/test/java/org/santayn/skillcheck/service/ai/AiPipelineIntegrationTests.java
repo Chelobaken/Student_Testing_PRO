@@ -282,7 +282,7 @@ class AiPipelineIntegrationTests {
         SERVER.respond(request -> LoopbackAiServer.Response.ok(LoopbackAiServer.chat(
                 SERVER.requests().size() <= 1
                         ? """
-                        {"title": "Seed Informatics Article", "slides": [
+                        {"title": "Software Specification Basics", "slides": [
                           {"layout": "bullets", "title": "UML Models", "bullets": ["Usage model", "Logical model"],
                            "image": {"mode": "search", "query": "uml diagram"}}]}
                         """
@@ -299,7 +299,7 @@ class AiPipelineIntegrationTests {
 
         assertThat(SERVER.requests()).hasSize(2);
         assertThat(SERVER.requests().get(0).body()).contains("кратко").contains("не нужны");
-        assertThat(SERVER.requests().get(1).body()).contains("Переведи").contains("Seed Informatics");
+        assertThat(SERVER.requests().get(1).body()).contains("Переведи").contains("Software Specification");
         assertThat(outline.path("title").asText()).isEqualTo("Спецификация ПО");
         assertThat(outline.path("slides").get(0).path("title").asText()).isEqualTo("Модели UML");
         assertThat(outline.path("slides").get(0).path("image").path("mode").asText()).isEqualTo("none");

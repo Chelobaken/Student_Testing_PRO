@@ -61,7 +61,7 @@ def logout():
 
 
 def open_assessment_as_employee():
-    phone.tap("Informatics", wait=15)
+    phone.tap("Информационная безопасность", wait=15)
     phone.tap("Статьи")
     phone.tap(ARTICLE_TITLE, wait=15)
     phone.tap("Пройти ассессмент", wait=15)

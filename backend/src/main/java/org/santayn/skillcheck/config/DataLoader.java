@@ -1,5 +1,11 @@
 package org.santayn.skillcheck.config;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.StreamUtils;
 import lombok.RequiredArgsConstructor;
 import org.santayn.skillcheck.models.course.CourseTemplate;
 import org.santayn.skillcheck.models.course.CourseVersion;
@@ -88,29 +94,29 @@ public class DataLoader implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        createRoleIfNotExists("USER", "Default authenticated user");
-        createRoleIfNotExists("EMPLOYEE", "Employee");
-        createRoleIfNotExists("MENTOR", "Mentor");
-        createRoleIfNotExists("ADMIN", "Administrator");
+        createRoleIfNotExists("USER", "Пользователь");
+        createRoleIfNotExists("EMPLOYEE", "Сотрудник");
+        createRoleIfNotExists("MENTOR", "Наставник");
+        createRoleIfNotExists("ADMIN", "Администратор");
 
-        createPermissionIfNotExists("users.read", "Read users");
-        createPermissionIfNotExists("users.write", "Manage users");
-        createPermissionIfNotExists("roles.manage", "Manage roles and permissions");
-        createPermissionIfNotExists("people.read", "Read people");
-        createPermissionIfNotExists("people.write", "Manage people");
-        createPermissionIfNotExists("org.manage", "Manage departments, teams, skills and memberships");
-        createPermissionIfNotExists("courses.manage", "Manage course templates, versions and articles");
-        createPermissionIfNotExists("mentoring.manage", "Manage mentoring assignments and enrollments");
-        createPermissionIfNotExists("assessments.manage", "Manage assessments and assignments");
-        createPermissionIfNotExists("questions.manage", "Manage assessment questions and options");
-        createPermissionIfNotExists("assessments.take", "Take assigned assessments");
-        createPermissionIfNotExists("articles.read", "Read assigned articles");
-        createPermissionIfNotExists("ai.usage.read", "View AI usage reports");
-        createPermissionIfNotExists("ai.settings.manage", "Choose AI engines (external API or own models)");
+        createPermissionIfNotExists("users.read", "Просмотр пользователей");
+        createPermissionIfNotExists("users.write", "Управление пользователями");
+        createPermissionIfNotExists("roles.manage", "Управление ролями и правами");
+        createPermissionIfNotExists("people.read", "Просмотр сотрудников");
+        createPermissionIfNotExists("people.write", "Управление карточками сотрудников");
+        createPermissionIfNotExists("org.manage", "Управление департаментами, командами, навыками и участниками");
+        createPermissionIfNotExists("courses.manage", "Управление курсами, версиями и статьями");
+        createPermissionIfNotExists("mentoring.manage", "Управление назначениями наставников");
+        createPermissionIfNotExists("assessments.manage", "Управление ассессментами и их назначением");
+        createPermissionIfNotExists("questions.manage", "Управление вопросами ассессментов");
+        createPermissionIfNotExists("assessments.take", "Прохождение назначенных ассессментов");
+        createPermissionIfNotExists("articles.read", "Чтение назначенных статей");
+        createPermissionIfNotExists("ai.usage.read", "Просмотр расхода ИИ");
+        createPermissionIfNotExists("ai.settings.manage", "Выбор движка ИИ (внешний API или собственные модели)");
 
-        createMentoringLoadTypeIfNotExists("Theory", "Theory sessions");
-        createMentoringLoadTypeIfNotExists("Practice", "Practice sessions");
-        createMentoringLoadTypeIfNotExists("Workshop", "Workshop sessions");
+        createMentoringLoadTypeIfNotExists("Теория", "Теоретические занятия");
+        createMentoringLoadTypeIfNotExists("Практика", "Практические занятия");
+        createMentoringLoadTypeIfNotExists("Воркшоп", "Воркшопы и разбор кейсов");
 
         assignPermissions("ADMIN",
                 "users.read",
@@ -140,15 +146,15 @@ public class DataLoader implements CommandLineRunner {
         );
         assignPermissions("EMPLOYEE", "assessments.take", "articles.read");
 
-        createUserIfNotExists("employee", "employee1", "Employee", "User", "employee@example.local", "+10000000001", "EMPLOYEE");
-        createUserIfNotExists("employee2", "employee2", "Employee", "Second", "employee2@example.local", "+10000000004", "EMPLOYEE");
-        createUserIfNotExists("employee3", "employee3", "Employee", "Third", "employee3@example.local", "+10000000006", "EMPLOYEE");
-        createUserIfNotExists("mentor", "mentor1", "Mentor", "User", "mentor@example.local", "+10000000002", "MENTOR");
-        createUserIfNotExists("mentor2", "mentor2", "Mentor", "Second", "mentor2@example.local", "+10000000005", "MENTOR");
-        createUserIfNotExists("mentor3", "mentor3", "Mentor", "Third", "mentor3@example.local", "+10000000007", "MENTOR");
-        createUserIfNotExists("admin", "admin123", "Admin", "User", "admin@example.local", "+10000000003", "ADMIN");
+        createUserIfNotExists("employee", "employee1", "Анна", "Смирнова", "anna.smirnova@example.local", "+70000000001", "EMPLOYEE");
+        createUserIfNotExists("employee2", "employee2", "Илья", "Кузнецов", "ilya.kuznetsov@example.local", "+70000000004", "EMPLOYEE");
+        createUserIfNotExists("employee3", "employee3", "Мария", "Волкова", "maria.volkova@example.local", "+70000000006", "EMPLOYEE");
+        createUserIfNotExists("mentor", "mentor1", "Дмитрий", "Орлов", "dmitry.orlov@example.local", "+70000000002", "MENTOR");
+        createUserIfNotExists("mentor2", "mentor2", "Екатерина", "Соколова", "ekaterina.sokolova@example.local", "+70000000005", "MENTOR");
+        createUserIfNotExists("mentor3", "mentor3", "Павел", "Морозов", "pavel.morozov@example.local", "+70000000007", "MENTOR");
+        createUserIfNotExists("admin", "admin123", "Ольга", "Лебедева", "admin@example.local", "+70000000003", "ADMIN");
 
-        seedOrgDefaults();
+        seedDemoOrganization();
     }
 
     private void createRoleIfNotExists(String roleName, String description) {
@@ -181,328 +187,372 @@ public class DataLoader implements CommandLineRunner {
         }
     }
 
-    private void seedOrgDefaults() {
-        Department softwareEngineering = createDepartmentIfNotExists(
-                "PI",
-                "Software Engineering",
-                "Seed department for core org flows."
+    /** Демонстрационная компания: три департамента, четыре команды, три навыка с курсами и ассессментами. */
+    private void seedDemoOrganization() {
+        Department it = createDepartmentIfNotExists(
+                "IT",
+                "ИТ-департамент",
+                "Разработка, инфраструктура и аналитика данных."
         );
-        Department informationSystems = createDepartmentIfNotExists(
-                "IS",
-                "Information Systems",
-                "Seed department with a separate team and skill mapping."
+        Department customerCare = createDepartmentIfNotExists(
+                "CX",
+                "Департамент клиентского сервиса",
+                "Поддержка клиентов и контроль качества обслуживания."
         );
-        Department appliedAi = createDepartmentIfNotExists(
-                "AI",
-                "Applied AI",
-                "Seed department for a third org branch."
-        );
-
-        Team team201 = createTeamIfNotExists("PI-201", "PI-201", softwareEngineering.getId());
-        Team team202 = createTeamIfNotExists("PI-202", "PI-202", softwareEngineering.getId());
-        Team team301 = createTeamIfNotExists("IS-301", "IS-301", informationSystems.getId());
-        createTeamIfNotExists("AI-401", "AI-401", appliedAi.getId());
-
-        Skill informatics = createSkillIfNotExists(
-                "Informatics",
-                "Seed skill for introductory computer science content."
-        );
-        Skill databases = createSkillIfNotExists(
-                "Databases",
-                "Seed skill for relational database content."
-        );
-        Skill algorithms = createSkillIfNotExists(
-                "Algorithms",
-                "Seed skill for algorithmic thinking and complexity."
+        Department operations = createDepartmentIfNotExists(
+                "OPS",
+                "Операционный департамент",
+                "HR, онбординг и внутренние процессы компании."
         );
 
-        ensureDepartmentSkill(softwareEngineering.getId(), informatics.getId());
-        ensureDepartmentSkill(softwareEngineering.getId(), databases.getId());
-        ensureDepartmentSkill(informationSystems.getId(), databases.getId());
-        ensureDepartmentSkill(informationSystems.getId(), algorithms.getId());
-        ensureDepartmentSkill(appliedAi.getId(), informatics.getId());
-        ensureDepartmentSkill(appliedAi.getId(), algorithms.getId());
+        Team development = createTeamIfNotExists("IT-DEV", "Команда разработки", it.getId());
+        Team analytics = createTeamIfNotExists("IT-DATA", "Команда аналитики данных", it.getId());
+        Team support = createTeamIfNotExists("CX-SUPPORT", "Команда поддержки клиентов", customerCare.getId());
+        createTeamIfNotExists("OPS-HR", "Команда HR и онбординга", operations.getId());
 
-        User mentor1 = requireUser("mentor");
-        User mentor2 = requireUser("mentor2");
-        User mentor3 = requireUser("mentor3");
-        User employee1 = requireUser("employee");
-        User employee2 = requireUser("employee2");
-        User employee3 = requireUser("employee3");
+        Skill security = createSkillIfNotExists(
+                "Информационная безопасность",
+                "Кибергигиена для всех сотрудников: фишинг, пароли, двухфакторная аутентификация."
+        );
+        Skill sql = createSkillIfNotExists(
+                "SQL и анализ данных",
+                "Запросы к реляционным базам данных для отчётов и аналитики."
+        );
+        Skill customerService = createSkillIfNotExists(
+                "Клиентский сервис",
+                "Стандарты общения с клиентами, работа с возражениями и метрики качества."
+        );
 
-        SkillMembership mentorInformatics = ensureSkillMembership(
-                informatics.getId(),
-                mentor1.getPersonId(),
+        ensureDepartmentSkill(it.getId(), security.getId());
+        ensureDepartmentSkill(it.getId(), sql.getId());
+        ensureDepartmentSkill(customerCare.getId(), customerService.getId());
+        ensureDepartmentSkill(customerCare.getId(), security.getId());
+        ensureDepartmentSkill(operations.getId(), security.getId());
+
+        User securityMentor = requireUser("mentor");
+        User sqlMentor = requireUser("mentor2");
+        User serviceMentor = requireUser("mentor3");
+
+        SkillMembership securityMembership = ensureSkillMembership(
+                security.getId(),
+                securityMentor.getPersonId(),
                 MEMBERSHIP_ROLE_MENTOR,
-                "Seed mentor assignment for Informatics."
+                "Наставник по информационной безопасности."
         );
-        SkillMembership mentorDatabases = ensureSkillMembership(
-                databases.getId(),
-                mentor2.getPersonId(),
+        SkillMembership sqlMembership = ensureSkillMembership(
+                sql.getId(),
+                sqlMentor.getPersonId(),
                 MEMBERSHIP_ROLE_MENTOR,
-                "Seed mentor assignment for Databases."
+                "Наставник по SQL и анализу данных."
         );
-        SkillMembership mentorAlgorithms = ensureSkillMembership(
-                algorithms.getId(),
-                mentor3.getPersonId(),
+        SkillMembership serviceMembership = ensureSkillMembership(
+                customerService.getId(),
+                serviceMentor.getPersonId(),
                 MEMBERSHIP_ROLE_MENTOR,
-                "Seed mentor assignment for Algorithms."
+                "Наставник по клиентскому сервису."
         );
 
-        TeamMembership employeeTeam201 = ensureTeamMembership(
-                team201.getId(),
-                employee1.getPersonId(),
+        TeamMembership developerMembership = ensureTeamMembership(
+                development.getId(),
+                requireUser("employee").getPersonId(),
                 MEMBERSHIP_ROLE_EMPLOYEE,
-                "Seed team membership for PI-201."
+                "Разработчик."
         );
-        TeamMembership employeeTeam202 = ensureTeamMembership(
-                team202.getId(),
-                employee2.getPersonId(),
+        TeamMembership analystMembership = ensureTeamMembership(
+                analytics.getId(),
+                requireUser("employee2").getPersonId(),
                 MEMBERSHIP_ROLE_EMPLOYEE,
-                "Seed team membership for PI-202."
+                "Аналитик данных."
         );
-        TeamMembership employeeTeam301 = ensureTeamMembership(
-                team301.getId(),
-                employee3.getPersonId(),
+        TeamMembership supportMembership = ensureTeamMembership(
+                support.getId(),
+                requireUser("employee3").getPersonId(),
                 MEMBERSHIP_ROLE_EMPLOYEE,
-                "Seed team membership for IS-301."
+                "Специалист поддержки."
         );
 
-        MentoringLoadType defaultLoadType = ensureMentoringLoadType(
-                "Main workload",
-                "System load type for seeded assignments."
+        MentoringLoadType mainLoadType = ensureMentoringLoadType(
+                "Основная нагрузка",
+                "Основная нагрузка наставника по навыку."
         );
+        ensureSkillLoadType(securityMembership.getId(), mainLoadType.getId());
+        ensureSkillLoadType(sqlMembership.getId(), mainLoadType.getId());
+        ensureSkillLoadType(serviceMembership.getId(), mainLoadType.getId());
 
-        ensureSkillLoadType(mentorInformatics.getId(), defaultLoadType.getId());
-        ensureSkillLoadType(mentorDatabases.getId(), defaultLoadType.getId());
-        ensureSkillLoadType(mentorAlgorithms.getId(), defaultLoadType.getId());
-
-        retireSeedSkillMembershipIfExists(
-                databases.getId(),
-                mentor1.getPersonId(),
-                "Seed mentor assignment for Databases."
-        );
-        retireSeedSkillMembershipIfExists(
-                informatics.getId(),
-                mentor2.getPersonId(),
-                "Seed secondary mentor assignment for Informatics."
-        );
-
-        seedMentoringFlow(
-                informatics,
-                mentorInformatics,
-                employeeTeam201,
-                defaultLoadType,
-                "Seed Informatics Template",
-                "Seed Informatics Version",
-                "Seed Informatics Article",
-                "seed-informatics-article",
-                "Seed Informatics Topic",
-                "Seed Informatics Assessment",
-                "Seed informatics assessment.",
-                "What does CPU stand for?",
-                "Central Processing Unit",
-                "Which device stores data permanently?",
-                "RAM",
-                "SSD",
-                "CPU",
-                team201.getId(),
+        seedMentoringFlow(new SeedFlow(
+                security,
+                securityMembership,
+                developerMembership,
+                development.getId(),
+                mainLoadType,
+                "Кибергигиена для сотрудников",
+                "Кибергигиена — 2026",
+                "Базовые правила информационной безопасности для всех сотрудников компании.",
+                List.of(
+                        new SeedArticle("infosec-phishing", "Фишинг: как распознать опасное письмо",
+                                "Признаки фишинга, проверка писем и действия при ошибке."),
+                        new SeedArticle("infosec-passwords", "Пароли и двухфакторная аутентификация",
+                                "Надёжные пароли, менеджер паролей и второй фактор.")
+                ),
+                "Фишинг и защита учётных записей",
+                "Ассессмент: кибергигиена",
+                "Проверка знаний по фишингу, паролям и двухфакторной аутентификации.",
+                "Что из перечисленного — главный признак фишингового письма?",
+                List.of(
+                        new SeedOption("Письмо пришло в рабочее время", false),
+                        new SeedOption("Срочная просьба ввести пароль по ссылке", true),
+                        new SeedOption("В письме есть подпись отправителя", false)
+                ),
+                "Выберите правильные действия, если вы ввели пароль на подозрительном сайте.",
+                List.of(
+                        new SeedOption("Сменить пароль", true),
+                        new SeedOption("Сообщить в службу информационной безопасности", true),
+                        new SeedOption("Подождать, вдруг ничего не случится", false),
+                        new SeedOption("Переслать письмо коллегам для проверки", false)
+                ),
+                List.of(
+                        new QuestionTypeSupport.MatchingPair(1, "Фишинг", "Поддельное письмо от имени доверенного отправителя"),
+                        new QuestionTypeSupport.MatchingPair(2, "Вишинг", "Мошеннический телефонный звонок"),
+                        new QuestionTypeSupport.MatchingPair(3, "2FA", "Второе подтверждение входа кроме пароля")
+                ),
+                "Почему нельзя использовать один пароль для работы и личных сайтов?",
+                "Утечка пароля с одного сайта откроет доступ ко всем системам с этим паролем.",
                 1,
                 1,
                 2026,
                 "2.00"
-        );
+        ));
 
-        seedMentoringFlow(
-                databases,
-                mentorDatabases,
-                employeeTeam202,
-                defaultLoadType,
-                "Seed Databases Template",
-                "Seed Databases Version",
-                "Seed Databases Article",
-                "seed-databases-article",
-                "Seed Databases Topic",
-                "Seed Databases Assessment",
-                "Seed databases assessment.",
-                "What does SQL stand for?",
-                "Structured Query Language",
-                "Which command reads rows from a table?",
-                "INSERT",
-                "SELECT",
-                "DELETE",
-                team202.getId(),
+        seedMentoringFlow(new SeedFlow(
+                sql,
+                sqlMembership,
+                analystMembership,
+                analytics.getId(),
+                mainLoadType,
+                "SQL для аналитиков",
+                "SQL для аналитиков — 2026",
+                "Запросы SELECT, фильтрация, агрегация и соединение таблиц для отчётов.",
+                List.of(
+                        new SeedArticle("sql-select", "Основы SELECT и фильтрация данных",
+                                "Структура запроса, условия WHERE и порядок выполнения."),
+                        new SeedArticle("sql-aggregation", "Агрегация, группировка и соединения",
+                                "COUNT, SUM, AVG, GROUP BY, HAVING и JOIN.")
+                ),
+                "Запросы SELECT и агрегация",
+                "Ассессмент: SQL для отчётов",
+                "Проверка навыков составления запросов для аналитических отчётов.",
+                "Какая часть запроса отбирает строки до группировки?",
+                List.of(
+                        new SeedOption("HAVING", false),
+                        new SeedOption("WHERE", true),
+                        new SeedOption("ORDER BY", false)
+                ),
+                "Выберите агрегатные функции SQL.",
+                List.of(
+                        new SeedOption("SUM", true),
+                        new SeedOption("COUNT", true),
+                        new SeedOption("LIKE", false),
+                        new SeedOption("BETWEEN", false)
+                ),
+                List.of(
+                        new QuestionTypeSupport.MatchingPair(1, "GROUP BY", "Разбивает строки на группы"),
+                        new QuestionTypeSupport.MatchingPair(2, "HAVING", "Фильтрует группы после агрегации"),
+                        new QuestionTypeSupport.MatchingPair(3, "LEFT JOIN", "Сохраняет все строки левой таблицы")
+                ),
+                "Как проверить, что поле не заполнено?",
+                "IS NULL",
                 1,
                 2,
                 2026,
                 "2.50"
-        );
+        ));
 
-        seedMentoringFlow(
-                algorithms,
-                mentorAlgorithms,
-                employeeTeam301,
-                defaultLoadType,
-                "Seed Algorithms Template",
-                "Seed Algorithms Version",
-                "Seed Algorithms Article",
-                "seed-algorithms-article",
-                "Seed Algorithms Topic",
-                "Seed Algorithms Assessment",
-                "Seed algorithms assessment.",
-                "What is the complexity of binary search?",
-                "O(log n)",
-                "Which structure follows FIFO?",
-                "Stack",
-                "Queue",
-                "Tree",
-                team301.getId(),
+        seedMentoringFlow(new SeedFlow(
+                customerService,
+                serviceMembership,
+                supportMembership,
+                support.getId(),
+                mainLoadType,
+                "Стандарты работы с клиентами",
+                "Стандарты сервиса — 2026",
+                "Первый ответ, тон общения, работа с возражениями и метрики качества сервиса.",
+                List.of(
+                        new SeedArticle("service-standards", "Стандарты обслуживания и работа с возражениями",
+                                "Первый ответ, тон общения, возражения и эскалация."),
+                        new SeedArticle("service-metrics", "Метрики качества сервиса: CSAT, NPS, FRT, FCR",
+                                "Как измеряют скорость, качество и лояльность.")
+                ),
+                "Стандарты и метрики сервиса",
+                "Ассессмент: клиентский сервис",
+                "Проверка знаний стандартов обслуживания и метрик качества.",
+                "Какая метрика показывает готовность клиента рекомендовать компанию?",
+                List.of(
+                        new SeedOption("FRT", false),
+                        new SeedOption("NPS", true),
+                        new SeedOption("FCR", false)
+                ),
+                "Что должно быть в хорошем первом ответе клиенту?",
+                List.of(
+                        new SeedOption("Обращение по имени", true),
+                        new SeedOption("Следующий шаг и срок", true),
+                        new SeedOption("Внутренние аббревиатуры отдела", false),
+                        new SeedOption("Фраза «это не наш отдел»", false)
+                ),
+                List.of(
+                        new QuestionTypeSupport.MatchingPair(1, "CSAT", "Удовлетворённость конкретным обращением"),
+                        new QuestionTypeSupport.MatchingPair(2, "FRT", "Скорость первого ответа"),
+                        new QuestionTypeSupport.MatchingPair(3, "FCR", "Решение с первого контакта")
+                ),
+                "Назовите первый шаг при работе с недовольным клиентом.",
+                "Выслушать клиента, не перебивая и не споря.",
                 2,
                 1,
                 2026,
                 "3.00"
-        );
+        ));
     }
 
-    private void seedMentoringFlow(Skill skill,
-                                  SkillMembership skillMembership,
-                                  TeamMembership employeeMembership,
-                                  MentoringLoadType loadType,
-                                  String templateName,
-                                  String versionTitle,
-                                  String articleTitle,
-                                  String contentFolderKey,
-                                  String topicName,
-                                  String assessmentTitle,
-                                  String assessmentDescription,
-                                  String textQuestionText,
-                                  String textCorrectAnswer,
-                                  String singleQuestionText,
-                                  String wrongOptionOne,
-                                  String correctOption,
-                                  String wrongOptionTwo,
-                                  Integer teamId,
-                                  int level,
-                                  int period,
-                                  int planYear,
-                                  String hoursPerWeek) {
+    private void seedMentoringFlow(SeedFlow flow) {
+        Integer skillId = flow.skill().getId();
+        SkillMembership skillMembership = flow.skillMembership();
         CourseTemplate template = ensureCourseTemplate(
-                skill.getId(),
+                skillId,
                 skillMembership.getPersonId(),
-                templateName,
+                flow.templateName(),
                 true
         );
         CourseVersion version = ensureCourseVersion(
                 template.getId(),
                 1,
-                versionTitle,
-                assessmentDescription,
+                flow.versionTitle(),
+                flow.versionDescription(),
                 skillMembership.getPersonId(),
-                "Seed published version."
+                "Первая опубликованная версия курса."
         );
-        Article article = ensureArticle(
-                skill.getId(),
-                skillMembership.getId(),
-                version.getId(),
-                101,
-                articleTitle,
-                assessmentDescription,
-                contentFolderKey
-        );
+
+        List<Article> articles = new ArrayList<>();
+        int ordinal = 1;
+        for (SeedArticle seed : flow.articles()) {
+            articles.add(ensureArticle(
+                    skillId,
+                    skillMembership.getId(),
+                    version.getId(),
+                    ordinal++,
+                    seed.title(),
+                    seed.description(),
+                    seed.key(),
+                    readSeedArticle(seed.key())
+            ));
+        }
+        Article firstArticle = articles.get(0);
+
         Topic topic = ensureTopic(
-                skill.getId(),
-                article.getId(),
+                skillId,
+                firstArticle.getId(),
                 skillMembership.getId(),
-                101,
-                topicName,
-                "Seed topic for question selection rules."
+                1,
+                flow.topicName(),
+                "Банк вопросов для ассессмента «" + flow.assessmentTitle() + "»."
         );
 
-        Question singleAnswerQuestion = ensureTopicQuestion(
-                article.getId(),
-                topic.getId(),
-                QuestionTypeSupport.TYPE_SINGLE,
-                101,
-                singleQuestionText,
-                null,
-                List.of()
-        );
-        ensureQuestionOption(singleAnswerQuestion.getId(), 1, wrongOptionOne, false);
-        ensureQuestionOption(singleAnswerQuestion.getId(), 2, correctOption, true);
-        ensureQuestionOption(singleAnswerQuestion.getId(), 3, wrongOptionTwo, false);
+        Question single = ensureTopicQuestion(
+                firstArticle.getId(), topic.getId(), QuestionTypeSupport.TYPE_SINGLE, 1,
+                flow.singleQuestion(), null, List.of());
+        addOptions(single, flow.singleOptions());
 
-        Question multipleAnswerQuestion = ensureTopicQuestion(
-                article.getId(),
-                topic.getId(),
-                QuestionTypeSupport.TYPE_MULTIPLE,
-                102,
-                "Выберите два верных утверждения по теме «" + topicName + "».",
-                null,
-                List.of()
-        );
-        ensureQuestionOption(multipleAnswerQuestion.getId(), 1, "Материал темы относится к выбранному навыку.", true);
-        ensureQuestionOption(multipleAnswerQuestion.getId(), 2, "Ассессмент проверяет знания по материалу темы.", true);
-        ensureQuestionOption(multipleAnswerQuestion.getId(), 3, "Тема не связана со статьёй курса.", false);
-        ensureQuestionOption(multipleAnswerQuestion.getId(), 4, "Любой ответ в ассессменте всегда считается верным.", false);
+        Question multiple = ensureTopicQuestion(
+                firstArticle.getId(), topic.getId(), QuestionTypeSupport.TYPE_MULTIPLE, 2,
+                flow.multipleQuestion(), null, List.of());
+        addOptions(multiple, flow.multipleOptions());
 
         ensureTopicQuestion(
-                article.getId(),
-                topic.getId(),
-                QuestionTypeSupport.TYPE_MATCHING,
-                103,
-                "Соотнесите элементы колонки А с элементами колонки Б по теме «" + topicName + "».",
-                null,
-                List.of(
-                        new QuestionTypeSupport.MatchingPair(1, "Статья", "Учебный материал"),
-                        new QuestionTypeSupport.MatchingPair(2, "Тема", "Раздел статьи"),
-                        new QuestionTypeSupport.MatchingPair(3, "Ассессмент", "Проверка знаний")
-                )
-        );
+                firstArticle.getId(), topic.getId(), QuestionTypeSupport.TYPE_MATCHING, 3,
+                "Соотнесите термины и определения по теме «" + flow.topicName() + "».",
+                null, flow.matchingPairs());
 
         ensureTopicQuestion(
-                article.getId(),
-                topic.getId(),
-                QuestionTypeSupport.TYPE_TEXT,
-                104,
-                textQuestionText,
-                textCorrectAnswer,
-                List.of()
-        );
+                firstArticle.getId(), topic.getId(), QuestionTypeSupport.TYPE_TEXT, 4,
+                flow.textQuestion(), flow.textAnswer(), List.of());
 
         Assessment assessment = ensureAssessment(
-                assessmentTitle,
-                assessmentDescription,
+                flow.assessmentTitle(),
+                flow.assessmentDescription(),
                 LocalTime.of(0, 20),
                 2,
                 4,
-                List.of(new AssessmentService.SelectionRuleInput(
-                        null,
-                        topic.getId(),
-                        4,
-                        1,
-                        1,
-                        1,
-                        1,
-                        1
-                ))
+                List.of(new AssessmentService.SelectionRuleInput(null, topic.getId(), 4, 1, 1, 1, 1, 1))
         );
 
-        articleService.updateLinkedAssessment(article.getId(), assessment.getId());
-        articleAssessmentLinkService.replaceArticleAssessments(article.getId(), List.of(assessment.getId()));
+        articleService.updateLinkedAssessment(firstArticle.getId(), assessment.getId());
+        articleAssessmentLinkService.replaceArticleAssessments(firstArticle.getId(), List.of(assessment.getId()));
 
         MentoringAssignment assignment = ensureMentoringAssignment(
                 skillMembership.getId(),
-                teamId,
-                loadType.getId(),
+                flow.teamId(),
+                flow.loadType().getId(),
                 version.getId(),
-                period,
-                level,
-                planYear,
-                new BigDecimal(hoursPerWeek),
-                "Seed mentoring assignment."
+                flow.period(),
+                flow.level(),
+                flow.planYear(),
+                new BigDecimal(flow.hoursPerWeek()),
+                "Назначение курса «" + flow.templateName() + "»."
         );
-        ensureMentoringAssignmentEnrollment(assignment.getId(), employeeMembership.getId());
-        ensureArticleAssignment(assignment.getId(), article.getId());
+        ensureMentoringAssignmentEnrollment(assignment.getId(), flow.employeeMembership().getId());
+        for (Article article : articles) {
+            ensureArticleAssignment(assignment.getId(), article.getId());
+        }
+    }
+
+    private void addOptions(Question question, List<SeedOption> options) {
+        for (int index = 0; index < options.size(); index++) {
+            ensureQuestionOption(question.getId(), index + 1, options.get(index).text(), options.get(index).correct());
+        }
+    }
+
+    private static String normalizedBody(String body) {
+        return body == null ? null : body.replace("\r\n", "\n").strip();
+    }
+
+    private static String readSeedArticle(String key) {
+        try {
+            return StreamUtils.copyToString(
+                    new ClassPathResource("seed/articles/" + key + ".md").getInputStream(),
+                    StandardCharsets.UTF_8
+            ).replace("\r\n", "\n").strip();
+        } catch (IOException failed) {
+            throw new UncheckedIOException("Seed article is missing: " + key, failed);
+        }
+    }
+
+    private record SeedArticle(String key, String title, String description) {
+    }
+
+    private record SeedOption(String text, boolean correct) {
+    }
+
+    private record SeedFlow(Skill skill,
+                            SkillMembership skillMembership,
+                            TeamMembership employeeMembership,
+                            Integer teamId,
+                            MentoringLoadType loadType,
+                            String templateName,
+                            String versionTitle,
+                            String versionDescription,
+                            List<SeedArticle> articles,
+                            String topicName,
+                            String assessmentTitle,
+                            String assessmentDescription,
+                            String singleQuestion,
+                            List<SeedOption> singleOptions,
+                            String multipleQuestion,
+                            List<SeedOption> multipleOptions,
+                            List<QuestionTypeSupport.MatchingPair> matchingPairs,
+                            String textQuestion,
+                            String textAnswer,
+                            int level,
+                            int period,
+                            int planYear,
+                            String hoursPerWeek) {
     }
 
     private Department createDepartmentIfNotExists(String code, String name, String description) {
@@ -573,24 +623,8 @@ public class DataLoader implements CommandLineRunner {
         mentoringService.addSkillLoadType(
                 skillMembershipId,
                 loadTypeId,
-                "Seed allowed load type for skill membership."
+                "Тип нагрузки, разрешённый наставнику по навыку."
         );
-    }
-
-    private void retireSeedSkillMembershipIfExists(Integer skillId, Integer personId, String seedNotes) {
-        membershipService.skillMembers(skillId, personId, null, true)
-                .stream()
-                .filter(membership -> membership.getRole() == MEMBERSHIP_ROLE_MENTOR)
-                .filter(membership -> seedNotes.equals(membership.getNotes()))
-                .forEach(membership -> {
-                    mentoringService.findSkillLoadTypes(membership.getId(), null)
-                            .forEach(loadType -> mentoringService.updateSkillLoadTypeStatus(loadType.getId(), 3));
-                    membershipService.updateSkillMembership(
-                            membership.getId(),
-                            3,
-                            "Retired obsolete seed mentor skill assignment."
-                    );
-                });
     }
 
     private CourseTemplate ensureCourseTemplate(Integer skillId,
@@ -672,7 +706,8 @@ public class DataLoader implements CommandLineRunner {
                                   int ordinal,
                                   String title,
                                   String description,
-                                  String contentFolderKey) {
+                                  String contentFolderKey,
+                                  String body) {
         Article existing = articleService.findAll(null, skillMembershipId, null)
                 .stream()
                 .filter(item -> contentFolderKey.equals(item.getContentFolderKey()))
@@ -697,7 +732,8 @@ public class DataLoader implements CommandLineRunner {
                     description,
                     contentFolderKey,
                     null,
-                    true
+                    true,
+                    body
             );
         }
 
@@ -707,6 +743,7 @@ public class DataLoader implements CommandLineRunner {
                 || existing.getOrdinal() != ordinal
                 || !title.equals(existing.getTitle())
                 || !Objects.equals(description, existing.getDescription())
+                || !Objects.equals(body, normalizedBody(existing.getBody()))
                 || !existing.isPublicVisible()) {
             return articleService.update(
                     existing.getId(),
@@ -718,7 +755,8 @@ public class DataLoader implements CommandLineRunner {
                     description,
                     contentFolderKey,
                     existing.getLinkedAssessmentId(),
-                    true
+                    true,
+                    body
             );
         }
 

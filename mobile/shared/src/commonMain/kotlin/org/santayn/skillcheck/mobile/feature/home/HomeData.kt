@@ -38,7 +38,7 @@ data class LastAttempt(
 
 /** Данные главной сотрудника. */
 data class EmployeeHome(
-    /** «ПИ-201 · Software Engineering». */
+    /** «Команда разработки · ИТ-департамент». */
     val contextLine: String?,
     val skills: List<SkillItem>,
     val lastAttempt: LastAttempt?,
