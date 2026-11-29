@@ -422,6 +422,11 @@ onMounted(load)
               variant="success"
               :message="`Готово: ${slidesText(builtResult.slides)}, файлы добавлены в материалы статьи.`"
             />
+            <UiAlert
+              v-if="builtResult.missingImageSlides?.length"
+              variant="warning"
+              :message="`Не удалось загрузить выбранные картинки для слайдов ${builtResult.missingImageSlides.join(', ')} — они собраны без картинок. Выберите другие и соберите презентацию ещё раз.`"
+            />
             <div class="presentation-actions">
               <UiButton
                 icon="pi pi-download"

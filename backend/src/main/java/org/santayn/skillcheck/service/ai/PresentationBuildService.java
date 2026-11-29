@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -99,6 +100,7 @@ public class PresentationBuildService implements AiJobHandler {
 
         boolean autoImages = input.path("autoImages").asBoolean(true) && imageSearchService.isAvailable();
         Map<Integer, PptxPresentationBuilder.SlideImage> images = new HashMap<>();
+        List<Integer> missingImages = new ArrayList<>();
         int index = 0;
         for (JsonNode slide : outline.path("slides")) {
             JsonNode image = slide.path("image");
@@ -106,7 +108,15 @@ public class PresentationBuildService implements AiJobHandler {
             PptxPresentationBuilder.SlideImage loaded = null;
             if (selected.isObject()) {
                 context.progress("Загружаю картинку для слайда " + (index + 1));
-                loaded = loadImage(selected, articleId, job.getOwnerPersonId());
+                try {
+                    loaded = loadImage(selected, articleId, job.getOwnerPersonId());
+                } catch (Exception loadFailed) {
+                    // недоступная картинка не должна ронять всю презентацию: слайд соберётся без неё
+                    LOGGER.warn("Картинка для слайда {} не загрузилась: {}", index + 1, loadFailed.getMessage());
+                }
+                if (loaded == null) {
+                    missingImages.add(index + 2); // номер слайда с учётом титульного
+                }
             } else if (autoImages && "search".equals(image.path("mode").asText())
                     && !image.path("query").asText("").isBlank()) {
                 context.progress("Подбираю картинку для слайда " + (index + 1));
@@ -127,6 +137,9 @@ public class PresentationBuildService implements AiJobHandler {
         result.put("materialId", pptx.getId());
         result.put("fileName", pptx.getFileName());
         result.put("slides", built.slideCount());
+        if (!missingImages.isEmpty()) {
+            result.put("missingImageSlides", missingImages);
+        }
         if (built.pdf() != null) {
             ArticleMaterial pdf = articleMaterialService.saveGenerated(articleId, baseName + ".pdf", "application/pdf", built.pdf());
             result.put("pdfMaterialId", pdf.getId());

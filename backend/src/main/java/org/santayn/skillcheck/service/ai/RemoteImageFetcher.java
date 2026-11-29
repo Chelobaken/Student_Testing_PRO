@@ -2,7 +2,11 @@ package org.santayn.skillcheck.service.ai;
 
 import org.springframework.stereotype.Component;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -25,7 +29,17 @@ public class RemoteImageFetcher {
             "thumb.wikimedia.org",
             "api.openverse.org"
     );
-    static final String USER_AGENT = "SkillCheck/1.0 (university learning platform)";
+    static final String USER_AGENT = "SkillCheckPRO/1.0 (corporate learning platform)";
+    /**
+     * Превью Openverse на «Accept: image/*» отвечают 406. JPEG/PNG просим явно, но CDN Openverse всё равно
+     * может отдать WebP из кэша — такой ответ перекодируется в PNG (см. {@link #toSlideFormat}).
+     */
+    static final String ACCEPT = "image/jpeg,image/png;q=0.9,*/*;q=0.5";
+
+    static {
+        // В «толстом» jar Spring Boot ImageIO сам не находит плагины из вложенных jar (WebP от TwelveMonkeys).
+        ImageIO.scanForPlugins();
+    }
     private static final int MAX_BYTES = 10 * 1024 * 1024;
     private static final int MAX_REDIRECTS = 3;
 
@@ -58,7 +72,7 @@ public class RemoteImageFetcher {
                 HttpRequest request = HttpRequest.newBuilder(URI.create(current))
                         .timeout(Duration.ofSeconds(25))
                         .header("User-Agent", USER_AGENT)
-                        .header("Accept", "image/*")
+                        .header("Accept", ACCEPT)
                         .GET()
                         .build();
                 HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
@@ -81,7 +95,7 @@ public class RemoteImageFetcher {
                     response.body().close();
                     throw new AiUnavailableException("По ссылке не картинка.");
                 }
-                return new Image(readLimited(response.body()), contentType);
+                return toSlideFormat(new Image(readLimited(response.body()), contentType));
             } catch (AiUnavailableException | IllegalArgumentException error) {
                 throw error;
             } catch (InterruptedException error) {
@@ -109,6 +123,30 @@ public class RemoteImageFetcher {
             }
             return output.toByteArray();
         }
+    }
+
+    /**
+     * В слайд PPTX можно вставить только JPEG или PNG. Остальное (WebP, GIF…) перекодируется:
+     * с прозрачностью — в PNG, без неё — в JPEG.
+     */
+    static Image toSlideFormat(Image image) throws IOException {
+        String type = image.contentType();
+        if (type.startsWith("image/jpeg") || type.startsWith("image/png")) {
+            return image;
+        }
+        BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(image.content()));
+        if (decoded == null) {
+            throw new AiUnavailableException("Формат картинки не поддерживается: " + type + ".");
+        }
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        if (decoded.getColorModel().hasAlpha()) {
+            ImageIO.write(decoded, "png", output);
+            return new Image(output.toByteArray(), "image/png");
+        }
+        BufferedImage rgb = new BufferedImage(decoded.getWidth(), decoded.getHeight(), BufferedImage.TYPE_INT_RGB);
+        rgb.createGraphics().drawImage(decoded, 0, 0, null);
+        ImageIO.write(rgb, "jpg", output);
+        return new Image(output.toByteArray(), "image/jpeg");
     }
 
     public record Image(byte[] content, String contentType) {
