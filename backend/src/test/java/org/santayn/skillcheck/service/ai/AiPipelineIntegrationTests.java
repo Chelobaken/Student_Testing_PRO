@@ -284,12 +284,16 @@ class AiPipelineIntegrationTests {
                         ? """
                         {"title": "Software Specification Basics", "slides": [
                           {"layout": "bullets", "title": "UML Models", "bullets": ["Usage model", "Logical model"],
-                           "image": {"mode": "search", "query": "uml diagram"}}]}
+                           "image": {"mode": "search", "query": "uml diagram"}},
+                          {"layout": "bullets", "title": "Use Case Diagram", "bullets": ["Actors", "Use cases"]},
+                          {"layout": "bullets", "title": "Class Diagram", "bullets": ["Classes", "Associations"]}]}
                         """
                         : """
                         {"title": "Спецификация ПО", "slides": [
                           {"layout": "bullets", "title": "Модели UML", "bullets": ["Модель использования", "Логическая модель"],
-                           "image": {"mode": "search", "query": "uml diagram"}}]}
+                           "image": {"mode": "search", "query": "uml diagram"}},
+                          {"layout": "bullets", "title": "Диаграмма вариантов использования", "bullets": ["Актёры", "Варианты использования"]},
+                          {"layout": "bullets", "title": "Диаграмма классов", "bullets": ["Классы", "Ассоциации"]}]}
                         """
         )));
 
@@ -322,7 +326,9 @@ class AiPipelineIntegrationTests {
         article = articleRepository.saveAndFlush(article);
         SERVER.respond(request -> LoopbackAiServer.Response.ok(LoopbackAiServer.chat("""
                 {"title": "Локальная презентация", "slides": [{"title": "Ключи в реляционных таблицах",
-                  "bullets": ["Первичный ключ однозначно определяет строку", "Внешний ключ связывает таблицы между собой"]}]}
+                  "bullets": ["Первичный ключ однозначно определяет строку", "Внешний ключ связывает таблицы между собой"]},
+                  {"title": "Связи между таблицами", "bullets": ["Один к одному", "Один ко многим"]},
+                  {"title": "Индексы", "bullets": ["Ускоряют поиск строк", "Замедляют вставку данных"]}]}
                 """)));
 
         // Без картинок: иначе добавится отдельный запрос перевода поисковых запросов.

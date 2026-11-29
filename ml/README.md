@@ -64,10 +64,28 @@ python -m ml.layout.train_layout --name layout-v1
 пункт списка и его продолжение, колонтитул). Признаки строки — `local-ai/app/layout_features.py`, сборка Markdown —
 `local-ai/app/layout.py`.
 
+## 4. Подбор картинок к слайдам
+
+```bash
+python -m ml.images.export_clip --out local-ai/models/images
+```
+
+Обучения нет: экспортируется готовая мультиязычная CLIP — текстовая часть
+`sentence-transformers/clip-ViT-B-32-multilingual-v1`, картиночная `openai/clip-vit-base-patch32` — в ONNX int8
+(~226 МБ, ~50 мс на картинку на CPU). Для экспорта хватает CPU-сборки PyTorch:
+`pip install torch --index-url https://download.pytorch.org/whl/cpu` и `pip install "transformers<5" sentence-transformers onnx onnxruntime`.
+
+Как работает: бэкенд ищет кандидатов в Wikimedia и Openverse по английскому запросу слайда, скачивает до 8 превью,
+`local-ai` (`/v1/images/rank`) считает сходство каждой картинки с запросом, к оценке добавляется небольшая прибавка
+за слова запроса в названии файла. Берётся лучшая картинка, если её оценка не ниже порога
+(`PresentationBuildService.MIN_IMAGE_SCORE`). Сравнение с русским текстом слайда работает хуже, чем с английским
+запросом: CLIP обучалась на английских подписях.
+
 ## Развёртывание
 
 1. Скопировать модели в `local-ai/models/` (или указать каталог в `LOCAL_AI_MODELS_DIR`):
-   `grader/` ← `models/grader-v1/*`, `layout/` ← `models/layout-v1/*`, `criteria/` ← `models/criteria-0.5b/ollama/*`.
+   `grader/` ← `models/grader-v1/*`, `layout/` ← `models/layout-v1/*`, `criteria/` ← `models/criteria-0.5b/ollama/*`,
+   `images/` ← результат `ml.images.export_clip`.
 2. `docker compose up -d --build` — сервис `local-ai` поднимается вместе со всем стеком.
 3. Для подсказки критериев: `docker compose --profile local-llm up -d`, затем
    `docker exec skill-check-ollama ollama create st-criteria -f /models/criteria/Modelfile`

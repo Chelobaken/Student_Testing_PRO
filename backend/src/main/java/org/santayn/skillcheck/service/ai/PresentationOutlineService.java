@@ -194,15 +194,32 @@ public class PresentationOutlineService implements AiJobHandler {
                 + "\nМатериалы статьи:\n<<<\n" + source.text() + "\n>>>\n"
                 + "\nОтвет — только JSON. Все тексты в нём — на русском языке.";
         String model = properties.getModels().getPresentation();
-        AiChatClient.AiChatResult result = chatClient.ask(model, SYSTEM_PROMPT, user, 0.3, 6000);
+        AiChatClient.AiChatResult result = chatClient.askJson(model, SYSTEM_PROMPT, user, 0.3, 6000);
         context.addUsage(result);
         ObjectNode outline = normalizeOutline(AiJson.parseObject(result.text()), source.title());
+        // Небольшие модели иногда отвечают слишком коротко (3 слайда вместо 6): одна повторная попытка.
+        int requested = input.path("slideCount").asInt(10);
+        if (outline.path("slides").size() < Math.max(3, requested / 2)) {
+            context.progress("Дополняю план слайдов");
+            try {
+                AiChatClient.AiChatResult retry = chatClient.askJson(model, SYSTEM_PROMPT, user
+                        + "\nПредыдущий ответ был слишком коротким: нужно " + requested
+                        + " слайдов, охвати все разделы статьи.", 0.4, 6000);
+                context.addUsage(retry);
+                ObjectNode longer = normalizeOutline(AiJson.parseObject(retry.text()), source.title());
+                if (longer.path("slides").size() > outline.path("slides").size()) {
+                    outline = longer;
+                }
+            } catch (RuntimeException retryFailed) {
+                // остаётся короткий, но корректный план
+            }
+        }
         repairTables(outline, source.text());
 
         // Небольшие (особенно локальные) модели иногда отвечают по-английски, хотя материалы русские.
         if (russianShare(source.text()) >= 0.6 && russianShare(outlineText(outline)) < 0.6) {
             context.progress("Перевожу план на русский язык");
-            AiChatClient.AiChatResult translated = chatClient.ask(model, TRANSLATE_PROMPT, outline.toString(), 0.2, 6000);
+            AiChatClient.AiChatResult translated = chatClient.askJson(model, TRANSLATE_PROMPT, outline.toString(), 0.2, 6000);
             context.addUsage(translated);
             ObjectNode candidate = normalizeOutline(AiJson.parseObject(translated.text()), source.title());
             repairTables(candidate, source.text());
@@ -268,7 +285,8 @@ public class PresentationOutlineService implements AiJobHandler {
         }
         int inserted = 0;
         for (SourceTable table : sourceTablesInOrder(source)) {
-            if (inserted >= 2 || table.rows().size() < 3 || present.contains(headerKey(table.rows().get(0)))) {
+            if (inserted >= 2 || table.rows().size() < 3 || present.contains(headerKey(table.rows().get(0)))
+                    || coveredBySlides(slides, table)) {
                 continue;
             }
             ObjectNode slide = JSON.createObjectNode();
@@ -288,6 +306,35 @@ public class PresentationOutlineService implements AiJobHandler {
             present.add(headerKey(table.rows().get(0)));
             inserted++;
         }
+    }
+
+    /**
+     * Содержимое таблицы уже есть на одном из слайдов (например, модель сделала из «Хорошо | Плохо»
+     * слайд-сравнение): большинство ячеек таблицы встречаются в его тексте — таблицу не дублируем.
+     */
+    static boolean coveredBySlides(ArrayNode slides, SourceTable table) {
+        List<String> cells = new ArrayList<>();
+        for (List<String> row : table.rows().subList(1, table.rows().size())) {
+            for (String cell : row) {
+                String value = cell.toLowerCase(Locale.ROOT).trim();
+                if (value.length() >= 3) {
+                    cells.add(value.substring(0, Math.min(20, value.length())));
+                }
+            }
+        }
+        if (cells.isEmpty()) {
+            return false;
+        }
+        for (JsonNode slide : slides) {
+            ObjectNode single = JSON.createObjectNode();
+            single.set("slides", JSON.createArrayNode().add(slide));
+            String text = outlineText(single).toLowerCase(Locale.ROOT);
+            long found = cells.stream().filter(text::contains).count();
+            if (found * 10 >= cells.size() * 6) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int tablePosition(ArrayNode slides, SourceTable table) {
@@ -398,7 +445,7 @@ public class PresentationOutlineService implements AiJobHandler {
         }
         context.progress("Подбираю запросы для поиска картинок");
         try {
-            AiChatClient.AiChatResult result = chatClient.ask(model, QUERY_PROMPT,
+            AiChatClient.AiChatResult result = chatClient.askJson(model, QUERY_PROMPT,
                     objectMapper.writeValueAsString(titles), 0.2, 800);
             context.addUsage(result);
             JsonNode queries = AiJson.parseObject(result.text()).path("queries");

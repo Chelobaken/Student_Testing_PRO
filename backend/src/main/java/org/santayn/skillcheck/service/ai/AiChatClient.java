@@ -17,7 +17,11 @@ public interface AiChatClient {
         }
     }
 
-    record AiChatRequest(String model, List<Message> messages, double temperature, int maxTokens) {
+    /** @param json ответ обязан быть JSON-объектом (провайдер может включить режим JSON) */
+    record AiChatRequest(String model, List<Message> messages, double temperature, int maxTokens, boolean json) {
+        public AiChatRequest(String model, List<Message> messages, double temperature, int maxTokens) {
+            this(model, messages, temperature, maxTokens, false);
+        }
     }
 
     record AiChatResult(String text, long inputTokens, long outputTokens) {

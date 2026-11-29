@@ -207,6 +207,26 @@ class PresentationOutlinePolicyTests {
     }
 
     @Test
+    void tableAlreadyRetoldAsComparisonIsNotDuplicated() throws Exception {
+        String source = """
+                ## Требования к паролю
+                | Хорошо | Плохо |
+                |---|---|
+                | Не меньше 12 символов | Короткие пароли до 8 символов |
+                | Уникальный для каждой системы | Один пароль для работы и личных сайтов |
+                """;
+        ObjectNode outline = outline("""
+                [{"layout": "two_columns", "title": "Требования к паролю", "image": {"mode": "none"},
+                  "left": {"title": "Хорошо", "bullets": ["Не меньше 12 символов", "Уникальный для каждой системы"]},
+                  "right": {"title": "Плохо", "bullets": ["Короткие пароли до 8 символов", "Один пароль для работы и личных сайтов"]}}]
+                """);
+
+        PresentationOutlineService.insertMissingTables(outline, source);
+
+        assertThat(outline.path("slides")).hasSize(1);
+    }
+
+    @Test
     void sectionTitleWithNothingAfterItIsDropped() throws Exception {
         ObjectNode outline = outline("""
                 [{"layout": "section", "title": "Введение", "image": {"mode": "none"}},

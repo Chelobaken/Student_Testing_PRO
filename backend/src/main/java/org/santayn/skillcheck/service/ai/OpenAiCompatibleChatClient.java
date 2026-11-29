@@ -50,6 +50,11 @@ public class OpenAiCompatibleChatClient implements AiChatClient {
         body.put("temperature", request.temperature());
         body.put("max_tokens", request.maxTokens());
         body.put("stream", false);
+        if (request.json() && AiProperties.PROVIDER_OLLAMA.equals(endpoints.provider())) {
+            // Режим JSON в Ollama ограничивает вывод грамматикой JSON. Без него рассуждающие модели (Qwen3)
+            // пишут ход мыслей прямо в ответ: think=false в Ollama 0.12 их не останавливает.
+            body.put("response_format", Map.of("type", "json_object"));
+        }
 
         try {
             HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(endpoints.baseUrl() + "/chat/completions"))
@@ -124,6 +129,17 @@ public class OpenAiCompatibleChatClient implements AiChatClient {
     /** Лимит частоты и сбои сервера проходят сами; остальные отказы (ключ, модель, размер) — нет. */
     static boolean isRetryable(int status) {
         return status == 408 || status == 429 || status >= 500;
+    }
+
+    /** То же, что {@link #ask}, но ответ обязан быть JSON-объектом. */
+    public AiChatResult askJson(String model, String system, String user, double temperature, int maxTokens) {
+        return complete(new AiChatRequest(
+                model,
+                List.of(Message.system(system), Message.user(user)),
+                temperature,
+                maxTokens,
+                true
+        ));
     }
 
     /** Удобный вызов: системная инструкция + сообщение пользователя. */

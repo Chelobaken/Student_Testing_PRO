@@ -77,7 +77,10 @@ public class PptxPresentationBuilder {
         builder.titleSlide(title, textOr(outline.path("subtitle"), ""));
         int index = 0;
         for (JsonNode slide : outline.path("slides")) {
-            builder.contentSlide(slide, images.get(index));
+            SlideImage image = images.get(index);
+            if (hasContent(slide, image)) {
+                builder.contentSlide(slide, image);
+            }
             index++;
         }
         try (XMLSlideShow show = builder.slideShow) {
@@ -86,6 +89,24 @@ public class PptxPresentationBuilder {
             byte[] pdf = withPdf ? renderPdf(show) : null;
             return new Result(pptx.toByteArray(), pdf, show.getSlides().size());
         }
+    }
+
+    /**
+     * Есть ли на слайде что показать. Слайд, задуманный «под картинку» без текста, остаётся пустым,
+     * если подходящей картинки не нашлось, — такой не собираем. Титул раздела — только заголовок, он нужен.
+     */
+    static boolean hasContent(JsonNode slide, SlideImage image) {
+        String layout = slide.path("layout").asText("bullets");
+        if ("section".equals(layout) || image != null) {
+            return true;
+        }
+        return switch (layout) {
+            case "process" -> !strings(slide.path("steps")).isEmpty();
+            case "table" -> !strings(slide.path("table").path("columns")).isEmpty();
+            case "two_columns" -> !strings(slide.path("left").path("bullets")).isEmpty()
+                    || !strings(slide.path("right").path("bullets")).isEmpty();
+            default -> !strings(slide.path("bullets")).isEmpty();
+        };
     }
 
     private void titleSlide(String title, String subtitle) {

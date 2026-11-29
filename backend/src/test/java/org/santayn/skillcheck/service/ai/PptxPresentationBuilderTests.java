@@ -119,4 +119,19 @@ class PptxPresentationBuilderTests {
         ImageIO.write(image, "png", output);
         return output.toByteArray();
     }
+
+    @Test
+    void slideWithoutTextOrImageIsSkipped() throws Exception {
+        JsonNode outline = new ObjectMapper().readTree("""
+                {"title": "Фишинг", "slides": [
+                  {"layout": "section", "title": "Почему фишинг опасен"},
+                  {"layout": "bullets", "title": "Фишинг в реальности", "bullets": [],
+                   "image": {"mode": "search", "query": "phishing email"}},
+                  {"layout": "bullets", "title": "Признаки", "bullets": ["Срочность", "Подмена адреса"]}]}
+                """);
+
+        PptxPresentationBuilder.Result result = PptxPresentationBuilder.build(outline, java.util.Map.of(), false);
+
+        assertThat(result.slideCount()).as("титульный, раздел и слайд с тезисами").isEqualTo(3);
+    }
 }

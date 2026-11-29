@@ -1,3 +1,18 @@
-FROM qwen2.5:3b-instruct
+# Модель планов презентаций (st-presentation): Qwen3-4B.
+#
+# Сравнение на статьях демо-курсов (CPU, лимит памяти Ollama 4 ГБ, одинаковый промпт):
+#   qwen2.5:3b  — 75–125 с, однообразные слайды-тезисы, ошибки в русском («ждал ли вы»);
+#   qwen3:4b    — 110–160 с, процессы, сравнения, таблицы, грамотный русский  ← выбрана;
+#   qwen2.5:7b  — 155–290 с, лишние разделы, не помещается в 4 ГБ.
+#
+# Qwen3 — «рассуждающая» модель. Бэкенд просит у Ollama режим JSON (response_format=json_object),
+# и вывод сразу идёт по грамматике JSON — без хода мыслей в ответе.
+#
+# Сборка: docker cp local-ai/presentation.Modelfile skill-check-ollama:/tmp/presentation.Modelfile
+#         docker exec skill-check-ollama ollama pull qwen3:4b
+#         docker exec skill-check-ollama ollama create st-presentation -f /tmp/presentation.Modelfile
+FROM qwen3:4b
 PARAMETER num_ctx 16384
 PARAMETER temperature 0.3
+PARAMETER top_p 0.8
+PARAMETER top_k 20

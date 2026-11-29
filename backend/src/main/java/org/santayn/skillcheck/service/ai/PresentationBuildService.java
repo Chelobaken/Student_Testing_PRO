@@ -39,19 +39,22 @@ public class PresentationBuildService implements AiJobHandler {
     private final ImageSearchService imageSearchService;
     private final ArticleRepository articleRepository;
     private final ArticleMaterialService articleMaterialService;
+    private final LocalAiClient localAiClient;
 
     public PresentationBuildService(AiJobService jobService,
                                     AiFileStorage fileStorage,
                                     RemoteImageFetcher imageFetcher,
                                     ImageSearchService imageSearchService,
                                     ArticleRepository articleRepository,
-                                    ArticleMaterialService articleMaterialService) {
+                                    ArticleMaterialService articleMaterialService,
+                                    LocalAiClient localAiClient) {
         this.jobService = jobService;
         this.fileStorage = fileStorage;
         this.imageFetcher = imageFetcher;
         this.imageSearchService = imageSearchService;
         this.articleRepository = articleRepository;
         this.articleMaterialService = articleMaterialService;
+        this.localAiClient = localAiClient;
     }
 
     @Transactional
@@ -148,7 +151,20 @@ public class PresentationBuildService implements AiJobHandler {
         return result;
     }
 
-    /** Первая картинка из банка, которую удалось скачать; при любой неудаче слайд остаётся без картинки. */
+    /** Сколько кандидатов скачивать для оценки моделью: больше — дольше сборка, а лучшие обычно в начале выдачи. */
+    static final int RANKED_CANDIDATES = 8;
+    /**
+     * Порог оценки CLIP (косинус картинки и английского запроса + прибавка за слова запроса в названии).
+     * Подобран на слайдах демо-статей: подходящие картинки получали 0,24–0,28, случайные фото — ниже.
+     */
+    static final double MIN_IMAGE_SCORE = 0.235;
+    static final double TITLE_MATCH_BONUS = 0.04;
+
+    /**
+     * Картинка для слайда. Если в local-ai есть модель подбора картинок (CLIP), она смотрит на сами
+     * кандидаты и выбирает лучший; без модели — первый, в названии которого есть запрос целиком.
+     * При любой неудаче слайд остаётся без картинки.
+     */
     private PptxPresentationBuilder.SlideImage findImage(String query) {
         List<ImageSearchService.FoundImage> found;
         try {
@@ -156,6 +172,13 @@ public class PresentationBuildService implements AiJobHandler {
         } catch (RuntimeException searchFailed) {
             LOGGER.info("Картинка для запроса «{}» не найдена: {}", query, searchFailed.getMessage());
             return null;
+        }
+        if (localAiClient.isConfigured() && localAiClient.isModelReady("images")) {
+            try {
+                return rankedImage(query, found);
+            } catch (RuntimeException rankFailed) {
+                LOGGER.info("Подбор картинок моделью не удался, беру по названию: {}", rankFailed.getMessage());
+            }
         }
         for (ImageSearchService.FoundImage candidate : found) {
             if (!ImageSearchService.matchesQuery(candidate, query)) {
@@ -169,6 +192,44 @@ public class PresentationBuildService implements AiJobHandler {
             }
         }
         return null;
+    }
+
+    private PptxPresentationBuilder.SlideImage rankedImage(String query, List<ImageSearchService.FoundImage> found) {
+        List<ImageSearchService.FoundImage> candidates = new ArrayList<>();
+        List<byte[]> images = new ArrayList<>();
+        for (ImageSearchService.FoundImage candidate : found) {
+            if (images.size() >= RANKED_CANDIDATES) {
+                break;
+            }
+            try {
+                images.add(imageFetcher.fetch(candidate.imageUrl()).content());
+                candidates.add(candidate);
+            } catch (RuntimeException fetchFailed) {
+                LOGGER.info("Не удалось скачать {}: {}", candidate.imageUrl(), fetchFailed.getMessage());
+            }
+        }
+        if (images.isEmpty()) {
+            return null;
+        }
+        // CLIP обучалась на английских подписях: сравниваем с английским запросом, а не с русским текстом слайда
+        List<Double> scores = localAiClient.rankImages(List.of(query, "a photo of " + query), images);
+        int best = -1;
+        double bestScore = MIN_IMAGE_SCORE;
+        for (int i = 0; i < scores.size(); i++) {
+            if (scores.get(i) == null) {
+                continue;
+            }
+            double score = scores.get(i) + TITLE_MATCH_BONUS * ImageSearchService.titleMatch(candidates.get(i), query);
+            if (score >= bestScore) {
+                bestScore = score;
+                best = i;
+            }
+        }
+        if (best < 0) {
+            LOGGER.info("Для запроса «{}» ни одна картинка не прошла порог модели", query);
+            return null;
+        }
+        return new PptxPresentationBuilder.SlideImage(images.get(best), candidates.get(best).attribution());
     }
 
     private PptxPresentationBuilder.SlideImage loadImage(JsonNode selected, Integer articleId, Integer ownerPersonId) throws Exception {

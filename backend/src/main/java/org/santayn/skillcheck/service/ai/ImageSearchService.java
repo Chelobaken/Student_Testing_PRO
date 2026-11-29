@@ -80,6 +80,22 @@ public class ImageSearchService {
         return java.util.regex.Pattern.compile(phrase).matcher(title).find();
     }
 
+    /** Доля значимых слов запроса, которые есть в названии файла (0..1) — подсказка в дополнение к модели CLIP. */
+    public static double titleMatch(FoundImage image, String query) {
+        String title = image.title() == null ? "" : image.title().toLowerCase(java.util.Locale.ROOT);
+        int words = 0;
+        int matched = 0;
+        for (String word : query.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
+            if (word.length() >= 4 && !STOP_WORDS.contains(word)) {
+                words++;
+                if (title.contains(word.substring(0, Math.min(word.length(), 5)))) {
+                    matched++;
+                }
+            }
+        }
+        return words == 0 ? 0 : (double) matched / words;
+    }
+
     private static final java.util.Set<String> STOP_WORDS = java.util.Set.of(
             "with", "from", "into", "that", "this", "their", "about", "using", "used", "based", "image", "photo",
             "after", "before", "what", "when", "explanation", "concept", "example", "examples", "types",

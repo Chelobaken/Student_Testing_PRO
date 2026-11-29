@@ -100,6 +100,23 @@ public class LocalAiClient {
         );
     }
 
+    /**
+     * Оценки картинок-кандидатов моделью CLIP (сервис local-ai): насколько каждая похожа на тексты.
+     * null на месте картинки — сервис её не смог прочитать.
+     */
+    List<Double> rankImages(List<String> texts, List<byte[]> images) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("texts", texts);
+        body.put("images", images.stream().map(java.util.Base64.getEncoder()::encodeToString).toList());
+        JsonNode root = post("/v1/images/rank", body, Duration.ofSeconds(60));
+        List<Double> scores = new ArrayList<>();
+        root.path("scores").forEach(score -> scores.add(score.isNumber() ? score.asDouble() : null));
+        if (scores.size() != images.size()) {
+            throw new AiUnavailableException("Сервис подбора картинок вернул неполный ответ.");
+        }
+        return scores;
+    }
+
     JsonNode post(String path, Object body) {
         return post(path, body, Duration.ofSeconds(Math.max(5, properties.getLocal().getTimeoutSeconds())));
     }
