@@ -14,7 +14,7 @@ flowchart LR
     TLS --> FE[Frontend Nginx]
     FE -->|/api/**| BE[Spring Boot]
     BE --> DB[(PostgreSQL 16)]
-    BE --> FS[(Persistent lecture storage)]
+    BE --> FS[(Persistent article storage)]
 ```
 
 ## HTTPS
@@ -70,7 +70,7 @@ Production должен отдельно защищать:
 
 ```text
 PostgreSQL
-lecture materials
+article materials
 ```
 
 Оба набора данных должны входить в backup/restore procedure.
@@ -92,7 +92,7 @@ lecture materials
 3. создать secure initial-admin provisioning;
 4. исправить известные schema inconsistencies;
 5. настроить HTTPS;
-6. определить backup PostgreSQL + lecture files;
+6. определить backup PostgreSQL + article files;
 7. определить log rotation/monitoring;
 8. задать resource limits;
 9. использовать versioned image tags;

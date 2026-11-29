@@ -82,9 +82,9 @@ docker compose ps
 Ожидаются три сервиса:
 
 ```text
-student-test-postgres
-student-test-backend
-student-test-frontend
+skill-check-postgres
+skill-check-backend
+skill-check-frontend
 ```
 
 После выхода frontend в healthy-состояние приложение доступно по адресу:

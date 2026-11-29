@@ -1,10 +1,10 @@
-# Справочник Student Testing
+# Справочник Skill Check PRO
 
 Этот раздел предназначен для быстрого поиска терминов, кодов, статусов, ролей, permissions, лимитов и инфраструктурных значений проекта. Подробное объяснение архитектуры, API и эксплуатации находится в соответствующих разделах документации.
 
 ## [Термины и сокращения](./details/glossary.md)
 
-Краткие определения основных сущностей и перегруженных терминов: `User`, `Person`, `Assignment`, `Result`, `CourseLecture` и других.
+Краткие определения основных сущностей и перегруженных терминов: `User`, `Person`, `Assignment`, `Result`, `CourseArticle` и других.
 
 ## [Роли](./details/roles.md)
 
@@ -16,7 +16,7 @@
 
 ## [Матрица ролей и permissions](./details/roles-and-permissions-matrix.md)
 
-Базовое seed-распределение permissions между `ADMIN`, `TEACHER` и `STUDENT`.
+Базовое seed-распределение permissions между `ADMIN`, `MENTOR` и `EMPLOYEE`.
 
 ## [Статусы и числовые коды](./details/statuses-and-codes.md)
 
@@ -26,9 +26,9 @@
 
 Четыре типа вопросов и особенности их представления.
 
-## [Scope назначения теста](./details/test-assignment-scopes.md)
+## [Scope назначения ассессмента](./details/test-assignment-scopes.md)
 
-Значения `TestAssignment.scope` и допустимые target-поля.
+Значения `AssessmentAssignment.scope` и допустимые target-поля.
 
 ## [Значения authentication](./details/authentication-values.md)
 
@@ -64,7 +64,7 @@ Java Entity, физическое имя таблицы и тип идентиф
 
 ## [Файлы и форматы](./details/file-formats.md)
 
-DOCX import, материалы лекций, SQL backup/restore и бинарные ответы.
+DOCX import, материалы статей, SQL backup/restore и бинарные ответы.
 
 ## [Переменные окружения](./details/environment-variables.md)
 

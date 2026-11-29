@@ -11,7 +11,7 @@ plugins {
 // в системной кодировке и не находит классы. Выносим build-каталоги в ASCII-путь.
 val hasNonAsciiPath = rootDir.absolutePath.any { it.code > 127 }
 if (hasNonAsciiPath && System.getProperty("os.name").startsWith("Windows")) {
-    val asciiBuildRoot = File(System.getProperty("user.home"), ".student-testing-build")
+    val asciiBuildRoot = File(System.getProperty("user.home"), ".skill-check-build")
     allprojects {
         layout.buildDirectory.set(File(asciiBuildRoot, project.name))
     }

@@ -41,7 +41,7 @@ BACKEND_PORT=8081
 Порт PostgreSQL не опубликован. Backend использует внутреннее имя Docker service:
 
 ```text
-jdbc:postgresql://postgres:5432/student_test
+jdbc:postgresql://postgres:5432/skill_check
 ```
 
 Для подключения внешнего SQL-клиента к локальному PostgreSQL потребуется временно добавить port mapping или использовать `docker compose exec`.

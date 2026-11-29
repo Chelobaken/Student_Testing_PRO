@@ -1,13 +1,13 @@
 export const WORKSPACE_ROLE_PRIORITY = Object.freeze([
   'ADMIN',
-  'TEACHER',
-  'STUDENT',
+  'MENTOR',
+  'EMPLOYEE',
 ])
 
 export const WORKSPACE_ROLE_LABELS = Object.freeze({
   ADMIN: 'Администратор',
-  TEACHER: 'Преподаватель',
-  STUDENT: 'Студент',
+  MENTOR: 'Наставник',
+  EMPLOYEE: 'Сотрудник',
 })
 
 function roleCode(role) {

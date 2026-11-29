@@ -29,7 +29,7 @@ useXxxMutations
 - latest-request semantics;
 - session epoch для auth-sensitive flows.
 
-Старый response не должен перезаписать новый Subject/Group/User context.
+Старый response не должен перезаписать новый Skill/Team/User context.
 
 ## Cache
 

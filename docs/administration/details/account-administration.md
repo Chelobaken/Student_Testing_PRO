@@ -18,7 +18,7 @@ User
 → login/password/security
 
 Person
-→ ФИО/email/phone/academic identity
+→ ФИО/email/phone/org identity
 ```
 
 Учётная запись может существовать без привязанного `Person`; такой пользователь не получает полноценный рабочий контекст и может оказаться на `account-pending`.

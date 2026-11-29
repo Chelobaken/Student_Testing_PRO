@@ -73,13 +73,13 @@ response A приходит позже
 
 ## Инвалидация кэша после write
 
-Успешные `POST/PUT/PATCH/DELETE` на релевантных академических endpoint'ах инвалидируют общие learning-context snapshots.
+Успешные `POST/PUT/PATCH/DELETE` на релевантных корпоративных endpoint'ах инвалидируют общие learning-context snapshots.
 
 Неуспешная mutation не сбрасывает кэш, поскольку серверное состояние не изменилось.
 
-## Saga-подобный сценарий создания теста
+## Saga-подобный сценарий создания ассессмента
 
-Frontend создаёт Test и затем несколько TestAssignment отдельными запросами. Если создание assignment завершается ошибкой, выполняется компенсирующее удаление созданного Test.
+Frontend создаёт Test и затем несколько AssessmentAssignment отдельными запросами. Если создание assignment завершается ошибкой, выполняется компенсирующее удаление созданного Test.
 
 ```mermaid
 sequenceDiagram
@@ -87,7 +87,7 @@ sequenceDiagram
     participant B as Backend
 
     F->>B: create Test
-    B-->>F: testId
+    B-->>F: assessmentId
     F->>B: create Assignment A
     B-->>F: ok
     F->>B: create Assignment B
@@ -95,8 +95,8 @@ sequenceDiagram
     F->>B: delete Test (compensation)
 ```
 
-Это не ACID-транзакция между HTTP-запросами, а клиентская компенсация. При развитии API логично рассмотреть атомарный server-side command для сценария создания теста с назначениями.
+Это не ACID-транзакция между HTTP-запросами, а клиентская компенсация. При развитии API логично рассмотреть атомарный server-side command для сценария создания ассессмента с назначениями.
 
-## Submit теста и неопределённый результат сети
+## Submit ассессмента и неопределённый результат сети
 
 Если connection fails после отправки submit, frontend не должен безусловно повторять mutation: backend мог уже принять запрос. Интерфейс сообщает об неопределённом исходе и избегает опасного double-submit.

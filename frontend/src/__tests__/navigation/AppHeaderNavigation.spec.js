@@ -28,9 +28,9 @@ const mockState = vi.hoisted(() => ({
     isAuthenticated: true,
     fullName: 'Иван Иванов',
     loginName: 'ivan',
-    email: 'ivan@example.test',
-    workspaceRole: 'STUDENT',
-    workspaceRoles: ['STUDENT', 'TEACHER'],
+    email: 'ivan@example.assessment',
+    workspaceRole: 'EMPLOYEE',
+    workspaceRoles: ['EMPLOYEE', 'MENTOR'],
     hasMultipleWorkspaceRoles: true,
     loggingOut: false,
     setWorkspaceRole: vi.fn(),
@@ -99,7 +99,7 @@ describe('AppHeader navigation responsibility', () => {
     mockState.route.name = 'home'
     mockState.route.fullPath = '/'
     mockState.authStore.isAuthenticated = true
-    mockState.authStore.workspaceRole = 'STUDENT'
+    mockState.authStore.workspaceRole = 'EMPLOYEE'
     mockState.authStore.loggingOut = false
     mockState.authStore.setWorkspaceRole.mockReset()
     mockState.authStore.logout.mockReset()
@@ -118,7 +118,7 @@ describe('AppHeader navigation responsibility', () => {
       .map((link) => link.attributes('data-route-name'))
 
     expect(routeNames).toEqual(['home', 'profile'])
-    expect(routeNames).not.toContain('subjects')
+    expect(routeNames).not.toContain('skills')
     expect(routeNames).not.toContain('results')
     expect(routeNames).toContain('profile')
 

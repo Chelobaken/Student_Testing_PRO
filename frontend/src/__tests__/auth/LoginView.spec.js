@@ -140,7 +140,7 @@ async function fillValidCredentials(wrapper) {
   const login = wrapper.find('input[data-label="Логин"]')
   const password = wrapper.find('input[data-label="Пароль"]')
 
-  await login.setValue('student')
+  await login.setValue('employee')
   await password.setValue('secret1')
 }
 
@@ -176,15 +176,15 @@ describe('LoginView', () => {
 
   it('submits valid credentials and preserves redirect', async () => {
     state.route.query = {
-      redirect: '/subjects',
+      redirect: '/skills',
     }
 
     const wrapper = mountLogin()
     await fillValidCredentials(wrapper)
     await wrapper.find('form').trigger('submit')
 
-    expect(state.authStore.login).toHaveBeenCalledWith('student', 'secret1')
-    expect(state.router.replace).toHaveBeenCalledWith('/subjects')
+    expect(state.authStore.login).toHaveBeenCalledWith('employee', 'secret1')
+    expect(state.router.replace).toHaveBeenCalledWith('/skills')
 
     wrapper.unmount()
   })

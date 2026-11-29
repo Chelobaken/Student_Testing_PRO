@@ -35,8 +35,8 @@
 
 | Переменная | Default | Назначение |
 |---|---|---|
-| `POSTGRES_DB` | `student_test` | имя БД |
-| `POSTGRES_USER` | `student_test` | пользователь БД |
+| `POSTGRES_DB` | `skill_check` | имя БД |
+| `POSTGRES_USER` | `skill_check` | пользователь БД |
 | `POSTGRES_PASSWORD` | — | пароль БД |
 
 ## Backend / Spring
@@ -74,15 +74,15 @@
 | `APP_AI_TIMEOUT_SECONDS` | `90` | timeout запроса к модели |
 | `APP_AI_MONTHLY_TOKEN_LIMIT` | `20000000` | токенов внешнего API в месяц, `0` — без лимита; локальные токены исключены |
 | `APP_AI_MODEL_GRADING` | `aliceai-llm-flash` | проверка ответов и критерии |
-| `APP_AI_MODEL_LECTURE` | `aliceai-llm-flash` | разметка сканов |
+| `APP_AI_MODEL_ARTICLE` | `aliceai-llm-flash` | разметка сканов |
 | `APP_AI_MODEL_PRESENTATION` | `aliceai-llm` | план презентации |
 | `APP_AI_MODEL_IMAGE` | `aliceai-image-art-3.0` | картинки |
 | `APP_AI_GRADING_ENABLED` | `true` | проверка свободных ответов |
-| `APP_AI_GRADING_REVIEW_THRESHOLD` | `0.7` | ниже — ответ уходит преподавателю |
+| `APP_AI_GRADING_REVIEW_THRESHOLD` | `0.7` | ниже — ответ уходит наставнику |
 | `APP_AI_OCR_PROVIDER` | пусто | `yandex`, `tesseract`, `none`; пусто — по провайдеру |
 | `APP_AI_IMAGE_GENERATION_ENABLED` | `true` | генерация картинок |
 | `APP_AI_IMAGE_SEARCH_ENABLED` | `true` | поиск в Wikimedia Commons и Openverse |
-| `APP_AI_PRESENTATION_MAX_SOURCE_CHARS` | `60000` | сколько символов текста лекции и материалов уходит модели для плана презентации; для бесплатного Groq — `20000` |
+| `APP_AI_PRESENTATION_MAX_SOURCE_CHARS` | `60000` | сколько символов текста статьи и материалов уходит модели для плана презентации; для бесплатного Groq — `20000` |
 
 ### Собственные модели
 
@@ -90,7 +90,7 @@
 |---|---|---|
 | `APP_AI_ENGINE_GRADING` | `api` | движок проверки ответов, пока он не выбран в «Настройках ИИ»: `api` или `local` |
 | `APP_AI_ENGINE_CRITERIA` | `api` | то же для подсказки критериев |
-| `APP_AI_ENGINE_LECTURE_SCAN` | `api` | то же для скана лекции |
+| `APP_AI_ENGINE_ARTICLE_SCAN` | `api` | то же для скана статьи |
 | `APP_AI_LOCAL_BASE_URL` | `http://local-ai:8000` в Compose | адрес сервиса `local-ai`; пусто — своих моделей нет |
 | `APP_AI_LOCAL_TIMEOUT_SECONDS` | `30` | timeout проверки ответа |
 | `APP_AI_LOCAL_LLM_BASE_URL` | пусто | адрес Ollama с моделью критериев, в Compose `http://ollama:11434` |
@@ -112,7 +112,7 @@ Compose хранит файлы задач ИИ в volume `ai-files` (`APP_AI_ST
 |---|---|---|
 | `VITE_API_BASE_URL` | `/api/v1` | API base path |
 | `VITE_API_TIMEOUT_MS` | `15000` | обычные API requests |
-| `VITE_SUBMIT_TIMEOUT_MS` | `180000` | submit теста |
+| `VITE_SUBMIT_TIMEOUT_MS` | `180000` | submit ассессмента |
 | `VITE_FILE_TRANSFER_TIMEOUT_MS` | `0` | upload/download timeout |
 
 Vite читает эти значения из корневого `.env`. При Docker build Compose передаёт их как build args. Изменение `VITE_*` в production требует rebuild frontend image.

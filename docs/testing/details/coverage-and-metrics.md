@@ -25,7 +25,7 @@ Backend coverage = 85%
 
 Структурные метрики:
 
-- количество spec/test classes;
+- количество spec/assessment classes;
 - количество test declarations/methods;
 - распределение tests по доменам;
 - число API operations, покрытых smoke;
@@ -54,7 +54,7 @@ branches
 - authorization decisions;
 - test attempt lifecycle;
 - grading;
-- memberships/teaching state transitions;
+- memberships/mentoring state transitions;
 - backup/error handling.
 
 ## Mutation testing

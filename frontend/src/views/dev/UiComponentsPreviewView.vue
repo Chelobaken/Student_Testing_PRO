@@ -27,38 +27,38 @@ const themeStore = useThemeStore()
 const uiToast = useUiToast()
 
 const name = ref('Александр Тиликин')
-const email = ref('student@example.com')
+const email = ref('employee@example.com')
 const readonlyValue = ref('Только для чтения')
 const search = ref('')
 const note = ref('Короткий пример многострочного текста.')
-const subject = ref('db')
+const skill = ref('db')
 const accepted = ref(true)
 const disabledAccepted = ref(false)
-const selectedModules = ref(['tests'])
-const role = ref('student')
+const selectedModules = ref(['assessments'])
+const role = ref('employee')
 const dialogVisible = ref(false)
 
-const subjectOptions = [
+const skillOptions = [
   { label: 'Базы данных', value: 'db' },
   { label: 'Алгоритмы и структуры данных', value: 'algo' },
   { label: 'Компьютерные сети', value: 'net' },
 ]
 
 const tableColumns = [
-  { key: 'name', label: 'Предмет' },
+  { key: 'name', label: 'Навык' },
   { key: 'status', label: 'Статус' },
-  { key: 'students', label: 'Студентов' },
+  { key: 'employees', label: 'Сотрудников' },
 ]
 
 const tableRows = [
-  { id: 1, name: 'Алгоритмы и структуры данных', status: 'active', students: 28 },
-  { id: 2, name: 'Базы данных', status: 'draft', students: 21 },
-  { id: 3, name: 'Компьютерные сети', status: 'active', students: 31 },
-  { id: 4, name: 'Операционные системы', status: 'archive', students: 19 },
-  { id: 5, name: 'Архитектура ЭВМ', status: 'active', students: 24 },
-  { id: 6, name: 'Теория информации', status: 'draft', students: 18 },
-  { id: 7, name: 'Программная инженерия', status: 'active', students: 27 },
-  { id: 8, name: 'Компьютерная графика', status: 'archive', students: 16 },
+  { id: 1, name: 'Алгоритмы и структуры данных', status: 'active', employees: 28 },
+  { id: 2, name: 'Базы данных', status: 'draft', employees: 21 },
+  { id: 3, name: 'Компьютерные сети', status: 'active', employees: 31 },
+  { id: 4, name: 'Операционные системы', status: 'archive', employees: 19 },
+  { id: 5, name: 'Архитектура ЭВМ', status: 'active', employees: 24 },
+  { id: 6, name: 'Теория информации', status: 'draft', employees: 18 },
+  { id: 7, name: 'Программная инженерия', status: 'active', employees: 27 },
+  { id: 8, name: 'Компьютерная графика', status: 'archive', employees: 16 },
 ]
 
 const actionItems = [
@@ -156,9 +156,9 @@ const activeThemeLabel = computed(() =>
         <UiInput model-value="Недоступное поле" label="Disabled" disabled />
         <UiSearchInput v-model="search" label="Поиск" placeholder="Введите запрос" />
         <UiSelect
-          v-model="subject"
-          label="Предмет"
-          :options="subjectOptions"
+          v-model="skill"
+          label="Навык"
+          :options="skillOptions"
           filter
           clearable
         />
@@ -208,8 +208,8 @@ const activeThemeLabel = computed(() =>
             <UiCheckbox
               v-model="selectedModules"
               mode="multiple"
-              value="tests"
-              label="Тесты"
+              value="assessments"
+              label="Ассессменты"
               description="Первое значение массива"
             />
             <UiCheckbox
@@ -224,22 +224,22 @@ const activeThemeLabel = computed(() =>
 
         <div>
           <div class="ui-preview__choice-state">
-            Radio group: {{ role }}
+            Radio team: {{ role }}
           </div>
           <div class="ui-preview__choice-grid">
             <UiRadio
               v-model="role"
-              value="student"
+              value="employee"
               name="preview-role"
-              label="Студент"
+              label="Сотрудник"
               description="Нажатие по всей карточке выбирает этот radio"
             />
             <UiRadio
               v-model="role"
-              value="teacher"
+              value="mentor"
               name="preview-role"
-              label="Преподаватель"
-              description="Та же группа name, поэтому выбор взаимоисключающий"
+              label="Наставник"
+              description="Та же команда name, поэтому выбор взаимоисключающий"
             />
           </div>
         </div>
@@ -282,8 +282,8 @@ const activeThemeLabel = computed(() =>
 
       <div class="ui-preview__cards">
         <UiCard
-          title="Карточка предмета"
-          description="Базы данных · 21 студент"
+          title="Карточка навыка"
+          description="Базы данных · 21 сотрудник"
         >
           <p class="ui-preview__muted">
             Карточка использует те же surface, border и text tokens, что и

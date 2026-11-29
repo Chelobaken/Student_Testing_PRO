@@ -81,17 +81,17 @@ describe('review queue', () => {
     vi.clearAllMocks()
   })
 
-  it('loads the queue and saves a teacher grade', async () => {
-    const item = { responseId: 7, awardedPoints: 1, questionPoints: 2, reviewStatus: 'needs_teacher' }
-    api.getReviewQueue.mockResolvedValue({ data: { items: [item], counts: { needs_teacher: 1 } } })
-    api.gradeResponse.mockResolvedValue({ data: { ...item, awardedPoints: 2, reviewStatus: 'teacher_confirmed' } })
+  it('loads the queue and saves a mentor grade', async () => {
+    const item = { responseId: 7, awardedPoints: 1, questionPoints: 2, reviewStatus: 'needs_mentor' }
+    api.getReviewQueue.mockResolvedValue({ data: { items: [item], counts: { needs_mentor: 1 } } })
+    api.gradeResponse.mockResolvedValue({ data: { ...item, awardedPoints: 2, reviewStatus: 'mentor_confirmed' } })
     const scope = effectScope()
     const queue = scope.run(() => useReviewQueue())
 
     await queue.load()
-    expect(api.getReviewQueue).toHaveBeenCalledWith({ status: 'needs_teacher' }, expect.objectContaining({ signal: expect.any(AbortSignal) }))
+    expect(api.getReviewQueue).toHaveBeenCalledWith({ status: 'needs_mentor' }, expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(queue.items.value).toHaveLength(1)
-    expect(queue.counts.needs_teacher).toBe(1)
+    expect(queue.counts.needs_mentor).toBe(1)
 
     const outcome = await queue.grade(item, '2', '  Хорошо  ')
 

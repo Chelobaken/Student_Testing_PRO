@@ -23,7 +23,7 @@ Frontend дорабатывается максимально полно в пр�
 - operation-specific timeout для обычных запросов, submit и файловых операций;
 - защита от слепого повторного submit после неизвестного сетевого исхода;
 - восстановление черновика незавершённой тестовой попытки через `sessionStorage`;
-- привязка draft к `testId + assignmentId + attemptId` и fingerprint вопросов;
+- привязка draft к `assessmentId + assignmentId + attemptId` и fingerprint вопросов;
 - workspace route isolation через `meta.workspaceRoles`;
 - использование effective workspace mode вместо raw account roles там, где это требуется;
 - защита route/context-driven загрузчиков через `createLatestRequestGuard()`;
@@ -38,19 +38,19 @@ Frontend дорабатывается максимально полно в пр�
 
 # Рекомендации, требующие изменения backend
 
-## FE-9. Надёжный таймер теста нельзя реализовать по текущему student contract
+## FE-9. Надёжный таймер ассессмента нельзя реализовать по текущему employee contract
 
 **Приоритет:** 🟡 P2  
 **Статус:** BACKEND BLOCKED  
 **Пометка:** **ТРЕБУЕТ ИЗМЕНЕНИЯ BACKEND / НЕ РЕАЛИЗУЕТСЯ НА FRONTEND ПРИ ТЕКУЩЕМ КОНТРАКТЕ**
 
-Backend возвращает в `PublicTestResponse`:
+Backend возвращает в `PublicAssessmentResponse`:
 
 ```text
 duration
 ```
 
-но `PublicTestAttemptLoadResponse` не содержит серверных временных данных, достаточных для authoritative countdown:
+но `PublicAssessmentAttemptLoadResponse` не содержит серверных временных данных, достаточных для authoritative countdown:
 
 ```text
 startedAtUtc
@@ -77,7 +77,7 @@ serverNowUtc
 
 **Ничего не имитировать.**
 
-Не рекомендуется строить локальный таймер и выдавать его за реальное ограничение времени теста. Это создаст ложное ощущение корректности и добавит дублирующую бизнес-логику на клиенте.
+Не рекомендуется строить локальный таймер и выдавать его за реальное ограничение времени ассессмента. Это создаст ложное ощущение корректности и добавит дублирующую бизнес-логику на клиенте.
 
 ---
 
@@ -120,16 +120,16 @@ revoke/logout -> инвалидирует cookie-сессию
 
 ---
 
-## FE-LECTURE-01. Поддержка семантического DSL-содержимого лекции после расширения backend-контракта
+## FE-ARTICLE-01. Поддержка семантического DSL-содержимого статьи после расширения backend-контракта
 
 **Приоритет:** 🟡 P2 / product capability  
 **Статус:** BACKEND BLOCKED  
-**Связанный backend-пункт:** `BE-LECTURE-01`  
+**Связанный backend-пункт:** `BE-ARTICLE-01`  
 **Пометка:** **ТРЕБУЕТ ИЗМЕНЕНИЯ BACKEND / НЕ РЕАЛИЗУЕТСЯ ПОЛНОСТЬЮ НА FRONTEND ПРИ ТЕКУЩЕМ КОНТРАКТЕ**
 
 ### Контекст
 
-В frontend уже зафиксирован будущий семантический typography/DSL contract для лекций:
+В frontend уже зафиксирован будущий семантический typography/DSL contract для статей:
 
 ```text
 [text]
@@ -154,26 +154,26 @@ revoke/logout -> инвалидирует cookie-сессию
 ```text
 Manrope
 400 / 500 / 600 / 700
-.lecture-content*
+.article-content*
 ```
 
-Однако текущий backend lecture contract не имеет отдельного поля для полноценного структурированного тела лекции. Существующие `title`, `description` и `contentFolderKey` не должны переиспользоваться как контейнер для DSL:
+Однако текущий backend article contract не имеет отдельного поля для полноценного структурированного тела статьи. Существующие `title`, `description` и `contentFolderKey` не должны переиспользоваться как контейнер для DSL:
 
 - `description` остаётся кратким описанием;
 - `contentFolderKey` остаётся ключом файлового/материального контента;
-- тело лекции должно иметь собственный versioned contract.
+- тело статьи должно иметь собственный versioned contract.
 
 ### Что должен сделать frontend после появления backend-контракта
 
-После реализации `BE-LECTURE-01` frontend должен:
+После реализации `BE-ARTICLE-01` frontend должен:
 
-1. расширить lecture editor полем semantic lecture source;
+1. расширить article editor полем semantic article source;
 2. отправлять/получать объект:
 
 ```json
 {
   "content": {
-    "format": "STUDENT_TESTING_DSL",
+    "format": "SKILL_CHECK_DSL",
     "schemaVersion": 1,
     "source": "..."
   }
@@ -181,7 +181,7 @@ Manrope
 ```
 
 3. не хранить и не генерировать произвольные inline `style`;
-4. не давать преподавателю свободный выбор:
+4. не давать наставнику свободный выбор:
    - `font-family`;
    - arbitrary `font-size`;
    - arbitrary `font-weight`;
@@ -204,7 +204,7 @@ validated AST
         ↓
 controlled Vue markup
         ↓
-.lecture-content*
+.article-content*
 ```
 
 Не рекомендуется:
@@ -216,24 +216,24 @@ backend HTML
 
 ### Backward compatibility
 
-Лекции без `content` должны продолжать нормально открываться:
+Статьи без `content` должны продолжать нормально открываться:
 
 ```text
 content == null
-→ обычная лекция без текстового semantic body
+→ обычная статья без текстового semantic body
 ```
 
-Frontend migration не должна требовать массовой переработки существующих лекций.
+Frontend migration не должна требовать массовой переработки существующих статей.
 
 ### Acceptance condition
 
-`FE-LECTURE-01` можно закрыть, когда:
+`FE-ARTICLE-01` можно закрыть, когда:
 
-1. backend поддерживает `BE-LECTURE-01`;
-2. teacher editor сохраняет versioned DSL source;
-3. student lecture view отображает его через controlled renderer;
+1. backend поддерживает `BE-ARTICLE-01`;
+2. mentor editor сохраняет versioned DSL source;
+3. employee article view отображает его через controlled renderer;
 4. raw HTML/inline styles не используются как канонический формат;
-5. старые лекции без semantic content продолжают работать;
+5. старые статьи без semantic content продолжают работать;
 6. parser/renderer покрыт unit/security regression tests.
 
 
@@ -245,9 +245,9 @@ Frontend-only backlog, не требующий изменения backend, по-
 
 | ID | Приоритет | Статус | Причина |
 |---|---|---|---|
-| FE-9 | 🟡 P2 | BACKEND BLOCKED | нет authoritative server deadline в student attempt contract |
+| FE-9 | 🟡 P2 | BACKEND BLOCKED | нет authoritative server deadline в employee attempt contract |
 | FE-10 | 🟡 P2 | BACKEND BLOCKED | refresh token contract требует JS-доступного token storage |
-| FE-LECTURE-01 | 🟡 P2 | BACKEND BLOCKED | текущий Lecture API не хранит versioned semantic body лекции |
+| FE-ARTICLE-01 | 🟡 P2 | BACKEND BLOCKED | текущий Article API не хранит versioned semantic body статьи |
 | FE-PERF-02 | 🟡 P2 | BACKEND BLOCKED | refresh и `/auth/me` образуют безопасный, но последовательный startup waterfall; нужен backend restore contract с identity |
 
 При текущем правиле проекта эти пункты **сохраняются как документация ограничений**, но не являются задачами текущей доработки frontend.
@@ -369,9 +369,9 @@ unknown/missing code
 Первые поддерживаемые domain codes:
 
 ```text
-GROUP_HAS_DEPENDENCIES
-FACULTY_HAS_DEPENDENCIES
-SUBJECT_HAS_DEPENDENCIES
+TEAM_HAS_DEPENDENCIES
+DEPARTMENT_HAS_DEPENDENCIES
+SKILL_HAS_DEPENDENCIES
 TOPIC_HAS_DEPENDENCIES
 ```
 
@@ -382,7 +382,7 @@ TOPIC_HAS_DEPENDENCIES
 
 ---
 
-## FE-PERF-RQ-02 — Убрать frontend N+1 для связей `lecture → tests`
+## FE-PERF-RQ-02 — Убрать frontend N+1 для связей `article → tests`
 
 **Приоритет:** 🔴 P1  
 **Статус:** FRONTEND READY / BACKEND BLOCKED  
@@ -393,16 +393,16 @@ TOPIC_HAS_DEPENDENCIES
 Frontend сейчас вынужден строить граф:
 
 ```text
-GET lectures
+GET articles
 ↓
-GET lecture/{id1}/tests
-GET lecture/{id2}/tests
-GET lecture/{id3}/tests
+GET article/{id1}/tests
+GET article/{id2}/tests
+GET article/{id3}/tests
 ...
 ```
 
 Запросы выполняются параллельно, но их количество растёт линейно с количеством
-лекций.
+статей.
 
 ### Что делать на frontend
 
@@ -413,32 +413,32 @@ GET lecture/{id3}/tests
 - сохранять stale-response protection;
 - не делать повторные запросы для уже загруженных связей без необходимости;
 - переиспользовать результаты в рамках текущего view/session context;
-- не вводить агрессивный persistent cache для mutable lecture/test relations.
+- не вводить агрессивный persistent cache для mutable article/assessment relations.
 
 После реализации `BE-PERF-03` frontend должен перейти на:
 
 ```text
-один lecture list + embedded tests
+один article list + embedded tests
 ```
 
 или:
 
 ```text
-lecture list
+article list
 +
 один batch relation request
 ```
 
-и удалить `Promise.all(lectures.map(...getTests...))`.
+и удалить `Promise.all(articles.map(...getAssessments...))`.
 
 ### Acceptance condition
 
-Количество frontend API requests для lecture list больше не зависит линейно от
-числа лекций.
+Количество frontend API requests для article list больше не зависит линейно от
+числа статей.
 
 ---
 
-## FE-PERF-RQ-07 — Снизить fan-out в teacher workload
+## FE-PERF-RQ-07 — Снизить fan-out в mentor workload
 
 **Приоритет:** 🟡 P2  
 **Статус:** FRONTEND OPTIMIZABLE / BACKEND OPTIONAL  
@@ -449,26 +449,26 @@ lecture list
 Frontend строит workload через:
 
 ```text
-subject memberships
+skill memberships
 ↓
 assignments для memberships
 ↓
-group references
+team references
 ```
 
 Независимые запросы уже выполняются параллельно, а stale reads отменяются.
 
 ### Что делать на frontend
 
-Request Lifecycle Stage 2 уже добавил shared cache для `group:<id>`, поэтому
-одинаковые group reference reads не повторяются в пределах TTL.
+Request Lifecycle Stage 2 уже добавил shared cache для `team:<id>`, поэтому
+одинаковые team reference reads не повторяются в пределах TTL.
 
 Остаётся:
 
 
-- переиспользовать shared reference cache для `group:<id>`;
+- переиспользовать shared reference cache для `team:<id>`;
 - сохранять AbortController для view-owned reads;
-- не повторять одинаковые group reference requests в пределах TTL;
+- не повторять одинаковые team reference requests в пределах TTL;
 - добавить request-count regression tests для workload;
 - измерить production Network до любых дополнительных архитектурных изменений.
 
@@ -478,10 +478,10 @@ Request Lifecycle Stage 2 уже добавил shared cache для `group:<id>`
 использовать `BE-PERF-04`:
 
 ```text
-teacher workload aggregate
+mentor workload aggregate
 ```
 
-или batch assignments/group-resolution contract.
+или batch assignments/team-resolution contract.
 
 ### Acceptance condition
 
@@ -491,7 +491,7 @@ teacher workload aggregate
 
 ---
 
-## FE-PERF-RQ-01 — Оптимизировать student learning context на frontend
+## FE-PERF-RQ-01 — Оптимизировать employee learning context на frontend
 
 **Приоритет:** 🔴 P1  
 **Статус:** FRONTEND PARTIALLY DONE / BACKEND BLOCKED  
@@ -503,9 +503,9 @@ Frontend уже:
 
 - использует security-scoped memory cache;
 - использует single-flight;
-- кэширует `group:<id>`, `faculty:<id>`, `subject:<id>`;
+- кэширует `team:<id>`, `department:<id>`, `skill:<id>`;
 - после Request Lifecycle Stage 2 также кэширует
-  `subject-membership:<id>`;
+  `skill-membership:<id>`;
 - не сохраняет authorization-dependent graph в persistent storage.
 
 ### Ограничение
@@ -514,10 +514,10 @@ Cold first-load всё ещё требует многоступенчатого 
 
 ```text
 memberships
-→ groups / assignments / enrollments
-→ faculties / missing assignments
-→ subject memberships
-→ subjects
+→ teams / assignments / enrollments
+→ departments / missing assignments
+→ skill memberships
+→ skills
 ```
 
 Frontend не может безопасно убрать эту зависимость без нового backend read

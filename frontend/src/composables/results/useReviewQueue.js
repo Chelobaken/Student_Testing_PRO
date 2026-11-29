@@ -14,36 +14,36 @@ import {
 import { createAbortableRequestGuard } from '@/utils/latestRequest'
 
 export const REVIEW_STATUS_OPTIONS = Object.freeze([
-  { value: 'needs_teacher', label: 'Нужна проверка' },
+  { value: 'needs_mentor', label: 'Нужна проверка' },
   { value: 'ai_pending', label: 'Проверяет ИИ' },
   { value: 'ai_graded', label: 'Оценено ИИ' },
-  { value: 'teacher_confirmed', label: 'Проверено преподавателем' },
+  { value: 'mentor_confirmed', label: 'Проверено наставником' },
   { value: 'all', label: 'Все' },
 ])
 
 export const REVIEW_STATUS_LABELS = Object.freeze({
-  needs_teacher: 'Нужна проверка',
+  needs_mentor: 'Нужна проверка',
   ai_pending: 'Проверяет ИИ',
   ai_graded: 'Оценено ИИ',
-  teacher_confirmed: 'Проверено',
+  mentor_confirmed: 'Проверено',
   none: 'Без проверки',
 })
 
 /**
  * Очередь «На проверку»: ответы со свободным текстом, которые ИИ оценил неуверенно
- * или не смог оценить, плюс оценки ИИ для выборочного просмотра. Преподаватель
+ * или не смог оценить, плюс оценки ИИ для выборочного просмотра. Наставник
  * подтверждает оценку, ставит свои баллы или отправляет ответ на повторную проверку.
  */
 const PENDING_POLL_MS = 4000
 
 export function useReviewQueue() {
-  const status = ref('needs_teacher')
+  const status = ref('needs_mentor')
   const items = ref([])
   const counts = reactive({
-    needs_teacher: 0,
+    needs_mentor: 0,
     ai_pending: 0,
     ai_graded: 0,
-    teacher_confirmed: 0,
+    mentor_confirmed: 0,
   })
   const loading = ref(false)
   const error = ref('')

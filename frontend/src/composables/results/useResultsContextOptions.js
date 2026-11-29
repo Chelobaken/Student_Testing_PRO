@@ -5,9 +5,9 @@ import {
 
 import {
   getApiErrorMessage,
-  lecturesApi,
+  articlesApi,
   resultsApi,
-  subjectsApi,
+  skillsApi,
 } from '@/api'
 
 import {
@@ -20,23 +20,23 @@ import {
 
 export function useResultsContextOptions({
   authStore,
-  teacherMode,
-  subjects,
-  lectures,
-  tests,
-  groups,
-  students,
-  subjectId,
-  lectureId,
-  testId,
-  groupId,
-  resetAfterSubject,
-  resetAfterLecture,
-  resetAfterTest,
-  resetAfterGroup,
-  resetStudentSubject,
+  mentorMode,
+  skills,
+  articles,
+  assessments,
+  teams,
+  employees,
+  skillId,
+  articleId,
+  assessmentId,
+  teamId,
+  resetAfterSkill,
+  resetAfterArticle,
+  resetAfterAssessment,
+  resetAfterTeam,
+  resetEmployeeSkill,
   invalidateResults,
-  loadStudentContextResults,
+  loadEmployeeContextResults,
   disposeResultsData,
   error,
 }) {
@@ -48,36 +48,36 @@ export function useResultsContextOptions({
   const initialRequest = createAbortableRequestGuard()
   const optionsRequest = createAbortableRequestGuard()
 
-  async function loadTeacherSubjects(signal) {
+  async function loadMentorSkills(signal) {
     const response = authStore.isAdminMode
-      ? await subjectsApi.getAll({ signal })
-      : await resultsApi.getTeacherSubjects({ signal })
+      ? await skillsApi.getAll({ signal })
+      : await resultsApi.getMentorSkills({ signal })
 
     return listFromResponse(response)
   }
 
-  async function loadStudentSubjects(signal) {
-    const response = await resultsApi.getStudentSubjects({ signal })
+  async function loadEmployeeSkills(signal) {
+    const response = await resultsApi.getEmployeeSkills({ signal })
     return listFromResponse(response)
   }
 
-  async function onSubjectChange() {
+  async function onSkillChange() {
     invalidateResults()
     error.value = ''
 
-    if (!teacherMode.value) {
+    if (!mentorMode.value) {
       optionsRequest.invalidate()
       loadingOptions.value = false
-      resetStudentSubject()
-      await loadStudentContextResults()
+      resetEmployeeSkill()
+      await loadEmployeeContextResults()
       return
     }
 
     const { requestId, signal } = optionsRequest.begin()
-    resetAfterSubject()
+    resetAfterSkill()
 
-    const currentSubjectId = subjectId.value
-    if (!currentSubjectId) {
+    const currentSkillId = skillId.value
+    if (!currentSkillId) {
       loadingOptions.value = false
       return
     }
@@ -86,14 +86,14 @@ export function useResultsContextOptions({
 
     try {
       const response = authStore.isAdminMode
-        ? await lecturesApi.getAll({ subjectId: currentSubjectId }, { signal })
-        : await resultsApi.getTeacherLectures(currentSubjectId, { signal })
+        ? await articlesApi.getAll({ skillId: currentSkillId }, { signal })
+        : await resultsApi.getMentorArticles(currentSkillId, { signal })
 
       if (!optionsRequest.isCurrent(requestId)) {
         return
       }
 
-      lectures.value = listFromResponse(response)
+      articles.value = listFromResponse(response)
     } catch (requestError) {
       if (!optionsRequest.isCurrent(requestId)) {
         return
@@ -101,7 +101,7 @@ export function useResultsContextOptions({
 
       error.value = getApiErrorMessage(
         requestError,
-        'Не удалось загрузить лекции.'
+        'Не удалось загрузить статьи.'
       )
     } finally {
       if (optionsRequest.isCurrent(requestId)) {
@@ -110,14 +110,14 @@ export function useResultsContextOptions({
     }
   }
 
-  async function onLectureChange() {
+  async function onArticleChange() {
     invalidateResults()
     const { requestId, signal } = optionsRequest.begin()
-    resetAfterLecture()
+    resetAfterArticle()
     error.value = ''
 
-    const currentLectureId = lectureId.value
-    if (!currentLectureId) {
+    const currentArticleId = articleId.value
+    if (!currentArticleId) {
       loadingOptions.value = false
       return
     }
@@ -126,14 +126,14 @@ export function useResultsContextOptions({
 
     try {
       const response = authStore.isAdminMode
-        ? await lecturesApi.getTests(currentLectureId, { signal })
-        : await resultsApi.getTeacherTests(currentLectureId, { signal })
+        ? await articlesApi.getAssessments(currentArticleId, { signal })
+        : await resultsApi.getMentorAssessments(currentArticleId, { signal })
 
       if (!optionsRequest.isCurrent(requestId)) {
         return
       }
 
-      tests.value = listFromResponse(response)
+      assessments.value = listFromResponse(response)
     } catch (requestError) {
       if (!optionsRequest.isCurrent(requestId)) {
         return
@@ -141,7 +141,7 @@ export function useResultsContextOptions({
 
       error.value = getApiErrorMessage(
         requestError,
-        'Не удалось загрузить тесты.'
+        'Не удалось загрузить ассессменты.'
       )
     } finally {
       if (optionsRequest.isCurrent(requestId)) {
@@ -150,14 +150,14 @@ export function useResultsContextOptions({
     }
   }
 
-  async function onTestChange() {
+  async function onAssessmentChange() {
     invalidateResults()
     const { requestId, signal } = optionsRequest.begin()
-    resetAfterTest()
+    resetAfterAssessment()
     error.value = ''
 
-    const currentTestId = testId.value
-    if (!currentTestId) {
+    const currentAssessmentId = assessmentId.value
+    if (!currentAssessmentId) {
       loadingOptions.value = false
       return
     }
@@ -165,13 +165,13 @@ export function useResultsContextOptions({
     loadingOptions.value = true
 
     try {
-      const response = await resultsApi.getTeacherGroups(currentTestId, { signal })
+      const response = await resultsApi.getMentorTeams(currentAssessmentId, { signal })
 
       if (!optionsRequest.isCurrent(requestId)) {
         return
       }
 
-      groups.value = listFromResponse(response)
+      teams.value = listFromResponse(response)
     } catch (requestError) {
       if (!optionsRequest.isCurrent(requestId)) {
         return
@@ -179,7 +179,7 @@ export function useResultsContextOptions({
 
       error.value = getApiErrorMessage(
         requestError,
-        'Не удалось загрузить группы.'
+        'Не удалось загрузить команды.'
       )
     } finally {
       if (optionsRequest.isCurrent(requestId)) {
@@ -188,14 +188,14 @@ export function useResultsContextOptions({
     }
   }
 
-  async function onGroupChange() {
+  async function onTeamChange() {
     invalidateResults()
     const { requestId, signal } = optionsRequest.begin()
-    resetAfterGroup()
+    resetAfterTeam()
     error.value = ''
 
-    const currentGroupId = groupId.value
-    if (!currentGroupId) {
+    const currentTeamId = teamId.value
+    if (!currentTeamId) {
       loadingOptions.value = false
       return
     }
@@ -203,13 +203,13 @@ export function useResultsContextOptions({
     loadingOptions.value = true
 
     try {
-      const response = await resultsApi.getTeacherStudents(currentGroupId, { signal })
+      const response = await resultsApi.getMentorEmployees(currentTeamId, { signal })
 
       if (!optionsRequest.isCurrent(requestId)) {
         return
       }
 
-      students.value = listFromResponse(response)
+      employees.value = listFromResponse(response)
     } catch (requestError) {
       if (!optionsRequest.isCurrent(requestId)) {
         return
@@ -217,7 +217,7 @@ export function useResultsContextOptions({
 
       error.value = getApiErrorMessage(
         requestError,
-        'Не удалось загрузить студентов.'
+        'Не удалось загрузить сотрудников.'
       )
     } finally {
       if (optionsRequest.isCurrent(requestId)) {
@@ -235,16 +235,16 @@ export function useResultsContextOptions({
     error.value = ''
 
     try {
-      if (teacherMode.value) {
-        const freshSubjects = await loadTeacherSubjects(signal)
+      if (mentorMode.value) {
+        const freshSkills = await loadMentorSkills(signal)
         if (initialRequest.isCurrent(requestId)) {
-          subjects.value = freshSubjects
+          skills.value = freshSkills
         }
       } else {
-        const freshSubjects = await loadStudentSubjects(signal)
+        const freshSkills = await loadEmployeeSkills(signal)
         if (initialRequest.isCurrent(requestId)) {
-          subjects.value = freshSubjects
-          await loadStudentContextResults()
+          skills.value = freshSkills
+          await loadEmployeeContextResults()
         }
       }
     } catch (requestError) {
@@ -273,10 +273,10 @@ export function useResultsContextOptions({
     loadingInitial,
     loadingOptions,
     init,
-    onSubjectChange,
-    onLectureChange,
-    onTestChange,
-    onGroupChange,
+    onSkillChange,
+    onArticleChange,
+    onAssessmentChange,
+    onTeamChange,
     dispose,
   }
 }

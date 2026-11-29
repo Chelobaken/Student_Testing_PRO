@@ -52,7 +52,7 @@ export function useQuestionEditorState({
 
   function validation() {
     if (!selectedMembership?.value || !selectedTopicId?.value) {
-      return { field: null, message: 'Выберите предмет и тему.' }
+      return { field: null, message: 'Выберите навык и тему.' }
     }
 
     const question = String(overlay.form.question ?? '').trim()

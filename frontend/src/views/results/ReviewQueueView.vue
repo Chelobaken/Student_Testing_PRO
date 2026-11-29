@@ -20,7 +20,7 @@ import {
 } from '@/components/ui'
 
 import ReviewAnswerCard from '@/components/results/ReviewAnswerCard.vue'
-import TeacherPageShell from '@/components/teacher/TeacherPageShell.vue'
+import MentorPageShell from '@/components/mentor/MentorPageShell.vue'
 
 import { useAiStatus } from '@/composables/ai/useAiStatus'
 import { useUnsavedNavigationGuard } from '@/composables/shared/useUnsavedNavigationGuard'
@@ -67,7 +67,7 @@ const {
 const aiAvailable = computed(() => Boolean(aiStatus.value?.grading))
 
 const emptyText = computed(() => (
-  status.value === 'needs_teacher'
+  status.value === 'needs_mentor'
     ? 'Все ответы проверены.'
     : 'В этом разделе пока нет ответов.'
 ))
@@ -88,7 +88,7 @@ onMounted(load)
 </script>
 
 <template>
-  <TeacherPageShell title="Проверка ответов">
+  <MentorPageShell title="Проверка ответов">
     <template #actions>
       <UiButton
         size="sm"
@@ -115,14 +115,14 @@ onMounted(load)
     />
 
     <UiStatGrid>
-      <UiStat label="Нужна проверка" :value="counts.needs_teacher" />
+      <UiStat label="Нужна проверка" :value="counts.needs_mentor" />
       <UiStat label="Проверяет ИИ" :value="counts.ai_pending" />
       <UiStat label="Оценено ИИ" :value="counts.ai_graded" />
-      <UiStat label="Проверено" :value="counts.teacher_confirmed" />
+      <UiStat label="Проверено" :value="counts.mentor_confirmed" />
     </UiStatGrid>
 
     <UiCard title="Ответы">
-      <div class="teacher-stack">
+      <div class="mentor-stack">
         <div class="review-queue__filters">
           <UiSelect
             v-model="status"
@@ -176,7 +176,7 @@ onMounted(load)
       @continue="continueReviewing"
       @discard="discardAndNavigate"
     />
-  </TeacherPageShell>
+  </MentorPageShell>
 </template>
 
 <style scoped>

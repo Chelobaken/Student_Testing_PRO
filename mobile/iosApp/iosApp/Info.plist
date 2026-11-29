@@ -28,9 +28,9 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Камера нужна, чтобы сфотографировать страницы лекции для распознавания.</string>
+	<string>Камера нужна, чтобы сфотографировать страницы статьи для распознавания.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Приложение подключается к серверу Student Testing в локальной сети.</string>
+	<string>Приложение подключается к серверу Skill Check PRO в локальной сети.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

@@ -19,7 +19,7 @@ Controller request/response
 
 Проверить DTO mapper, security/privacy, frontend sanitizer, nullability, compatibility и docs.
 
-Student contract нельзя строить на management DTO, если там есть правильные ответы или чужие данные.
+Employee contract нельзя строить на management DTO, если там есть правильные ответы или чужие данные.
 
 ## Numeric values
 

@@ -66,7 +66,7 @@ describe('HTTP auth session epoch', () => {
     )
 
     const request = http.get(
-      '/epoch-test',
+      '/epoch-assessment',
       {
         adapter,
       }

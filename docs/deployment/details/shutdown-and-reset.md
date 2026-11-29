@@ -40,7 +40,7 @@ docker compose down -v
 
 ```text
 postgres-data
-lecture-uploads
+article-uploads
 ```
 
 Следующий запуск будет рассматриваться как новая среда.

@@ -52,7 +52,7 @@ curl http://localhost/health
 
 Текущий backend readiness **не проверяет**:
 
-- доступность/writable-состояние `lecture-uploads`;
+- доступность/writable-состояние `article-uploads`;
 - свободное место на диске;
 - наличие `pg_dump` и `psql`;
 - совместимость схемы БД с приложением;

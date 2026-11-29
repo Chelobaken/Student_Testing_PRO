@@ -1,29 +1,29 @@
 # Membership API
 
-Membership — отдельная сущность связи Person с факультетом, группой или предметом. В отличие от простой many-to-many связи она содержит роль, статус, timestamps и notes.
+Membership — отдельная сущность связи Person с департаментом, командой или навыком. В отличие от простой many-to-many связи она содержит роль, статус, timestamps и notes.
 
 ## Endpoint'ы
 
 | Метод | Маршрут | Назначение | Доступ | HTTP | Frontend |
 |---|---|---|---|---:|---|
-| `GET` | `/api/v1/memberships/faculties` | Получить membership факультетов | Authenticated read / ADMIN-authority write | `200` | — |
-| `GET` | `/api/v1/memberships/faculties/{facultyId}` | Получить участников факультета | Authenticated read / ADMIN-authority write | `200` | — |
-| `GET` | `/api/v1/memberships/faculties/memberships/{membershipId}` | Получить membership факультета | Authenticated read / ADMIN-authority write | `200` | — |
-| `POST` | `/api/v1/memberships/faculties/{facultyId}` | Добавить человека на факультет | Authenticated read / ADMIN-authority write | `200` | — |
-| `PUT` | `/api/v1/memberships/faculties/memberships/{membershipId}/status` | Изменить статус membership факультета | Authenticated read / ADMIN-authority write | `200` | — |
-| `PUT` | `/api/v1/memberships/faculties/memberships/{membershipId}` | Изменить membership факультета | Authenticated read / ADMIN-authority write | `200` | — |
-| `GET` | `/api/v1/memberships/groups` | Получить membership учебных групп | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `POST` | `/api/v1/memberships/groups/{groupId}` | Добавить человека в группу | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `GET` | `/api/v1/memberships/groups/{groupId}` | Получить membership учебных групп | Authenticated read / ADMIN-authority write | `200` | — |
-| `GET` | `/api/v1/memberships/groups/memberships/{membershipId}` | Получить membership группы | Authenticated read / ADMIN-authority write | `200` | — |
-| `PUT` | `/api/v1/memberships/groups/memberships/{membershipId}/status` | Изменить статус membership группы | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `PUT` | `/api/v1/memberships/groups/memberships/{membershipId}` | Изменить membership группы | Authenticated read / ADMIN-authority write | `200` | — |
-| `GET` | `/api/v1/memberships/subjects` | Получить membership предметов | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `GET` | `/api/v1/memberships/subjects/{subjectId}` | Получить участников предмета | Authenticated read / ADMIN-authority write | `200` | — |
-| `GET` | `/api/v1/memberships/subjects/memberships/{membershipId}` | Получить membership предмета | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `POST` | `/api/v1/memberships/subjects/{subjectId}` | Добавить человека к предмету | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `PUT` | `/api/v1/memberships/subjects/memberships/{membershipId}/status` | Изменить статус membership предмета | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
-| `PUT` | `/api/v1/memberships/subjects/memberships/{membershipId}` | Изменить membership предмета | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `GET` | `/api/v1/memberships/departments` | Получить membership департаментов | Authenticated read / ADMIN-authority write | `200` | — |
+| `GET` | `/api/v1/memberships/departments/{departmentId}` | Получить участников департамента | Authenticated read / ADMIN-authority write | `200` | — |
+| `GET` | `/api/v1/memberships/departments/memberships/{membershipId}` | Получить membership департамента | Authenticated read / ADMIN-authority write | `200` | — |
+| `POST` | `/api/v1/memberships/departments/{departmentId}` | Добавить человека на департамент | Authenticated read / ADMIN-authority write | `200` | — |
+| `PUT` | `/api/v1/memberships/departments/memberships/{membershipId}/status` | Изменить статус membership департамента | Authenticated read / ADMIN-authority write | `200` | — |
+| `PUT` | `/api/v1/memberships/departments/memberships/{membershipId}` | Изменить membership департамента | Authenticated read / ADMIN-authority write | `200` | — |
+| `GET` | `/api/v1/memberships/teams` | Получить membership учебных команд | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `POST` | `/api/v1/memberships/teams/{teamId}` | Добавить человека в команду | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `GET` | `/api/v1/memberships/teams/{teamId}` | Получить membership учебных команд | Authenticated read / ADMIN-authority write | `200` | — |
+| `GET` | `/api/v1/memberships/teams/memberships/{membershipId}` | Получить membership команды | Authenticated read / ADMIN-authority write | `200` | — |
+| `PUT` | `/api/v1/memberships/teams/memberships/{membershipId}/status` | Изменить статус membership команды | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `PUT` | `/api/v1/memberships/teams/memberships/{membershipId}` | Изменить membership команды | Authenticated read / ADMIN-authority write | `200` | — |
+| `GET` | `/api/v1/memberships/skills` | Получить membership навыков | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `GET` | `/api/v1/memberships/skills/{skillId}` | Получить участников навыка | Authenticated read / ADMIN-authority write | `200` | — |
+| `GET` | `/api/v1/memberships/skills/memberships/{membershipId}` | Получить membership навыка | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `POST` | `/api/v1/memberships/skills/{skillId}` | Добавить человека к навыку | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `PUT` | `/api/v1/memberships/skills/memberships/{membershipId}/status` | Изменить статус membership навыка | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
+| `PUT` | `/api/v1/memberships/skills/memberships/{membershipId}` | Изменить membership навыка | Authenticated read / ADMIN-authority write | `200` | `memberships.api.js` |
 
 ## Request
 
@@ -49,7 +49,7 @@ Full update:
 
 ## Фильтрация
 
-Списковые endpoints принимают query parameters вроде `facultyId`, `groupId`, `subjectId`, `personId`, `status`, `activeOnly`.
+Списковые endpoints принимают query parameters вроде `departmentId`, `teamId`, `skillId`, `personId`, `status`, `activeOnly`.
 
 ## Контроль доступа
 

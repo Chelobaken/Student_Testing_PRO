@@ -47,7 +47,7 @@ HTTP status создания пока не полностью унифициро
 
 ## Фильтры
 
-GET-списки активно используют query parameters (`subjectId`, `personId`, `status`, `activeOnly` и др.). Отсутствующий parameter обычно означает более широкий запрос, однако object-level authorization может дополнительно требовать конкретный context parameter у преподавателя.
+GET-списки активно используют query parameters (`skillId`, `personId`, `status`, `activeOnly` и др.). Отсутствующий parameter обычно означает более широкий запрос, однако object-level authorization может дополнительно требовать конкретный context parameter у наставника.
 
 ## Ошибки
 

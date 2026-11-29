@@ -40,7 +40,7 @@ restore через штатный UI невозможен
 
 ```text
 1. остановить пользовательский traffic
-2. сохранить текущую БД и lecture-files
+2. сохранить текущую БД и article-files
 3. выполнить restore
 4. восстановить согласованную копию файлов
 5. перезапустить backend
@@ -55,7 +55,7 @@ Backend проверяет, что файл не пустой, но не про�
 
 - цифровую подпись;
 - manifest;
-- принадлежность Student Testing;
+- принадлежность Skill Check PRO;
 - версию схемы;
 - checksum.
 
@@ -72,6 +72,6 @@ Backup не содержит явного application/schema version manifest. �
 - административный вход;
 - роли и permissions;
 - refresh sessions;
-- lecture materials;
+- article materials;
 - readiness;
-- основные STUDENT/TEACHER сценарии.
+- основные EMPLOYEE/MENTOR сценарии.

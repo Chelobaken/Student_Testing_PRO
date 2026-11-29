@@ -22,11 +22,11 @@ const state = vi.hoisted(() => ({
   authStore: {
     user: null,
     personId: 7,
-    roles: ['STUDENT'],
-    workspaceRole: 'STUDENT',
+    roles: ['EMPLOYEE'],
+    workspaceRole: 'EMPLOYEE',
     fullName: 'Иван Иванов',
-    isStudent: true,
-    isTeacher: false,
+    isEmployee: true,
+    isMentor: false,
     isAuthenticated: true,
     changingPassword: false,
     passwordError: null,
@@ -36,14 +36,14 @@ const state = vi.hoisted(() => ({
     clearError: vi.fn(),
   },
   api: {
-    subjectMemberships: vi.fn(),
-    subjectsAll: vi.fn(),
-    subjectById: vi.fn(),
+    skillMemberships: vi.fn(),
+    skillsAll: vi.fn(),
+    skillById: vi.fn(),
     assignments: vi.fn(),
-    groupsAll: vi.fn(),
-    groupById: vi.fn(),
+    teamsAll: vi.fn(),
+    teamById: vi.fn(),
   },
-  studentContext: vi.fn(),
+  employeeContext: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
@@ -58,24 +58,24 @@ vi.mock('@/utils/accountAccess', () => ({
   hasWorkspaceAccess: () => state.workspaceAccess,
 }))
 
-vi.mock('@/utils/studentLearningContext', () => ({
-  loadStudentLearningContext: state.studentContext,
+vi.mock('@/utils/employeeLearningContext', () => ({
+  loadEmployeeLearningContext: state.employeeContext,
 }))
 
 vi.mock('@/api', () => ({
-  facultiesApi: {},
-  groupsApi: {
-    getAll: state.api.groupsAll,
-    getById: state.api.groupById,
+  departmentsApi: {},
+  teamsApi: {
+    getAll: state.api.teamsAll,
+    getById: state.api.teamById,
   },
   membershipsApi: {
-    getSubjectMemberships: state.api.subjectMemberships,
+    getSkillMemberships: state.api.skillMemberships,
   },
-  subjectsApi: {
-    getAll: state.api.subjectsAll,
-    getById: state.api.subjectById,
+  skillsApi: {
+    getAll: state.api.skillsAll,
+    getById: state.api.skillById,
   },
-  teachingApi: {
+  mentoringApi: {
     getAssignments: state.api.assignments,
   },
 }))
@@ -204,10 +204,10 @@ function baseUser() {
       firstName: 'Иван',
       lastName: 'Иванов',
       dateOfBirth: '2003-04-18',
-      email: 'ivan@example.test',
+      email: 'ivan@example.assessment',
       phone: '+79990000000',
     },
-    roles: ['STUDENT'],
+    roles: ['EMPLOYEE'],
   }
 }
 
@@ -234,11 +234,11 @@ describe('ProfileView', () => {
 
     state.authStore.user = baseUser()
     state.authStore.personId = 7
-    state.authStore.roles = ['STUDENT']
-    state.authStore.workspaceRole = 'STUDENT'
+    state.authStore.roles = ['EMPLOYEE']
+    state.authStore.workspaceRole = 'EMPLOYEE'
     state.authStore.fullName = 'Иван Иванов'
-    state.authStore.isStudent = true
-    state.authStore.isTeacher = false
+    state.authStore.isEmployee = true
+    state.authStore.isMentor = false
     state.authStore.isAuthenticated = true
     state.authStore.changingPassword = false
     state.authStore.passwordError = null
@@ -252,20 +252,20 @@ describe('ProfileView', () => {
     })
     state.authStore.clearError.mockReset()
 
-    state.studentContext.mockReset()
-    state.studentContext.mockResolvedValue({
+    state.employeeContext.mockReset()
+    state.employeeContext.mockResolvedValue({
       memberships: [{ id: 91 }],
-      groups: [{ id: 21, name: 'КБ-23' }],
-      faculties: [{ id: 31, name: 'ФКБ' }],
-      subjects: [{ id: 41, name: 'Базы данных' }],
+      teams: [{ id: 21, name: 'КБ-23' }],
+      departments: [{ id: 31, name: 'ФКБ' }],
+      skills: [{ id: 41, name: 'Базы данных' }],
     })
 
-    state.api.subjectMemberships.mockReset()
-    state.api.subjectsAll.mockReset()
-    state.api.subjectById.mockReset()
+    state.api.skillMemberships.mockReset()
+    state.api.skillsAll.mockReset()
+    state.api.skillById.mockReset()
     state.api.assignments.mockReset()
-    state.api.groupsAll.mockReset()
-    state.api.groupById.mockReset()
+    state.api.teamsAll.mockReset()
+    state.api.teamById.mockReset()
   })
 
   it('separates profile data, shows date of birth and hides technical identifiers', async () => {
@@ -279,7 +279,7 @@ describe('ProfileView', () => {
     expect(wrapper.text()).toContain('Базы данных')
 
     expect(wrapper.text()).not.toContain('Person ID')
-    expect(wrapper.text()).not.toContain('GroupMembership')
+    expect(wrapper.text()).not.toContain('TeamMembership')
     expect(wrapper.text()).not.toContain('#41')
     expect(wrapper.text()).not.toContain('#21')
 
@@ -310,36 +310,36 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
-  it('uses bulk reference collections for teacher context instead of subject/group getById calls', async () => {
+  it('uses bulk reference collections for mentor context instead of skill/team getById calls', async () => {
     state.authStore.user = {
       ...baseUser(),
-      roles: ['TEACHER'],
+      roles: ['MENTOR'],
     }
-    state.authStore.roles = ['TEACHER']
-    state.authStore.workspaceRole = 'TEACHER'
-    state.authStore.isStudent = false
-    state.authStore.isTeacher = true
+    state.authStore.roles = ['MENTOR']
+    state.authStore.workspaceRole = 'MENTOR'
+    state.authStore.isEmployee = false
+    state.authStore.isMentor = true
 
-    state.api.subjectMemberships.mockResolvedValue({
+    state.api.skillMemberships.mockResolvedValue({
       data: [
-        { id: 51, role: 1, subjectId: 61 },
+        { id: 51, role: 1, skillId: 61 },
       ],
     })
-    state.api.subjectsAll.mockResolvedValue({
+    state.api.skillsAll.mockResolvedValue({
       data: [
         { id: 61, name: 'Алгоритмы' },
-        { id: 62, name: 'Лишний предмет' },
+        { id: 62, name: 'Лишний навык' },
       ],
     })
     state.api.assignments.mockResolvedValue({
       data: [
-        { id: 71, groupId: 81 },
+        { id: 71, teamId: 81 },
       ],
     })
-    state.api.groupsAll.mockResolvedValue({
+    state.api.teamsAll.mockResolvedValue({
       data: [
         { id: 81, name: 'ПИ-23' },
-        { id: 82, name: 'Лишняя группа' },
+        { id: 82, name: 'Лишняя команда' },
       ],
     })
 
@@ -348,10 +348,10 @@ describe('ProfileView', () => {
 
     expect(wrapper.text()).toContain('Алгоритмы')
     expect(wrapper.text()).toContain('ПИ-23')
-    expect(wrapper.text()).not.toContain('Лишний предмет')
-    expect(wrapper.text()).not.toContain('Лишняя группа')
-    expect(state.api.subjectById).not.toHaveBeenCalled()
-    expect(state.api.groupById).not.toHaveBeenCalled()
+    expect(wrapper.text()).not.toContain('Лишний навык')
+    expect(wrapper.text()).not.toContain('Лишняя команда')
+    expect(state.api.skillById).not.toHaveBeenCalled()
+    expect(state.api.teamById).not.toHaveBeenCalled()
 
     wrapper.unmount()
   })

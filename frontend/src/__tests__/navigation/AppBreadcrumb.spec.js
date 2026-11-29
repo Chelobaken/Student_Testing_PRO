@@ -72,17 +72,17 @@ describe('AppBreadcrumb', () => {
 
   it('renders a deep route as links followed by one current item', () => {
     currentRoute = {
-      name: 'lecture-details',
+      name: 'article-details',
       params: {
-        lectureId: '9',
+        articleId: '9',
       },
       query: {
-        subjectId: '42',
-        facultyId: '3',
+        skillId: '42',
+        departmentId: '3',
       },
       meta: {
         breadcrumbKey:
-          'lecture-details',
+          'article-details',
       },
     }
 
@@ -92,10 +92,10 @@ describe('AppBreadcrumb', () => {
       wrapper.find('.app-breadcrumb').exists()
     ).toBe(true)
 
-    expect(wrapper.text()).toContain('Предметы')
-    expect(wrapper.text()).toContain('Предмет')
-    expect(wrapper.text()).toContain('Лекции')
-    expect(wrapper.text()).toContain('Лекция')
+    expect(wrapper.text()).toContain('Навыки')
+    expect(wrapper.text()).toContain('Навык')
+    expect(wrapper.text()).toContain('Статьи')
+    expect(wrapper.text()).toContain('Статья')
 
     const links = wrapper.findAllComponents({
       name: 'RouterLink',
@@ -103,9 +103,9 @@ describe('AppBreadcrumb', () => {
 
     expect(links).toHaveLength(4)
     expect(links[1].props('to')).toEqual({
-      name: 'subjects',
+      name: 'skills',
       query: {
-        facultyId: '3',
+        departmentId: '3',
       },
     })
 
@@ -113,22 +113,22 @@ describe('AppBreadcrumb', () => {
       wrapper
         .find('[aria-current="page"]')
         .text()
-    ).toBe('Лекция')
+    ).toBe('Статья')
   })
 
-  it('builds the full test hierarchy when navigation carries subject and lecture ids', () => {
+  it('builds the full assessment hierarchy when navigation carries skill and article ids', () => {
     currentRoute = {
-      name: 'test',
+      name: 'assessment',
       params: {
-        testId: '17',
+        assessmentId: '17',
       },
       query: {
         assignmentId: '5',
-        subjectId: '42',
-        lectureId: '9',
+        skillId: '42',
+        articleId: '9',
       },
       meta: {
-        breadcrumbKey: 'test',
+        breadcrumbKey: 'assessment',
       },
     }
 
@@ -139,26 +139,26 @@ describe('AppBreadcrumb', () => {
         .findAll('.app-breadcrumb__item')
         .map((item) => item.text())
     ).toEqual([
-      'Предметы',
-      'Предмет',
-      'Лекции',
-      'Лекция',
-      'Тест',
+      'Навыки',
+      'Навык',
+      'Статьи',
+      'Статья',
+      'Ассессмент',
     ])
   })
 
   it('uses loaded entity names from the shared breadcrumb context', () => {
     currentRoute = {
-      name: 'lecture-details',
+      name: 'article-details',
       params: {
-        lectureId: '9',
+        articleId: '9',
       },
       query: {
-        subjectId: '42',
+        skillId: '42',
       },
       meta: {
         breadcrumbKey:
-          'lecture-details',
+          'article-details',
       },
     }
 
@@ -166,10 +166,10 @@ describe('AppBreadcrumb', () => {
       createBreadcrumbContextStore()
 
     breadcrumbContext.remember({
-      subjectId: 42,
-      subjectName: 'Программирование',
-      lectureId: 9,
-      lectureTitle: 'ООП',
+      skillId: 42,
+      skillName: 'Программирование',
+      articleId: 9,
+      articleTitle: 'ООП',
     })
 
     const wrapper = mountBreadcrumb(
@@ -181,25 +181,25 @@ describe('AppBreadcrumb', () => {
         .findAll('.app-breadcrumb__item')
         .map((item) => item.text())
     ).toEqual([
-      'Предметы',
+      'Навыки',
       'Программирование',
-      'Лекции',
+      'Статьи',
       'ООП',
     ])
   })
 
-  it('keeps remembered parent names when the test page adds its own title', () => {
+  it('keeps remembered parent names when the assessment page adds its own title', () => {
     currentRoute = {
-      name: 'test',
+      name: 'assessment',
       params: {
-        testId: '17',
+        assessmentId: '17',
       },
       query: {
-        subjectId: '42',
-        lectureId: '9',
+        skillId: '42',
+        articleId: '9',
       },
       meta: {
-        breadcrumbKey: 'test',
+        breadcrumbKey: 'assessment',
       },
     }
 
@@ -207,17 +207,17 @@ describe('AppBreadcrumb', () => {
       createBreadcrumbContextStore()
 
     breadcrumbContext.remember({
-      subjectId: 42,
-      subjectName: 'Программирование',
-      lectureId: 9,
-      lectureTitle: 'ООП',
+      skillId: 42,
+      skillName: 'Программирование',
+      articleId: 9,
+      articleTitle: 'ООП',
     })
 
     breadcrumbContext.remember({
-      subjectId: 42,
-      lectureId: 9,
-      testId: 17,
-      testTitle: 'Наследование',
+      skillId: 42,
+      articleId: 9,
+      assessmentId: 17,
+      assessmentTitle: 'Наследование',
     })
 
     const wrapper = mountBreadcrumb(
@@ -229,9 +229,9 @@ describe('AppBreadcrumb', () => {
         .findAll('.app-breadcrumb__item')
         .map((item) => item.text())
     ).toEqual([
-      'Предметы',
+      'Навыки',
       'Программирование',
-      'Лекции',
+      'Статьи',
       'ООП',
       'Наследование',
     ])
@@ -239,16 +239,16 @@ describe('AppBreadcrumb', () => {
 
   it('renders a deterministic desktop back control to the parent breadcrumb route', () => {
     currentRoute = {
-      name: 'lecture-details',
+      name: 'article-details',
       params: {
-        lectureId: '9',
+        articleId: '9',
       },
       query: {
-        subjectId: '42',
-        facultyId: '3',
+        skillId: '42',
+        departmentId: '3',
       },
       meta: {
-        breadcrumbKey: 'lecture-details',
+        breadcrumbKey: 'article-details',
       },
     }
 
@@ -256,19 +256,19 @@ describe('AppBreadcrumb', () => {
     const back = wrapper.find('.app-breadcrumb__back')
 
     expect(back.exists()).toBe(true)
-    expect(back.attributes('aria-label')).toBe('Назад: Лекции')
+    expect(back.attributes('aria-label')).toBe('Назад: Статьи')
 
     const links = wrapper.findAllComponents({
       name: 'RouterLink',
     })
 
     expect(links[0].props('to')).toEqual({
-      name: 'subject-lectures',
+      name: 'skill-articles',
       params: {
-        subjectId: '42',
+        skillId: '42',
       },
       query: {
-        facultyId: '3',
+        departmentId: '3',
       },
     })
   })

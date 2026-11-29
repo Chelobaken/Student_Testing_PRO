@@ -11,7 +11,7 @@
 
 Repository отвечает за запросы, например `findBy...`, `existsBy...`, `findForUpdate...`.
 
-Orchestration вроде «создать тест и назначить нескольким группам» принадлежит Service.
+Orchestration вроде «создать ассессмент и назначить нескольким командам» принадлежит Service.
 
 ## Service
 

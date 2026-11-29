@@ -21,12 +21,12 @@ import {
 } from '@/utils/latestRequest'
 
 /**
- * Owns read-only course-template workspace state for the selected teacher
- * subject: templates, versions, list filters and stale-request protection.
+ * Owns read-only course-template workspace state for the selected mentor
+ * skill: templates, versions, list filters and stale-request protection.
  * Editing/mutations deliberately stay in CourseTemplatesView.
  */
 export function useCourseTemplatesData({
-  selectedSubjectId,
+  selectedSkillId,
   selectedMembership,
   authStore,
   route,
@@ -198,8 +198,8 @@ export function useCourseTemplatesData({
   })
 
   const templateFilterResultText = computed(() => {
-    if (!selectedMembership.value || !selectedSubjectId.value) {
-      return 'Сначала выберите предмет преподавателя.'
+    if (!selectedMembership.value || !selectedSkillId.value) {
+      return 'Сначала выберите навык наставника.'
     }
 
     return `Показано: ${filteredTemplates.value.length} из ${templates.value.length}`
@@ -251,9 +251,9 @@ export function useCourseTemplatesData({
     versions.value = []
     selectedTemplateId.value = null
 
-    const subjectId = Number(selectedSubjectId.value || 0)
+    const skillId = Number(selectedSkillId.value || 0)
 
-    if (!subjectId) {
+    if (!skillId) {
       loading.value = false
       return
     }
@@ -262,7 +262,7 @@ export function useCourseTemplatesData({
 
     try {
       const params = buildCourseTemplateListParams({
-        subjectId,
+        skillId,
         isAdmin: authStore.isAdminMode,
         currentPersonId: authStore.personId,
         selectedMembership: selectedMembership.value,
@@ -272,7 +272,7 @@ export function useCourseTemplatesData({
         if (templatesRequest.isCurrent(requestId)) {
           notice.value = {
             type: 'info',
-            message: 'Не удалось определить преподавателя для выбранного предмета.',
+            message: 'Не удалось определить наставника для выбранного навыка.',
           }
         }
         return

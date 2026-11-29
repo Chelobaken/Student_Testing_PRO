@@ -16,7 +16,7 @@ Named volumes при этом сохраняются.
 
 1. зафиксировать текущую версию исходников/commit;
 2. создать SQL backup;
-3. сохранить `lecture-uploads`;
+3. сохранить `article-uploads`;
 4. сохранить `.env` в защищённом месте;
 5. проверить свободное место;
 6. прочитать изменения схемы/configuration.
@@ -44,9 +44,9 @@ Frontend /health = ok
 Далее выполнить минимальный regression/smoke:
 
 - login ADMIN;
-- login STUDENT;
-- открыть предмет/лекцию;
-- проверить teacher workspace;
+- login EMPLOYEE;
+- открыть навык/статью;
+- проверить mentor workspace;
 - проверить доступ к материалу;
 - при изменениях тестирования — выполнить test attempt flow.
 

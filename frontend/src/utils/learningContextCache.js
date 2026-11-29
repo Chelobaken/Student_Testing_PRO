@@ -83,7 +83,7 @@ function authScope(authStore) {
     authStore.userId == null ||
     !authStore.activeWorkspaceRole
   ) {
-    // Existing isolated component tests may provide only a partial auth mock.
+    // Existing isolated component assessments may provide only a partial auth mock.
     // Such consumers still load normally, just without shared caching.
     return null
   }

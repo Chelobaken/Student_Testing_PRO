@@ -7,7 +7,7 @@ Backend расположен в `backend/` и построен на Spring Boot 
 Основные пакеты:
 
 ```text
-org.santayn.testing
+org.santayn.skillcheck
 ├── config
 ├── models
 ├── repository
@@ -43,7 +43,7 @@ flowchart TD
 - передать бизнес-операцию сервису;
 - преобразовать результат в DTO/response-модель.
 
-В проекте выделены контроллеры для авторизации, пользователей, ролей, факультетов, групп, предметов, memberships, учебной нагрузки, курсов, лекций, вопросов, тестов, результатов, публичного учебного сценария и резервного копирования.
+В проекте выделены контроллеры для авторизации, пользователей, ролей, департаментов, команд, навыков, memberships, нагрузки наставников, курсов, статей, вопросов, ассессментов, результатов, публичного учебного сценария и резервного копирования.
 
 ### Service
 
@@ -51,11 +51,11 @@ flowchart TD
 
 - `UserRegisterService` — вход, регистрация, refresh/revoke, смена пароля;
 - `CurrentUserAccessService` — object-level authorization;
-- `TeachingService` — учебные назначения и enrollment;
+- `MentoringService` — учебные назначения и enrollment;
 - `CourseService` — шаблоны и версии курсов;
-- `LectureService` / `LectureMaterialService` / `LectureTestLinkService`;
+- `ArticleService` / `ArticleMaterialService` / `ArticleAssessmentLinkService`;
 - `QuestionService` / `QuestionDocxImportParser`;
-- `TestService` — тесты, назначения, попытки, выбор вопросов и оценивание;
+- `AssessmentService` — ассессменты, назначения, попытки, выбор вопросов и оценивание;
 - `DatabaseBackupService` — dump/restore PostgreSQL;
 - реализации `TextAnswerEvaluationService`.
 
@@ -66,14 +66,14 @@ flowchart TD
 Репозитории построены на Spring Data JPA. Помимо обычных CRUD-запросов используются:
 
 - выборки с загрузкой security-связей;
-- запросы по текущему Person/Subject/Group;
+- запросы по текущему Person/Skill/Team;
 - подсчёт попыток;
 - выбор активных вопросов;
 - pessimistic locking для критичных операций начала попытки.
 
 ### Models
 
-`models` разделены по доменным пакетам: `user`, `person`, `role`, `faculty`, `group`, `subject`, `teacher`, `course`, `lecture`, `topic`, `question`, `test`.
+`models` разделены по доменным пакетам: `user`, `person`, `role`, `department`, `team`, `skill`, `mentor`, `course`, `article`, `topic`, `question`, `test`.
 
 Это физическое деление не всегда совпадает с пользовательским сценарием. Например, жизненный цикл тестирования связывает сущности из `test` и `question` одновременно.
 
@@ -118,7 +118,7 @@ Backend использует:
 
 Кроме PostgreSQL backend использует:
 
-- файловую систему для материалов лекций;
+- файловую систему для материалов статей;
 - `pg_dump` и `psql` для backup/restore;
 - Apache POI для импорта `.docx`;
 - опциональный локальный HTTP LLM endpoint.
@@ -129,7 +129,7 @@ Backend является источником истины для:
 
 - личности и security context;
 - ролей и permissions;
-- академической структуры;
+- корпоративной структуры;
 - доступности ресурсов;
 - создания и продолжения тестовой попытки;
 - состава вопросов конкретной попытки;

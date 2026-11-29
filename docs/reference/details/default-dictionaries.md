@@ -6,8 +6,8 @@
 
 ```text
 USER
-STUDENT
-TEACHER
+EMPLOYEE
+MENTOR
 ADMIN
 ```
 
@@ -19,25 +19,25 @@ users.write
 roles.manage
 people.read
 people.write
-academic.manage
+org.manage
 courses.manage
-teaching.manage
+mentoring.manage
 tests.manage
 questions.manage
 tests.take
-lectures.read
+articles.read
 ```
 
-## Teaching load types
+## Mentoring load types
 
 ```text
-Lecture
+Article
 Practice
 Laboratory
 ```
 
 ## Demo accounts
 
-При локальном demo seed создаются известные тестовые аккаунты, включая `student`, `teacher`, `admin` и дополнительные student/teacher users. Эти данные предназначены для local/demo environment и не должны считаться production defaults.
+При локальном demo seed создаются известные тестовые аккаунты, включая `employee`, `mentor`, `admin` и дополнительные employee/mentor users. Эти данные предназначены для local/demo environment и не должны считаться production defaults.
 
 Полный lifecycle DataLoader описан в [Deployment: first start/bootstrap](../../deployment/details/first-start-and-bootstrap.md).

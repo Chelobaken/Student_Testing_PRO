@@ -11,8 +11,8 @@ import { aiApi } from '@/api/ai.api'
 import { resultsApi } from '@/api/results.api'
 import { API_TIMEOUTS } from '@/api/timeouts'
 import {
-  sanitizeStudentAttempt,
-  sanitizeStudentSubmitResult,
+  sanitizeEmployeeAttempt,
+  sanitizeEmployeeSubmitResult,
 } from '@/utils/resultContracts'
 
 vi.mock('@/api/http', () => ({
@@ -33,12 +33,12 @@ describe('AI API contracts', () => {
     http.post.mockResolvedValue({ data: {} })
     const page = new File(['img'], 'page.jpg', { type: 'image/jpeg' })
 
-    await aiApi.scanLecture([page], { lectureId: 5, attachOriginals: true })
+    await aiApi.scanArticle([page], { articleId: 5, attachOriginals: true })
 
     const [url, body, config] = http.post.mock.calls[0]
-    expect(url).toBe('/ai/lecture-scans')
+    expect(url).toBe('/ai/article-scans')
     expect(body.getAll('files')).toEqual([page])
-    expect(body.get('lectureId')).toBe('5')
+    expect(body.get('articleId')).toBe('5')
     expect(body.get('attachOriginals')).toBe('true')
     expect(config).toEqual({ timeout: API_TIMEOUTS.fileTransfer })
   })
@@ -60,26 +60,26 @@ describe('AI API contracts', () => {
     })
   })
 
-  it('uses the review endpoints of the teacher results api', async () => {
+  it('uses the review endpoints of the mentor results api', async () => {
     http.get.mockResolvedValue({ data: {} })
     http.put.mockResolvedValue({ data: {} })
     http.post.mockResolvedValue({ data: {} })
 
-    await resultsApi.getReviewQueue({ status: 'needs_teacher' })
+    await resultsApi.getReviewQueue({ status: 'needs_mentor' })
     await resultsApi.gradeResponse(7, { awardedPoints: 1.5, comment: null })
     await resultsApi.acceptResponse(7)
     await resultsApi.regradeResponse(7)
 
-    expect(http.get).toHaveBeenCalledWith('/results/teacher/review', { params: { status: 'needs_teacher' } })
-    expect(http.put).toHaveBeenCalledWith('/results/teacher/responses/7/grade', { awardedPoints: 1.5, comment: null })
-    expect(http.post).toHaveBeenCalledWith('/results/teacher/responses/7/accept')
-    expect(http.post).toHaveBeenCalledWith('/results/teacher/responses/7/ai-regrade')
+    expect(http.get).toHaveBeenCalledWith('/results/mentor/review', { params: { status: 'needs_mentor' } })
+    expect(http.put).toHaveBeenCalledWith('/results/mentor/responses/7/grade', { awardedPoints: 1.5, comment: null })
+    expect(http.post).toHaveBeenCalledWith('/results/mentor/responses/7/accept')
+    expect(http.post).toHaveBeenCalledWith('/results/mentor/responses/7/ai-regrade')
   })
 })
 
-describe('student review visibility', () => {
-  it('keeps review state and feedback on the student answer without correctness', () => {
-    const attempt = sanitizeStudentAttempt({
+describe('employee review visibility', () => {
+  it('keeps review state and feedback on the employee answer without correctness', () => {
+    const attempt = sanitizeEmployeeAttempt({
       results: [
         {
           questionText: 'Что такое ОЗУ?',
@@ -88,10 +88,10 @@ describe('student review visibility', () => {
           correct: false,
           awardedPoints: 1,
           questionPoints: 2,
-          gradingNote: 'Нужна проверка преподавателя.',
-          reviewStatus: 'needs_teacher',
+          gradingNote: 'Нужна проверка наставника.',
+          reviewStatus: 'needs_mentor',
           aiFeedback: 'Не хватает слова «оперативная».',
-          teacherComment: '  ',
+          mentorComment: '  ',
           aiConfidence: 0.4,
         },
       ],
@@ -108,7 +108,7 @@ describe('student review visibility', () => {
   })
 
   it('reports pending answers in the submit summary', () => {
-    const result = sanitizeStudentSubmitResult({
+    const result = sanitizeEmployeeSubmitResult({
       pendingReviewCount: 1,
       details: [{ questionText: 'Q', givenAnswer: 'A', correct: true, pendingReview: true }],
     })

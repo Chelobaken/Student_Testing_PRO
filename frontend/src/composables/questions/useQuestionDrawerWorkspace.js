@@ -38,7 +38,7 @@ export function useQuestionDrawerWorkspace({
     if (!canCreateQuestion.value) {
       notice.value = {
         type: 'danger',
-        message: 'Выберите предмет и тему.',
+        message: 'Выберите навык и тему.',
       }
       return
     }

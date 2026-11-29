@@ -60,14 +60,14 @@ describe('admin users data state', () => {
   it('loads users, roles and people and keeps presentation helpers on the data boundary', async () => {
     rolesApi.getAll.mockResolvedValue({
       data: [
-        { id: 2, name: 'TEACHER' },
-        { id: 1, name: 'STUDENT' },
+        { id: 2, name: 'MENTOR' },
+        { id: 1, name: 'EMPLOYEE' },
       ],
     })
     usersApi.getPeople.mockResolvedValue({
       data: [
-        { id: 20, firstName: 'Борис', lastName: 'Яковлев', email: 'b@example.test' },
-        { id: 10, firstName: 'Анна', lastName: 'Алексеева', email: 'a@example.test' },
+        { id: 20, firstName: 'Борис', lastName: 'Яковлев', email: 'b@example.assessment' },
+        { id: 10, firstName: 'Анна', lastName: 'Алексеева', email: 'a@example.assessment' },
       ],
     })
     usersApi.getAll.mockResolvedValue({
@@ -83,28 +83,28 @@ describe('admin users data state', () => {
     expect(state.roles.value.map((role) => role.id)).toEqual([1, 2])
     expect(state.people.value.map((person) => person.id)).toEqual([10, 20])
     expect(state.userFullName(state.users.value[0])).toBe('Алексеева Анна')
-    expect(state.roleNamesForUser(state.users.value[1])).toEqual(['TEACHER'])
+    expect(state.roleNamesForUser(state.users.value[1])).toEqual(['MENTOR'])
     expect(state.loading.value).toBe(false)
   })
 
   it('combines search, role, activity and profile filters locally', async () => {
     rolesApi.getAll.mockResolvedValue({
       data: [
-        { id: 1, name: 'STUDENT' },
-        { id: 2, name: 'TEACHER' },
+        { id: 1, name: 'EMPLOYEE' },
+        { id: 2, name: 'MENTOR' },
       ],
     })
     usersApi.getPeople.mockResolvedValue({
       data: [
-        { id: 10, firstName: 'Анна', lastName: 'Алексеева', email: 'anna@example.test', phone: '+1' },
-        { id: 20, firstName: 'Борис', lastName: 'Белов', email: 'boris@example.test', phone: '+2' },
+        { id: 10, firstName: 'Анна', lastName: 'Алексеева', email: 'anna@example.assessment', phone: '+1' },
+        { id: 20, firstName: 'Борис', lastName: 'Белов', email: 'boris@example.assessment', phone: '+2' },
       ],
     })
     usersApi.getAll.mockResolvedValue({
       data: [
-        { id: 1, login: 'student-a', active: true, personId: 10, roleIds: [1] },
-        { id: 2, login: 'teacher-b', active: false, personId: 20, roleIds: [2] },
-        { id: 3, login: 'teacher-unbound', active: true, personId: null, roleIds: [2] },
+        { id: 1, login: 'employee-a', active: true, personId: 10, roleIds: [1] },
+        { id: 2, login: 'mentor-b', active: false, personId: 20, roleIds: [2] },
+        { id: 3, login: 'mentor-unbound', active: true, personId: null, roleIds: [2] },
       ],
     })
 
@@ -114,7 +114,7 @@ describe('admin users data state', () => {
     state.roleFilter.value = 2
     state.activeFilter.value = 'active'
     state.profileFilter.value = 'unbound'
-    state.searchQuery.value = 'teacher'
+    state.searchQuery.value = 'mentor'
 
     expect(state.filteredUsers.value.map((user) => user.id)).toEqual([3])
     expect(state.hasActiveFilters.value).toBe(true)
@@ -128,9 +128,9 @@ describe('admin users data state', () => {
   it('does not offer a Person already bound to another user but keeps the current binding selectable', async () => {
     usersApi.getPeople.mockResolvedValue({
       data: [
-        { id: 10, firstName: 'Анна', lastName: 'Алексеева', email: 'a@example.test' },
-        { id: 20, firstName: 'Борис', lastName: 'Белов', email: 'b@example.test' },
-        { id: 30, firstName: 'Вера', lastName: 'Волкова', email: 'v@example.test' },
+        { id: 10, firstName: 'Анна', lastName: 'Алексеева', email: 'a@example.assessment' },
+        { id: 20, firstName: 'Борис', lastName: 'Белов', email: 'b@example.assessment' },
+        { id: 30, firstName: 'Вера', lastName: 'Волкова', email: 'v@example.assessment' },
       ],
     })
     usersApi.getAll.mockResolvedValue({
@@ -170,12 +170,12 @@ describe('admin users data state', () => {
     const oldLoad = state.loadData()
     const newLoad = state.loadData()
 
-    rolesNew.resolve({ data: [{ id: 2, name: 'TEACHER' }] })
+    rolesNew.resolve({ data: [{ id: 2, name: 'MENTOR' }] })
     usersNew.resolve({ data: [{ id: 2, login: 'new-user', roleIds: [2] }] })
     peopleNew.resolve({ data: [] })
     await newLoad
 
-    rolesOld.resolve({ data: [{ id: 1, name: 'STUDENT' }] })
+    rolesOld.resolve({ data: [{ id: 1, name: 'EMPLOYEE' }] })
     usersOld.resolve({ data: [{ id: 1, login: 'old-user', roleIds: [1] }] })
     peopleOld.resolve({ data: [] })
     await oldLoad

@@ -1,5 +1,5 @@
 """Распознаёт синтетические страницы тем же Tesseract, что работает в сервисе local-ai (образ
-student-test-local-ai), и складывает TSV рядом. Уже распознанные страницы пропускаются.
+skill-check-local-ai), и складывает TSV рядом. Уже распознанные страницы пропускаются.
 
 Запуск: python -m ml.layout.ocr_pages [--workers 6]
 """
@@ -12,7 +12,7 @@ import sys
 from ml.common.groq_client import data_home
 
 LAYOUT_DIR = data_home() / "data" / "layout"
-IMAGE = "student-test-local-ai:latest"
+IMAGE = "skill-check-local-ai:latest"
 # Те же параметры, что в local-ai/app/layout.py.
 TESSERACT_ARGS = "-l rus+eng --psm 3"
 

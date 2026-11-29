@@ -20,22 +20,22 @@ function source(relativePath) {
 describe('stale context hardening', () => {
   it.each([
     [
-      'subject lectures',
-      'views/lectures/SubjectLecturesView.vue',
-      'lecturesRequest',
-      'requestedSubjectId',
+      'skill articles',
+      'views/articles/SkillArticlesView.vue',
+      'articlesRequest',
+      'requestedSkillId',
     ],
     [
-      'lecture details',
-      'views/lectures/LectureDetailsView.vue',
-      'lectureRequest',
-      'requestedLectureId',
+      'article details',
+      'views/articles/ArticleDetailsView.vue',
+      'articleRequest',
+      'requestedArticleId',
     ],
     [
-      'subject details',
-      'views/subjects/SubjectDetailsView.vue',
-      'subjectRequest',
-      'requestedSubjectId',
+      'skill details',
+      'views/skills/SkillDetailsView.vue',
+      'skillRequest',
+      'requestedSkillId',
     ],
   ])(
     'guards %s loader commits with the latest request token',
@@ -67,44 +67,44 @@ describe('stale context hardening', () => {
     }
   )
 
-  it('reloads subject details when the active workspace mode changes', () => {
-    const view = source('views/subjects/SubjectDetailsView.vue')
+  it('reloads skill details when the active workspace mode changes', () => {
+    const view = source('views/skills/SkillDetailsView.vue')
 
     expect(view)
-      .toContain('requestedStudentMode')
+      .toContain('requestedEmployeeMode')
 
     expect(view)
-      .toContain('() => authStore.isStudentMode')
+      .toContain('() => authStore.isEmployeeMode')
   })
 
-  it('guards faculty subject loading and captures mutation faculty context', () => {
-    const view = source('views/admin/FacultySubjectsView.vue')
-    const dataSource = source('composables/admin/faculty-subjects/useAdminFacultySubjectsData.js')
+  it('guards department skill loading and captures mutation department context', () => {
+    const view = source('views/admin/DepartmentSkillsView.vue')
+    const dataSource = source('composables/admin/department-skills/useAdminDepartmentSkillsData.js')
 
     expect(dataSource)
-      .toContain('assignedSubjectsRequest.begin()')
+      .toContain('assignedSkillsRequest.begin()')
 
     expect(dataSource)
-      .toContain('assignedSubjectsRequest.isCurrent(')
+      .toContain('assignedSkillsRequest.isCurrent(')
 
     expect(dataSource)
-      .toContain('requestedFacultyId')
+      .toContain('requestedDepartmentId')
 
-    expect(view.match(/const targetFacultyId/g))
+    expect(view.match(/const targetDepartmentId/g))
       .toHaveLength(2)
 
     expect(view)
-      .toContain('facultiesApi.addSubject(\n            targetFacultyId,')
+      .toContain('departmentsApi.addSkill(\n            targetDepartmentId,')
 
     expect(view)
-      .toContain('facultiesApi.removeSubject(\n            targetFacultyId,')
+      .toContain('departmentsApi.removeSkill(\n            targetDepartmentId,')
 
     expect(view)
       .toContain(':disabled="loading || saving"')
   })
 
-  it('builds read-only teacher workload off a captured period and commits it atomically', () => {
-    const loader = source('composables/teacher/useTeacherWorkloadData.js')
+  it('builds read-only mentor workload off a captured period and commits it atomically', () => {
+    const loader = source('composables/mentor/useMentorWorkloadData.js')
 
     expect(loader)
       .toContain('createAbortableRequestGuard')
@@ -128,17 +128,17 @@ describe('stale context hardening', () => {
       .toContain('getSharedLearningContextCache')
 
     expect(loader)
-      .toContain('`group:${groupId}`')
+      .toContain('`team:${teamId}`')
 
     expect(loader)
-      .toContain('groupsApi.getById(\n                    groupId\n                  )')
+      .toContain('teamsApi.getById(\n                    teamId\n                  )')
 
     expect(loader)
-      .not.toContain('groupsApi.getById(groupId, { signal })')
+      .not.toContain('teamsApi.getById(teamId, { signal })')
   })
 
-  it('keeps teacher workload free from mutation requests', () => {
-    const view = source('views/teacher/TeacherWorkloadView.vue')
+  it('keeps mentor workload free from mutation requests', () => {
+    const view = source('views/mentor/MentorWorkloadView.vue')
 
     expect(view)
       .not.toContain('createAssignment(')
@@ -147,9 +147,9 @@ describe('stale context hardening', () => {
       .not.toContain('updateAssignment(')
 
     expect(view)
-      .not.toContain('createLectureAssignment(')
+      .not.toContain('createArticleAssignment(')
 
     expect(view)
-      .not.toContain('updateLectureAssignmentStatus(')
+      .not.toContain('updateArticleAssignmentStatus(')
   })
 })

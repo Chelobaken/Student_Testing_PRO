@@ -1,6 +1,6 @@
 # Обзор стратегии тестирования
 
-Текущая стратегия Student Testing состоит из нескольких независимых уровней. Наиболее развит frontend regression layer; backend сфокусирован на security, попытках тестирования, DataLoader, текстовом оценивании и сложных алгоритмах.
+Текущая стратегия Skill Check PRO состоит из нескольких независимых уровней. Наиболее развит frontend regression layer; backend сфокусирован на security, попытках тестирования, DataLoader, текстовом оценивании и сложных алгоритмах.
 
 ## Текущий инвентарь
 
@@ -28,11 +28,11 @@
 ```text
 route/security contracts
         ↓
-student attempt lifecycle
+employee attempt lifecycle
         ↓
 race/stale response protection
         ↓
-teacher/admin workflows
+mentor/admin workflows
         ↓
 UI/theme/mobile contracts
         ↓
@@ -43,12 +43,12 @@ backend authorization/concurrency
 
 - маршрутизация и ролевые guards frontend;
 - session/auth lifecycle frontend;
-- student attempt draft/reload/submit;
+- employee attempt draft/reload/submit;
 - stale response и race-condition сценарии;
-- teacher/admin context transitions;
+- mentor/admin context transitions;
 - responsive/theme/UI contracts;
 - backend security regression;
-- student public-learning contract;
+- employee public-learning contract;
 - password hashing;
 - DOCX parser;
 - text answer grading, включая LLM fallback;
@@ -57,7 +57,7 @@ backend authorization/concurrency
 
 ## Что нельзя считать подтверждённым
 
-Текущие тесты не дают следующих гарантий:
+Текущие ассессменты не дают следующих гарантий:
 
 - поведение схемы и блокировок на реальном PostgreSQL;
 - корректность `schema.sql`;

@@ -27,23 +27,23 @@ function source(relativePath) {
 describe('form lifecycle contract', () => {
   it.each([
     [
-      'groups',
-      'views/admin/GroupsView.vue',
-      'groupFormElement',
+      'teams',
+      'views/admin/TeamsView.vue',
+      'teamFormElement',
     ],
     [
-      'faculties',
-      'views/admin/FacultiesView.vue',
-      'facultyFormElement',
+      'departments',
+      'views/admin/DepartmentsView.vue',
+      'departmentFormElement',
     ],
     [
-      'subjects',
-      'views/admin/SubjectsAdminView.vue',
-      'subjectFormElement',
+      'skills',
+      'views/admin/SkillsAdminView.vue',
+      'skillFormElement',
     ],
     [
-      'teacher topics',
-      'views/teacher/TopicLibraryView.vue',
+      'mentor topics',
+      'views/mentor/TopicLibraryView.vue',
       'topicFormElement',
     ],
   ])(
@@ -72,21 +72,21 @@ describe('form lifecycle contract', () => {
     }
   )
 
-  it('extends field-error lifecycle to question and lecture editors', () => {
+  it('extends field-error lifecycle to question and article editors', () => {
     const questions = source(
-      'views/teacher/QuestionsView.vue'
+      'views/mentor/QuestionsView.vue'
     )
     const questionMutations = source(
       'composables/questions/useQuestionMutations.js'
     )
-    const lectures = source(
-      'views/teacher/LectureManagementView.vue'
+    const articles = source(
+      'views/mentor/ArticleManagementView.vue'
     )
-    const lectureDrawer = source(
-      'components/teacher/LectureEditorDrawer.vue'
+    const articleDrawer = source(
+      'components/mentor/ArticleEditorDrawer.vue'
     )
-    const lectureSave = source(
-      'composables/lectures/useLectureSaveFlow.js'
+    const articleSave = source(
+      'composables/articles/useArticleSaveFlow.js'
     )
 
     expect(questions).toContain(
@@ -102,50 +102,50 @@ describe('form lifecycle contract', () => {
       'FORM_FIELD_ERROR_SUMMARY'
     )
 
-    expect(lectures).toContain(
+    expect(articles).toContain(
       'formFieldErrors'
     )
-    expect(lectureDrawer).toContain(
+    expect(articleDrawer).toContain(
       'focusFirstInvalidField'
     )
-    expect(lectureDrawer).toContain(
+    expect(articleDrawer).toContain(
       "emit('field-change', 'title')"
     )
-    expect(lectureSave).toContain(
+    expect(articleSave).toContain(
       'structuredFieldErrors'
     )
-    expect(lectureSave).toContain(
+    expect(articleSave).toContain(
       'FORM_FIELD_ERROR_SUMMARY'
     )
-    expect(lectureSave).toContain(
+    expect(articleSave).toContain(
       'getApiErrorMessage'
     )
-    expect(lectureSave).toContain(
-      'Лекция уже создана'
+    expect(articleSave).toContain(
+      'Статья уже создана'
     )
   })
 
   it('keeps double-submit protection in migrated mutation flows', () => {
-    const groups = source(
-      'views/admin/GroupsView.vue'
+    const teams = source(
+      'views/admin/TeamsView.vue'
     )
-    const faculties = source(
-      'views/admin/FacultiesView.vue'
+    const departments = source(
+      'views/admin/DepartmentsView.vue'
     )
-    const subjects = source(
-      'views/admin/SubjectsAdminView.vue'
+    const skills = source(
+      'views/admin/SkillsAdminView.vue'
     )
     const topics = source(
-      'composables/teacher/useTeacherTopicMutations.js'
+      'composables/mentor/useMentorTopicMutations.js'
     )
 
-    expect(groups).toContain(
+    expect(teams).toContain(
       'if (saving.value)'
     )
-    expect(faculties).toContain(
+    expect(departments).toContain(
       'if (saving.value)'
     )
-    expect(subjects).toContain(
+    expect(skills).toContain(
       'if (saving.value)'
     )
     expect(topics).toContain(

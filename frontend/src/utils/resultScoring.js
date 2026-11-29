@@ -2,7 +2,7 @@ const KNOWN_GRADING_STATUSES = new Set([
   'correct',
   'partial',
   'incorrect',
-  // Ответ ещё проверяют ИИ или преподаватель: баллов пока нет.
+  // Ответ ещё проверяют ИИ или наставник: баллов пока нет.
   'pending',
 ])
 

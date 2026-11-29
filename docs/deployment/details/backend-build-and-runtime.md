@@ -19,7 +19,7 @@ COPY src
 mvn -DskipTests package
 ```
 
-Тесты при image build не выполняются.
+Ассессменты при image build не выполняются.
 
 ### Runtime stage
 
@@ -38,7 +38,7 @@ postgresql-client
 
 ## Непривилегированный пользователь
 
-Image создаёт system user/group:
+Image создаёт system user/team:
 
 ```text
 studenttest
@@ -57,10 +57,10 @@ USER studenttest
 Container подготавливает:
 
 ```text
-/app/uploads/lecture-materials
+/app/uploads/article-materials
 ```
 
-Compose монтирует туда `lecture-uploads` volume.
+Compose монтирует туда `article-uploads` volume.
 
 ## JVM
 

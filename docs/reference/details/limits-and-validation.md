@@ -4,22 +4,22 @@
 
 ## Строки
 
-| Поле/группа | Максимум |
+| Поле/команда | Максимум |
 |---|---:|
 | login | 100 |
 | password | 200 |
 | Person first/last name | 100 |
 | email | 255 |
 | phone | 50 |
-| faculty/group name | 200 |
-| faculty/group code | 50 |
-| subject name | 200 |
+| department/team name | 200 |
+| department/team code | 50 |
+| skill name | 200 |
 | role/permission name | 100 |
 | role/permission description | 500 |
 | topic name | 200 |
 | topic description | 2000 |
-| lecture title | 200 |
-| lecture description | 2000 |
+| article title | 200 |
+| article description | 2000 |
 | `contentFolderKey` | 255 |
 | course/version title | 200 |
 | version description/change notes | 2000 |
@@ -39,9 +39,9 @@ API validation использует ориентировочный диапаз�
 
 ## Учебный период
 
-- `semester`: `1` или `2`;
-- `studyCourse`: backend требует `>= 1`; admin frontend предлагает `1..6`;
-- `academicYear`: `>= 2000`.
+- `period`: `1` или `2`;
+- `level`: backend требует `>= 1`; admin frontend предлагает `1..6`;
+- `planYear`: `>= 2000`.
 
 ## Прогресс
 

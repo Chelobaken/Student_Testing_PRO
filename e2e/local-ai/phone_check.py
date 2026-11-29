@@ -1,4 +1,4 @@
-"""Сценарии своего ИИ на телефоне (adb): студент сдаёт тест, преподаватель просит критерии и распознаёт скан.
+"""Сценарии своего ИИ на телефоне (adb): сотрудник сдаёт ассессмент, наставник просит критерии и распознаёт скан.
 
 Запуск: python phone_check.py [grading|criteria|scan ...] [--attempts N]   (без сценариев — все)
 Перед запуском: телефон подключён по adb, приложение установлено и смотрит на стенд,
@@ -11,10 +11,10 @@ import time
 import traceback
 
 import phone
-from common import (ADMIN, CASES, HERE, LECTURE_TITLE, OUT, TEACHER, Api, Report, ensure_engines_local,
-                    ensure_stand, student_credentials)
+from common import (ADMIN, CASES, HERE, ARTICLE_TITLE, OUT, MENTOR, Api, Report, ensure_engines_local,
+                    ensure_stand, employee_credentials)
 
-CHIP = re.compile(r"^(Верно|Частично верно|Неверно)( · .*)?$|^У преподавателя$|^Проверяет ИИ$")
+CHIP = re.compile(r"^(Верно|Частично верно|Неверно)( · .*)?$|^У наставника$|^Проверяет ИИ$")
 
 
 # ---------- вход и навигация ----------
@@ -60,11 +60,11 @@ def logout():
     phone.wait_for("Войдите, чтобы продолжить", 15)
 
 
-def open_test_as_student():
+def open_assessment_as_employee():
     phone.tap("Informatics", wait=15)
-    phone.tap("Лекции")
-    phone.tap(LECTURE_TITLE, wait=15)
-    phone.tap("Пройти тест", wait=15)
+    phone.tap("Статьи")
+    phone.tap(ARTICLE_TITLE, wait=15)
+    phone.tap("Пройти ассессмент", wait=15)
     phone.wait_for("Вопрос 1 из", 20)
 
 
@@ -72,9 +72,9 @@ def open_test_as_student():
 
 def grading(report: Report, attempts: int):
     case_by_question = {c["question"]: c for c in CASES["questions"]}
-    login(*student_credentials())
+    login(*employee_credentials())
     for attempt in range(attempts):
-        open_test_as_student()
+        open_assessment_as_employee()
         typed = {}  # вопрос → кейс ответа
         while True:
             screen = phone.texts()
@@ -96,8 +96,8 @@ def grading(report: Report, attempts: int):
                 ok = field is not None and expected.startswith(field.text.lower()[:60].rstrip("…"))
                 report.check(ok, f"ответ набран: {case['name']}", "" if ok else f"в поле: {field.text if field else '—'}")
             phone.hide_keyboard()
-            if phone.find("Завершить тест"):
-                phone.tap("Завершить тест")
+            if phone.find("Завершить ассессмент"):
+                phone.tap("Завершить ассессмент")
                 break
             phone.tap("Следующий вопрос")
             time.sleep(1)
@@ -116,14 +116,14 @@ def grading(report: Report, attempts: int):
                 continue
             if chip.startswith("Верно"):
                 got = "auto_full"
-            elif chip == "У преподавателя":
-                got = "teacher or suspicious"
+            elif chip == "У наставника":
+                got = "mentor or suspicious"
             else:
                 got = chip
             ok = ("auto_full" in allowed and got == "auto_full") or (
-                got == "teacher or suspicious" and ({"teacher", "suspicious"} & set(allowed)))
+                got == "mentor or suspicious" and ({"mentor", "suspicious"} & set(allowed)))
             report.check(bool(ok), f"{case['name']}: «{chip}»", f"допустимо: {allowed}")
-        phone.tap("К лекции")
+        phone.tap("К статье")
         time.sleep(1.5)
         phone.back()
     logout()
@@ -142,7 +142,7 @@ def chip_for(question: str) -> str | None:
 
 def criteria(report: Report):
     case = CASES["questions"][0]
-    login(*TEACHER)
+    login(*MENTOR)
     phone.tap("Вопросы", wait=15)
     phone.tap(phone.scroll_to(case["question"][:40]).text)
     phone.scroll_to("Предложить критерии")
@@ -194,16 +194,16 @@ def criteria_text() -> str:
     return "" if field is None or field.empty else field.text
 
 
-# ---------- скан лекции ----------
+# ---------- скан статьи ----------
 
 def scan(report: Report):
     pages = CASES["scan"]["pages"]
     names = [f"st-e2e-{i + 1}.jpg" for i in range(len(pages))]
     for path, name in zip(pages, names):
         phone.push_to_downloads(str(HERE / path), name)
-    login(*TEACHER)
-    phone.tap("Лекции", wait=15)
-    phone.tap(LECTURE_TITLE, wait=15)
+    login(*MENTOR)
+    phone.tap("Статьи", wait=15)
+    phone.tap(ARTICLE_TITLE, wait=15)
     phone.scroll_to("Распознать скан")
     phone.tap("Распознать скан")
     phone.tap("Файлы")
@@ -213,7 +213,7 @@ def scan(report: Report):
         phone.tap(name)
     phone.tap("Выбрать")
     phone.wait_for(f"Страница {len(names)}", 15)
-    attach = phone.find("Прикрепить сканы к материалам лекции")
+    attach = phone.find("Прикрепить сканы к материалам статьи")
     if attach:
         phone.tap_xy(attach.x, attach.y)  # не прикреплять к материалам
     button = phone.scroll_to("Распознать")
@@ -227,7 +227,7 @@ def scan(report: Report):
             break
         time.sleep(0.5)
     seconds = time.time() - started
-    done = phone.scroll_to("Вставить в текст лекции", 4) if not phone.find("Заменить текст") else True
+    done = phone.scroll_to("Вставить в текст статьи", 4) if not phone.find("Заменить текст") else True
     report.check(bool(done), "скан распознан", f"{seconds:.1f} с")
     report.check(seconds <= CASES["scan"]["max_seconds"], "быстро", f"{seconds:.1f} с")
     phone.tap("Закрыть")
@@ -247,9 +247,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if "device" not in phone.adb("devices").split("\n", 1)[-1]:
         sys.exit("Телефон не подключён (adb devices).")
-    admin, teacher = Api(*ADMIN), Api(*TEACHER)
+    admin, mentor = Api(*ADMIN), Api(*MENTOR)
     ensure_engines_local(admin)
-    ensure_stand(teacher, Api(*student_credentials()))
+    ensure_stand(mentor, Api(*employee_credentials()))
     OUT.mkdir(exist_ok=True)
     failed = 0
     for name in args.scenarios:

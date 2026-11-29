@@ -1,4 +1,4 @@
-"""Своя разметка сканов лекций без LLM: Tesseract → классификатор строк (ONNX) → Markdown по правилам."""
+"""Своя разметка сканов статей без LLM: Tesseract → классификатор строк (ONNX) → Markdown по правилам."""
 from __future__ import annotations
 
 import json

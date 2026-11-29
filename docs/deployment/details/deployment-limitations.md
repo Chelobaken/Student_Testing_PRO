@@ -34,9 +34,9 @@ Schema развивается через Hibernate `ddl-auto` и общий `sch
 
 Поставляемый `backend/mvnw` имеет CRLF line endings, а ZIP не сохраняет executable permission. `./mvnw spring-boot:run` на Linux/macOS в текущем виде требует исправления.
 
-### SQL backup не включает lecture files
+### SQL backup не включает article files
 
-Встроенный backup сохраняет PostgreSQL, но не `lecture-uploads`.
+Встроенный backup сохраняет PostgreSQL, но не `article-uploads`.
 
 ### ИИ и сеть
 

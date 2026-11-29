@@ -11,11 +11,11 @@ import {
 } from '@vue/test-utils'
 
 const auth = vi.hoisted(() => ({
-  isStudent: true,
-  isTeacher: true,
+  isEmployee: true,
+  isMentor: true,
   isAdmin: false,
-  isStudentMode: false,
-  isTeacherMode: true,
+  isEmployeeMode: false,
+  isMentorMode: true,
   isAdminMode: false,
 }))
 
@@ -24,17 +24,17 @@ vi.mock('@/stores/auth', () => ({
 }))
 vi.mock('@/api', () => ({
   getApiErrorMessage: (_error, fallback) => fallback,
-  lecturesApi: { getAll: vi.fn(), getTests: vi.fn() },
-  subjectsApi: { getAll: vi.fn() },
+  articlesApi: { getAll: vi.fn(), getAssessments: vi.fn() },
+  skillsApi: { getAll: vi.fn() },
   resultsApi: {
-    getStudentSubjects: vi.fn(),
-    getStudentData: vi.fn(),
-    getTeacherSubjects: vi.fn(),
-    getTeacherLectures: vi.fn(),
-    getTeacherTests: vi.fn(),
-    getTeacherGroups: vi.fn(),
-    getTeacherStudents: vi.fn(),
-    getTeacherData: vi.fn(),
+    getEmployeeSkills: vi.fn(),
+    getEmployeeData: vi.fn(),
+    getMentorSkills: vi.fn(),
+    getMentorArticles: vi.fn(),
+    getMentorAssessments: vi.fn(),
+    getMentorTeams: vi.fn(),
+    getMentorEmployees: vi.fn(),
+    getMentorData: vi.fn(),
   },
 }))
 
@@ -108,66 +108,66 @@ describe('ResultsView cancels only its superseded reads', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     Object.assign(auth, {
-      isStudent: true,
-      isTeacher: true,
+      isEmployee: true,
+      isMentor: true,
       isAdmin: false,
-      isStudentMode: false,
-      isTeacherMode: true,
+      isEmployeeMode: false,
+      isMentorMode: true,
       isAdminMode: false,
     })
-    resultsApi.getTeacherSubjects.mockResolvedValue({
+    resultsApi.getMentorSkills.mockResolvedValue({
       data: [{ id: 17, name: 'A' }, { id: 18, name: 'B' }],
     })
-    resultsApi.getTeacherLectures.mockResolvedValue({ data: [] })
-    resultsApi.getStudentSubjects.mockResolvedValue({ data: [] })
-    resultsApi.getStudentData.mockResolvedValue({
+    resultsApi.getMentorArticles.mockResolvedValue({ data: [] })
+    resultsApi.getEmployeeSkills.mockResolvedValue({ data: [] })
+    resultsApi.getEmployeeData.mockResolvedValue({
       data: { attempts: [], stats: { total: 0, right: 0, percent: 0 } },
     })
-    resultsApi.getTeacherData.mockResolvedValue({ data: { attempts: [] } })
+    resultsApi.getMentorData.mockResolvedValue({ data: { attempts: [] } })
   })
 
   it('aborts a superseded filter request and ignores its late response', async () => {
     const oldResponse = deferred()
-    resultsApi.getTeacherLectures
-      .mockImplementationOnce((_subjectId, { signal }) => {
+    resultsApi.getMentorArticles
+      .mockImplementationOnce((_skillId, { signal }) => {
         // An adapter that ignores abort() must still be protected by epoch.
         expect(signal).toBeInstanceOf(AbortSignal)
         return oldResponse.promise
       })
-      .mockResolvedValueOnce({ data: [{ id: 92, title: 'B lecture' }] })
+      .mockResolvedValueOnce({ data: [{ id: 92, title: 'B article' }] })
 
     const wrapper = mountResults()
     await flushPromises()
-    await selectValue(wrapper, 'Предмет', 17)
-    const firstSignal = resultsApi.getTeacherLectures.mock.calls[0][1].signal
+    await selectValue(wrapper, 'Навык', 17)
+    const firstSignal = resultsApi.getMentorArticles.mock.calls[0][1].signal
     expect(firstSignal.aborted).toBe(false)
-    const subject = wrapper.findAllComponents(UiSelectStub)
-      .find((candidate) => candidate.props('label') === 'Предмет')
-    expect(subject.props('disabled')).toBe(false)
+    const skill = wrapper.findAllComponents(UiSelectStub)
+      .find((candidate) => candidate.props('label') === 'Навык')
+    expect(skill.props('disabled')).toBe(false)
 
-    await selectValue(wrapper, 'Предмет', 18)
+    await selectValue(wrapper, 'Навык', 18)
     expect(firstSignal.aborted).toBe(true)
-    expect(resultsApi.getTeacherLectures.mock.calls[1][1].signal.aborted).toBe(false)
-    const lecture = wrapper.findAllComponents(UiSelectStub)
-      .find((candidate) => candidate.props('label') === 'Лекция')
-    expect(lecture.props('options')).toEqual([{ id: 92, title: 'B lecture' }])
+    expect(resultsApi.getMentorArticles.mock.calls[1][1].signal.aborted).toBe(false)
+    const article = wrapper.findAllComponents(UiSelectStub)
+      .find((candidate) => candidate.props('label') === 'Статья')
+    expect(article.props('options')).toEqual([{ id: 92, title: 'B article' }])
 
-    oldResponse.resolve({ data: [{ id: 11, title: 'stale A lecture' }] })
+    oldResponse.resolve({ data: [{ id: 11, title: 'stale A article' }] })
     await flushPromises()
-    expect(lecture.props('options')).toEqual([{ id: 92, title: 'B lecture' }])
+    expect(article.props('options')).toEqual([{ id: 92, title: 'B article' }])
     wrapper.unmount()
   })
 
   it('aborts the pending filter read on unmount', async () => {
     const pending = deferred()
-    resultsApi.getTeacherLectures.mockImplementationOnce((_id, { signal }) => {
+    resultsApi.getMentorArticles.mockImplementationOnce((_id, { signal }) => {
       signal.addEventListener('abort', () => pending.reject(canceled()), { once: true })
       return pending.promise
     })
     const wrapper = mountResults()
     await flushPromises()
-    await selectValue(wrapper, 'Предмет', 17)
-    const signal = resultsApi.getTeacherLectures.mock.calls[0][1].signal
+    await selectValue(wrapper, 'Навык', 17)
+    const signal = resultsApi.getMentorArticles.mock.calls[0][1].signal
     wrapper.unmount()
     expect(signal.aborted).toBe(true)
     await flushPromises()
@@ -175,7 +175,7 @@ describe('ResultsView cancels only its superseded reads', () => {
 
   it('aborts previous results when user filters change and never applies late results', async () => {
     const pending = deferred()
-    resultsApi.getTeacherData.mockImplementationOnce((_params, { signal }) => {
+    resultsApi.getMentorData.mockImplementationOnce((_params, { signal }) => {
       signal.addEventListener('abort', () => pending.reject(canceled()), { once: true })
       return pending.promise
     })
@@ -185,20 +185,20 @@ describe('ResultsView cancels only its superseded reads', () => {
       .find((button) => button.text().includes('Показать результаты'))
     expect(showResults).toBeTruthy()
     await showResults.trigger('click')
-    const signal = resultsApi.getTeacherData.mock.calls[0][1].signal
+    const signal = resultsApi.getMentorData.mock.calls[0][1].signal
     expect(signal.aborted).toBe(false)
 
-    await selectValue(wrapper, 'Предмет', 17)
+    await selectValue(wrapper, 'Навык', 17)
     expect(signal.aborted).toBe(true)
-    expect(resultsApi.getTeacherLectures).toHaveBeenCalledTimes(1)
+    expect(resultsApi.getMentorArticles).toHaveBeenCalledTimes(1)
     await flushPromises()
     wrapper.unmount()
   })
 
-  it('cancels the previous student results read when subject changes', async () => {
-    Object.assign(auth, { isStudentMode: true, isTeacherMode: false })
+  it('cancels the previous employee results read when skill changes', async () => {
+    Object.assign(auth, { isEmployeeMode: true, isMentorMode: false })
     const pending = deferred()
-    resultsApi.getStudentData
+    resultsApi.getEmployeeData
       .mockImplementationOnce((_params, { signal }) => {
         signal.addEventListener('abort', () => pending.reject(canceled()), { once: true })
         return pending.promise
@@ -207,19 +207,19 @@ describe('ResultsView cancels only its superseded reads', () => {
 
     const wrapper = mountResults()
     await flushPromises()
-    const initialSignal = resultsApi.getStudentData.mock.calls[0][1].signal
-    await selectValue(wrapper, 'Предмет', 17)
+    const initialSignal = resultsApi.getEmployeeData.mock.calls[0][1].signal
+    await selectValue(wrapper, 'Навык', 17)
     expect(initialSignal.aborted).toBe(true)
-    expect(resultsApi.getStudentData).toHaveBeenCalledTimes(2)
+    expect(resultsApi.getEmployeeData).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
 
-  it('cancels pending student results when a selected test fails local validation', async () => {
-    Object.assign(auth, { isStudentMode: true, isTeacherMode: false })
+  it('cancels pending employee results when a selected assessment fails local validation', async () => {
+    Object.assign(auth, { isEmployeeMode: true, isMentorMode: false })
     const pending = deferred()
-    resultsApi.getStudentData
+    resultsApi.getEmployeeData
       .mockResolvedValueOnce({
-        data: { attempts: [{ attemptId: 1, testId: 31, testName: 'My test' }] },
+        data: { attempts: [{ attemptId: 1, assessmentId: 31, assessmentName: 'My assessment' }] },
       })
       .mockImplementationOnce((_params, { signal }) => {
         signal.addEventListener('abort', () => pending.reject(canceled()), { once: true })
@@ -228,16 +228,16 @@ describe('ResultsView cancels only its superseded reads', () => {
 
     const wrapper = mountResults()
     await flushPromises()
-    await selectValue(wrapper, 'Тест', 31)
-    const signal = resultsApi.getStudentData.mock.calls[1][1].signal
+    await selectValue(wrapper, 'Ассессмент', 31)
+    const signal = resultsApi.getEmployeeData.mock.calls[1][1].signal
     expect(signal.aborted).toBe(false)
 
-    await selectValue(wrapper, 'Тест', 999)
+    await selectValue(wrapper, 'Ассессмент', 999)
     expect(signal.aborted).toBe(true)
-    expect(resultsApi.getStudentData).toHaveBeenCalledTimes(2)
-    const testFilter = wrapper.findAllComponents(UiSelectStub)
-      .find((candidate) => candidate.props('label') === 'Тест')
-    expect(testFilter.props('modelValue')).toBe('')
+    expect(resultsApi.getEmployeeData).toHaveBeenCalledTimes(2)
+    const assessmentFilter = wrapper.findAllComponents(UiSelectStub)
+      .find((candidate) => candidate.props('label') === 'Ассессмент')
+    expect(assessmentFilter.props('modelValue')).toBe('')
     wrapper.unmount()
   })
 })

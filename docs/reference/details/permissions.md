@@ -9,13 +9,13 @@
 | `roles.manage` | Управление ролями и permissions. |
 | `people.read` | Просмотр `Person`. |
 | `people.write` | Управление `Person`. |
-| `academic.manage` | Управление факультетами, группами, предметами и memberships. |
-| `courses.manage` | Управление шаблонами курсов, версиями и лекциями. |
-| `teaching.manage` | Управление учебной нагрузкой и enrollments. |
+| `org.manage` | Управление департаментами, командами, навыками и memberships. |
+| `courses.manage` | Управление шаблонами курсов, версиями и статьями. |
+| `mentoring.manage` | Управление нагрузкой наставников и enrollments. |
 | `tests.manage` | Управление тестами и их назначениями. |
 | `questions.manage` | Управление вопросами и вариантами. |
 | `tests.take` | Прохождение назначенных тестов. |
-| `lectures.read` | Чтение назначенных лекций. |
+| `articles.read` | Чтение назначенных статей. |
 
 Security matcher в некоторых местах принимает также uppercase authority aliases, однако в БД каноническими являются lowercase names.
 

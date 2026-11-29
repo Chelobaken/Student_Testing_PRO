@@ -2,7 +2,7 @@
 
 Модели лежат в LOCAL_AI_MODELS_DIR (по умолчанию /models):
   grader/   — проверка свободных ответов (ONNX + tokenizer.json + meta.json);
-  layout/   — разметка сканов лекций (ONNX + meta.json), распознавание — Tesseract в этом же образе.
+  layout/   — разметка сканов статей (ONNX + meta.json), распознавание — Tesseract в этом же образе.
 Сервис стартует и без моделей: /health показывает, какие готовы.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ LOGGER = logging.getLogger("local-ai")
 MODELS_DIR = Path(os.environ.get("LOCAL_AI_MODELS_DIR", "/models"))
 MAX_PAGES = 60
 
-app = FastAPI(title="Student Testing — собственные модели ИИ")
+app = FastAPI(title="Skill Check PRO — собственные модели ИИ")
 
 
 class _Lazy:

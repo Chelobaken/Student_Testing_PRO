@@ -19,8 +19,8 @@ import { useThemeStore } from '@/stores/theme'
 
 const themeStore = useThemeStore()
 
-const subjectOptions = [
-  { label: 'Все предметы', value: 'all' },
+const skillOptions = [
+  { label: 'Все навыки', value: 'all' },
   { label: 'Базы данных', value: 'db' },
   { label: 'Алгоритмы и структуры данных', value: 'algo' },
 ]
@@ -42,8 +42,8 @@ const questionTypeOptions = [
 const questions = [
   {
     id: 1,
-    subject: 'db',
-    subjectLabel: 'Базы данных',
+    skill: 'db',
+    skillLabel: 'Базы данных',
     topic: 'transactions',
     topicLabel: 'Транзакции',
     type: 'single',
@@ -52,8 +52,8 @@ const questions = [
   },
   {
     id: 2,
-    subject: 'db',
-    subjectLabel: 'Базы данных',
+    skill: 'db',
+    skillLabel: 'Базы данных',
     topic: 'indexes',
     topicLabel: 'Индексы',
     type: 'multiple',
@@ -62,8 +62,8 @@ const questions = [
   },
   {
     id: 3,
-    subject: 'algo',
-    subjectLabel: 'Алгоритмы и структуры данных',
+    skill: 'algo',
+    skillLabel: 'Алгоритмы и структуры данных',
     topic: 'normalization',
     topicLabel: 'Практика',
     type: 'text',
@@ -74,7 +74,7 @@ const questions = [
 
 const filters = reactive({
   search: '',
-  subject: 'all',
+  skill: 'all',
   type: 'all',
 })
 
@@ -85,21 +85,21 @@ const filteredQuestions = computed(() => {
     const matchesSearch = !search || [
       question.text,
       question.topicLabel,
-      question.subjectLabel,
+      question.skillLabel,
     ].some((value) => value.toLocaleLowerCase('ru-RU').includes(search))
-    const matchesSubject = filters.subject === 'all' || question.subject === filters.subject
+    const matchesSkill = filters.skill === 'all' || question.skill === filters.skill
     const matchesType = filters.type === 'all' || question.type === filters.type
-    return matchesSearch && matchesSubject && matchesType
+    return matchesSearch && matchesSkill && matchesType
   })
 })
 
 const filtersAreClean = computed(() =>
-  !filters.search && filters.subject === 'all' && filters.type === 'all'
+  !filters.search && filters.skill === 'all' && filters.type === 'all'
 )
 
 function resetFilters() {
   filters.search = ''
-  filters.subject = 'all'
+  filters.skill = 'all'
   filters.type = 'all'
 }
 
@@ -112,7 +112,7 @@ const topicOverlay = useOverlayForm({
 
 const questionOverlay = useOverlayForm({
   createDefault: () => ({
-    subject: 'db',
+    skill: 'db',
     topic: 'transactions',
     type: 'single',
     text: '',
@@ -130,7 +130,7 @@ function openTopicDemo() {
 
 function openQuestionDemo() {
   questionOverlay.openEdit({
-    subject: 'db',
+    skill: 'db',
     topic: 'transactions',
     type: 'single',
     text: 'Какое свойство ACID гарантирует, что транзакция выполняется целиком или не выполняется вовсе?',
@@ -166,11 +166,11 @@ const activeThemeLabel = computed(() =>
       <header class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div class="max-w-3xl">
           <div class="text-xs font-bold tracking-[0.08em] text-[var(--st-primary)]">
-            TEACHER CRUD FOUNDATION PREVIEW
+            MENTOR CRUD FOUNDATION PREVIEW
           </div>
           <h1 class="mt-1 text-2xl font-bold md:text-3xl">Workspace + overlay foundation</h1>
           <p class="mt-3 leading-7 text-[var(--st-text-secondary)]">
-            На этом этапе Teacher pages ещё не мигрируются. Проверяем общий toolbar фильтров,
+            На этом этапе Mentor pages ещё не мигрируются. Проверяем общий toolbar фильтров,
             create/edit state, dirty-state, saving-state и защиту от случайного закрытия формы.
           </p>
         </div>
@@ -195,23 +195,23 @@ const activeThemeLabel = computed(() =>
         <div>
           <h2 class="text-lg font-bold">1. UiFilterBar</h2>
           <p class="mt-1 text-sm leading-6 text-[var(--st-text-secondary)]">
-            Такой блок будет стоять над темами, вопросами, лекциями и шаблонами. На телефоне
+            Такой блок будет стоять над темами, вопросами, статьями и шаблонами. На телефоне
             поиск, фильтры и действия автоматически складываются в одну колонку.
           </p>
         </div>
 
         <UiFilterBar
           v-model="filters.search"
-          search-placeholder="Поиск по вопросу, теме или предмету"
+          search-placeholder="Поиск по вопросу, теме или навыку"
           :result-count="filteredQuestions.length"
           :reset-disabled="filtersAreClean"
           @reset="resetFilters"
         >
           <template #filters>
             <UiSelect
-              v-model="filters.subject"
-              label="Предмет"
-              :options="subjectOptions"
+              v-model="filters.skill"
+              label="Навык"
+              :options="skillOptions"
             />
             <UiSelect
               v-model="filters.type"
@@ -239,7 +239,7 @@ const activeThemeLabel = computed(() =>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div class="min-w-0">
                 <div class="flex flex-wrap gap-2">
-                  <UiTag variant="info" :value="question.subjectLabel" />
+                  <UiTag variant="info" :value="question.skillLabel" />
                   <UiTag variant="secondary" :value="question.topicLabel" />
                   <UiTag variant="secondary" :value="question.typeLabel" />
                 </div>
@@ -350,7 +350,7 @@ const activeThemeLabel = computed(() =>
           v-model="topicOverlay.form.description"
           label="Описание"
           :rows="5"
-          hint="Короткое описание для преподавателя и навигации."
+          hint="Короткое описание для наставника и навигации."
         />
       </div>
 
@@ -383,9 +383,9 @@ const activeThemeLabel = computed(() =>
       <div class="grid gap-5">
         <div class="grid gap-4 sm:grid-cols-2">
           <UiSelect
-            v-model="questionOverlay.form.subject"
-            label="Предмет"
-            :options="subjectOptions.filter((item) => item.value !== 'all')"
+            v-model="questionOverlay.form.skill"
+            label="Навык"
+            :options="skillOptions.filter((item) => item.value !== 'all')"
             class="sm:col-span-2"
           />
           <UiSelect

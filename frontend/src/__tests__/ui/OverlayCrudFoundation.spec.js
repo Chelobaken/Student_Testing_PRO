@@ -22,7 +22,7 @@ const foundationSource = readFileSync(
   'utf8'
 )
 
-describe('Teacher CRUD overlay foundation', () => {
+describe('Mentor CRUD overlay foundation', () => {
   it('tracks create/edit mode and dirty state without knowing entity shape', () => {
     const overlay = useOverlayForm({
       createDefault: () => ({ title: '', tags: [] }),
@@ -93,7 +93,7 @@ describe('Teacher CRUD overlay foundation', () => {
 
     expect(source).not.toContain('topicsApi')
     expect(source).not.toContain('questionsApi')
-    expect(source).not.toContain('lecturesApi')
-    expect(source).not.toContain('subjectMembershipId')
+    expect(source).not.toContain('articlesApi')
+    expect(source).not.toContain('skillMembershipId')
   })
 })

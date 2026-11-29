@@ -55,92 +55,92 @@ export const adminRoutes = [
   },
 
   {
-    path: '/admin/faculties',
-    name: 'admin-faculties',
+    path: '/admin/departments',
+    name: 'admin-departments',
 
     component: () =>
       import(
-        '@/views/admin/FacultiesView.vue'
+        '@/views/admin/DepartmentsView.vue'
       ),
 
     meta: navigationMeta(
-      NAV_KEYS.ADMIN_FACULTIES,
-      'admin-faculties'
+      NAV_KEYS.ADMIN_DEPARTMENTS,
+      'admin-departments'
     ),
   },
 
   {
-    path: '/admin/groups',
-    name: 'admin-groups',
+    path: '/admin/teams',
+    name: 'admin-teams',
 
     component: () =>
       import(
-        '@/views/admin/GroupsView.vue'
+        '@/views/admin/TeamsView.vue'
       ),
 
     meta: navigationMeta(
-      NAV_KEYS.ADMIN_GROUPS,
-      'admin-groups'
+      NAV_KEYS.ADMIN_TEAMS,
+      'admin-teams'
     ),
   },
 
   {
-    path: '/admin/subjects',
-    name: 'admin-subjects',
+    path: '/admin/skills',
+    name: 'admin-skills',
 
     component: () =>
       import(
-        '@/views/admin/SubjectsAdminView.vue'
+        '@/views/admin/SkillsAdminView.vue'
       ),
 
     meta: navigationMeta(
-      NAV_KEYS.ADMIN_SUBJECTS,
-      'admin-subjects'
+      NAV_KEYS.ADMIN_SKILLS,
+      'admin-skills'
     ),
   },
 
   {
-    path: '/admin/faculty-subjects',
-    name: 'admin-faculty-subjects',
+    path: '/admin/department-skills',
+    name: 'admin-department-skills',
 
     component: () =>
       import(
-        '@/views/admin/FacultySubjectsView.vue'
+        '@/views/admin/DepartmentSkillsView.vue'
       ),
 
     meta: navigationMeta(
-      NAV_KEYS.ADMIN_FACULTY_SUBJECTS,
-      'admin-faculty-subjects'
+      NAV_KEYS.ADMIN_DEPARTMENT_SKILLS,
+      'admin-department-skills'
     ),
   },
 
   {
-    path: '/admin/teacher-subjects',
-    name: 'admin-teacher-subjects',
+    path: '/admin/mentor-skills',
+    name: 'admin-mentor-skills',
 
     component: () =>
       import(
-        '@/views/admin/TeacherSubjectsView.vue'
+        '@/views/admin/MentorSkillsView.vue'
       ),
 
     meta: navigationMeta(
-      NAV_KEYS.ADMIN_TEACHER_SUBJECTS,
-      'admin-teacher-subjects'
+      NAV_KEYS.ADMIN_MENTOR_SKILLS,
+      'admin-mentor-skills'
     ),
   },
 
   {
-    path: '/admin/teaching',
-    name: 'admin-teaching',
+    path: '/admin/mentoring',
+    name: 'admin-mentoring',
 
     component: () =>
       import(
-        '@/views/admin/TeachingAssignmentsView.vue'
+        '@/views/admin/MentoringAssignmentsView.vue'
       ),
 
     meta: navigationMeta(
-      NAV_KEYS.ADMIN_TEACHING,
-      'admin-teaching'
+      NAV_KEYS.ADMIN_MENTORING,
+      'admin-mentoring'
     ),
   },
 

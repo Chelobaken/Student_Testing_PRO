@@ -32,7 +32,7 @@ Compose создаёт или использует существующие:
 - Docker images backend/frontend;
 - внутреннюю сеть проекта;
 - `postgres-data` volume;
-- `lecture-uploads` volume.
+- `article-uploads` volume.
 
 ## Зависимости запуска
 

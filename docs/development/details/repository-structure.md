@@ -3,7 +3,7 @@
 ## Верхний уровень
 
 ```text
-Student_Testing/
+Employee_Testing/
 ├── backend/                 Spring Boot приложение и backend Docker image
 ├── frontend/                Vue SPA и frontend Docker image
 ├── docs/                    документация
@@ -20,7 +20,7 @@ Student_Testing/
 backend/
 ├── Dockerfile
 ├── .dockerignore
-└── src/main/java/org/santayn/testing/
+└── src/main/java/org/santayn/skillcheck/
     ├── config/
     ├── models/
     ├── repository/

@@ -62,7 +62,7 @@ function fallbackBackupFileName(
     .replace(/[:.]/g, '-')
 
   return (
-    'student-test-database-backup-' +
+    'skill-check-database-backup-' +
     `${stamp}.sql`
   )
 }

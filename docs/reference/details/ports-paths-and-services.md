@@ -15,26 +15,26 @@
 
 | Service/container | Назначение |
 |---|---|
-| `student-test-postgres` | PostgreSQL 16 |
-| `student-test-backend` | Spring Boot backend |
-| `student-test-frontend` | Nginx + Vue SPA |
+| `skill-check-postgres` | PostgreSQL 16 |
+| `skill-check-backend` | Spring Boot backend |
+| `skill-check-frontend` | Nginx + Vue SPA |
 
 ## Images
 
 ```text
 postgres:16-alpine
-student-test-backend:latest
-student-test-frontend:latest
+skill-check-backend:latest
+skill-check-frontend:latest
 ```
 
 ## Volumes
 
 ```text
 postgres-data
-lecture-uploads
+article-uploads
 ```
 
-`postgres-data` содержит БД. `lecture-uploads` содержит реальные файлы материалов и не входит в SQL backup.
+`postgres-data` содержит БД. `article-uploads` содержит реальные файлы материалов и не входит в SQL backup.
 
 ## Порты Docker
 
@@ -50,8 +50,8 @@ lecture-uploads
 
 | Контекст | Путь |
 |---|---|
-| Backend default lecture storage | `uploads/lecture-materials` |
-| Docker backend lecture storage | `/app/uploads/lecture-materials` |
+| Backend default article storage | `uploads/article-materials` |
+| Docker backend article storage | `/app/uploads/article-materials` |
 | Nginx SPA root | `/usr/share/nginx/html` |
 
 ## Local development

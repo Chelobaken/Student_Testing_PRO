@@ -44,17 +44,17 @@ function readAllViews(directory) {
   })
 }
 
-const subjectDetails = readView(
-  'subjects/SubjectDetailsView.vue'
+const skillDetails = readView(
+  'skills/SkillDetailsView.vue'
 )
-const subjectLectures = readView(
-  'lectures/SubjectLecturesView.vue'
+const skillArticles = readView(
+  'articles/SkillArticlesView.vue'
 )
-const lectureDetails = readView(
-  'lectures/LectureDetailsView.vue'
+const articleDetails = readView(
+  'articles/ArticleDetailsView.vue'
 )
-const testView = readView(
-  'tests/TestView.vue'
+const assessmentView = readView(
+  'assessments/AssessmentView.vue'
 )
 const notFoundView = readView(
   'NotFoundView.vue'
@@ -62,8 +62,8 @@ const notFoundView = readView(
 const forbiddenView = readView(
   'ForbiddenView.vue'
 )
-const teacherWorkload = readView(
-  'teacher/TeacherWorkloadView.vue'
+const mentorWorkload = readView(
+  'mentor/MentorWorkloadView.vue'
 )
 
 describe('contextual navigation responsibility', () => {
@@ -82,27 +82,27 @@ describe('contextual navigation responsibility', () => {
     }
   })
 
-  it('leaves student hierarchy navigation to breadcrumbs', () => {
-    expect(subjectDetails).not.toContain('К предметам')
-    expect(subjectDetails).not.toContain('Вернуться к списку')
-    expect(subjectLectures).not.toContain('К предмету')
-    expect(lectureDetails).not.toContain('К списку лекций')
-    expect(testView).not.toContain('@click="goBack"')
-    expect(testView).not.toContain('function goBack')
-    expect(testView).not.toContain('useRouter')
+  it('leaves employee hierarchy navigation to breadcrumbs', () => {
+    expect(skillDetails).not.toContain('К навыкам')
+    expect(skillDetails).not.toContain('Вернуться к списку')
+    expect(skillArticles).not.toContain('К навыку')
+    expect(articleDetails).not.toContain('К списку статей')
+    expect(assessmentView).not.toContain('@click="goBack"')
+    expect(assessmentView).not.toContain('function goBack')
+    expect(assessmentView).not.toContain('useRouter')
   })
 
   it('keeps useful actions tied to the current entity', () => {
-    expect(subjectDetails).toContain('studentLecturesRoute')
-    expect(subjectDetails).toContain('teacherLecturesRoute')
-    expect(subjectDetails).toContain(':to="teacherTopicsRoute"')
+    expect(skillDetails).toContain('employeeArticlesRoute')
+    expect(skillDetails).toContain('mentorArticlesRoute')
+    expect(skillDetails).toContain(':to="mentorTopicsRoute"')
 
-    expect(subjectLectures).toContain('@click="loadLectures"')
-    expect(lectureDetails).toContain('@click="loadLecture"')
-    expect(lectureDetails).toContain(':to="testRoute(testItem)"')
-    expect(testView).toContain('@click="requestSubmit"')
-    expect(teacherWorkload).toContain('workloadLectureRoute')
-    expect(teacherWorkload).toContain('subjectRoute(group)')
+    expect(skillArticles).toContain('@click="loadArticles"')
+    expect(articleDetails).toContain('@click="loadArticle"')
+    expect(articleDetails).toContain(':to="assessmentRoute(assessmentItem)"')
+    expect(assessmentView).toContain('@click="requestSubmit"')
+    expect(mentorWorkload).toContain('workloadArticleRoute')
+    expect(mentorWorkload).toContain('skillRoute(team)')
   })
 
   it('keeps explicit safe exits on error pages', () => {

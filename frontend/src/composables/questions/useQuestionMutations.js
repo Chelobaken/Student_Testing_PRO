@@ -86,7 +86,7 @@ export function useQuestionMutations({
 
     const type = Number(form.type)
     const basePayload = {
-      courseLectureId: null,
+      courseArticleId: null,
       topicId: Number(selectedTopicId.value),
       type,
       question: String(form.question).trim(),
@@ -129,7 +129,7 @@ export function useQuestionMutations({
         }
       } else {
         response = await api.create({
-          testId: null,
+          assessmentId: null,
           ...basePayload,
         })
 

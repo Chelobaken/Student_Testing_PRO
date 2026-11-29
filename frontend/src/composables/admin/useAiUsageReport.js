@@ -16,7 +16,7 @@ function isoDate(date) {
   return `${year}-${month}-${day}`
 }
 
-/** Расход ИИ за период (по умолчанию — текущий месяц): всего, по типам, по преподавателям, по группам. */
+/** Расход ИИ за период (по умолчанию — текущий месяц): всего, по типам, по наставникам, по командам. */
 export function useAiUsageReport() {
   const today = new Date()
   const from = ref(isoDate(new Date(today.getFullYear(), today.getMonth(), 1)))

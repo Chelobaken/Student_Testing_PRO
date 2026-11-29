@@ -12,11 +12,11 @@ dependencies {
 }
 
 android {
-    namespace = "org.santayn.testing.mobile"
+    namespace = "org.santayn.skillcheck.mobile"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "org.santayn.testing.mobile"
+        applicationId = "org.santayn.skillcheck.mobile"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

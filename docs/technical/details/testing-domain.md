@@ -6,16 +6,16 @@
 
 ```text
 Question bank  -> из чего можно выбрать
-Test           -> правила и параметры теста
-TestAssignment -> кому/где/когда тест доступен
-TestAttempt    -> конкретное прохождение студентом
+Test           -> правила и параметры ассессмента
+AssessmentAssignment -> кому/где/когда ассессмент доступен
+AssessmentAttempt    -> конкретное прохождение сотрудником
 ```
 
 Смешивать эти сущности нельзя: каждая отвечает за отдельный этап жизненного цикла.
 
 ## Вопросы
 
-`Question` (`TestQuestions`) поддерживает четыре типа:
+`Question` (`AssessmentQuestions`) поддерживает четыре типа:
 
 | Код | Тип |
 |---:|---|
@@ -26,7 +26,7 @@ TestAttempt    -> конкретное прохождение студентом
 
 Общие поля:
 
-- context (`TestId`, `CourseLectureId`, `TopicId`);
+- context (`AssessmentId`, `CourseArticleId`, `TopicId`);
 - `Type`;
 - текст вопроса;
 - points;
@@ -51,48 +51,48 @@ TestAttempt    -> конкретное прохождение студентом
 
 ## Правила выбора вопросов
 
-`TestQuestionSelectionRule` задаёт:
+`AssessmentQuestionSelectionRule` задаёт:
 
-- контекст Topic или Lecture;
+- контекст Topic или Article;
 - общее `QuestionCount`;
 - количество single/multiple/matching/text;
 - ordinal.
 
-При создании попытки `TestService` выбирает требуемые активные вопросы и дополняет оставшуюся квоту из разрешённого пула.
+При создании попытки `AssessmentService` выбирает требуемые активные вопросы и дополняет оставшуюся квоту из разрешённого пула.
 
 ```mermaid
 flowchart TD
-    R[TestQuestionSelectionRule] --> P[Candidate question pool]
+    R[AssessmentQuestionSelectionRule] --> P[Candidate question pool]
     P --> S[Required counts by type]
     S --> F[Fill remaining quota]
     F --> A[Attempt question set]
 ```
 
-## Назначение теста
+## Назначение ассессмента
 
-`TestAssignment` содержит:
+`AssessmentAssignment` содержит:
 
-- `TestId`;
+- `AssessmentId`;
 - scope;
 - optional CourseVersion;
-- optional Lecture;
-- optional TeachingAssignment;
+- optional Article;
+- optional MentoringAssignment;
 - `AvailableFromUtc`;
 - `AvailableUntilUtc`;
 - status.
 
-Это объект доступности, а не сам тест.
+Это объект доступности, а не сам ассессмент.
 
 ## Начало попытки
 
-Для студента корректный поток идёт через public learning API и assignment.
+Для сотрудника корректный поток идёт через public learning API и assignment.
 
 При начале backend должен проверить:
 
 1. аутентификацию;
 2. наличие Person;
 3. принадлежность к учебному назначению;
-4. статус и временное окно TestAssignment;
+4. статус и временное окно AssessmentAssignment;
 5. лимит попыток;
 6. наличие/валидность вопросов;
 7. отсутствие другой активной попытки.
@@ -111,7 +111,7 @@ database uniqueness
 
 ## Лимит попыток
 
-Фактическая серверная логика считает использованные попытки по Student/Person и Test. Поэтому лимит относится к тесту для пользователя и может охватывать несколько assignment одного Test.
+Фактическая серверная логика считает использованные попытки по Employee/Person и Test. Поэтому лимит относится к ассессменту для пользователя и может охватывать несколько assignment одного Test.
 
 Это важная бизнес-семантика и должна учитываться при дальнейшем изменении модели назначений.
 
@@ -127,7 +127,7 @@ Frontend не должен самостоятельно начислять ит�
 
 ## Оценивание
 
-Для option/matching/text типов `TestService` определяет correctness и awarded points. Текстовые ответы делегируются `TextAnswerEvaluationService`.
+Для option/matching/text типов `AssessmentService` определяет correctness и awarded points. Текстовые ответы делегируются `TextAnswerEvaluationService`.
 
 ## Завершение
 

@@ -31,9 +31,9 @@ describe('machine-readable API error-code contract', () => {
   it('keeps stable frontend error-code constants', () => {
     expect(
       API_ERROR_CODES
-        .GROUP_HAS_DEPENDENCIES
+        .TEAM_HAS_DEPENDENCIES
     ).toBe(
-      'GROUP_HAS_DEPENDENCIES'
+      'TEAM_HAS_DEPENDENCIES'
     )
 
     expect(
@@ -47,14 +47,14 @@ describe('machine-readable API error-code contract', () => {
   it('resolves a message by exact machine-readable code', () => {
     expect(
       apiErrorCodeMessage(
-        'GROUP_HAS_DEPENDENCIES',
+        'TEAM_HAS_DEPENDENCIES',
         {
-          GROUP_HAS_DEPENDENCIES:
-            'Группа используется.',
+          TEAM_HAS_DEPENDENCIES:
+            'Команда используется.',
         }
       )
     ).toBe(
-      'Группа используется.'
+      'Команда используется.'
     )
   })
 
@@ -65,7 +65,7 @@ describe('machine-readable API error-code contract', () => {
           409,
           {
             code:
-              'GROUP_HAS_DEPENDENCIES',
+              'TEAM_HAS_DEPENDENCIES',
             message:
               'Generic conflict',
           }
@@ -73,8 +73,8 @@ describe('machine-readable API error-code contract', () => {
         {
           context: 'delete',
           codeMessages: {
-            GROUP_HAS_DEPENDENCIES:
-              'Группа используется связанными данными.',
+            TEAM_HAS_DEPENDENCIES:
+              'Команда используется связанными данными.',
           },
           conflictMessage:
             'Конфликт данных.',
@@ -82,7 +82,7 @@ describe('machine-readable API error-code contract', () => {
       )
 
     expect(result.message).toBe(
-      'Группа используется связанными данными.'
+      'Команда используется связанными данными.'
     )
   })
 

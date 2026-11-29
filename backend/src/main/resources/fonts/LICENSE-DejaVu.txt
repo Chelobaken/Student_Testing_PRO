@@ -14,7 +14,7 @@ License: bitstream-vera
  documentation files (the "Font Software"), to reproduce and distribute the
  Font Software, including without limitation the rights to use, copy, merge,
  publish, distribute, and/or sell copies of the Font Software, and to permit
- persons to whom the Font Software is furnished to do so, subject to the
+ persons to whom the Font Software is furnished to do so, skill to the
  following conditions:
  .
  The above copyright and trademark notices and this permission notice shall

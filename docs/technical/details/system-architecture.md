@@ -2,7 +2,7 @@
 
 ## Назначение документа
 
-Student Testing реализован как клиент-серверное веб-приложение. Frontend отвечает за пользовательский интерфейс и координацию пользовательских сценариев, backend является источником бизнес-правил и данных, PostgreSQL хранит постоянное состояние, а бинарные материалы лекций находятся в файловом хранилище.
+Skill Check PRO реализован как клиент-серверное веб-приложение. Frontend отвечает за пользовательский интерфейс и координацию пользовательских сценариев, backend является источником бизнес-правил и данных, PostgreSQL хранит постоянное состояние, а бинарные материалы статей находятся в файловом хранилище.
 
 ## Основные компоненты
 
@@ -12,8 +12,8 @@ Student Testing реализован как клиент-серверное ве
 | UI-слой | PrimeVue + собственные `Ui*` компоненты | Единое представление компонентов, темы, адаптивность |
 | Backend | Spring Boot 3.4.3, Java 17 | REST API, бизнес-логика, безопасность, транзакции, файловые операции |
 | ORM | Spring Data JPA / Hibernate | Отображение доменной модели в PostgreSQL |
-| БД | PostgreSQL 16 | Пользователи, академические данные, тесты, попытки и результаты |
-| Файловое хранилище | локальная директория / Docker volume | Материалы лекций |
+| БД | PostgreSQL 16 | Пользователи, корпоративные данные, ассессменты, попытки и результаты |
+| Файловое хранилище | локальная директория / Docker volume | Материалы статей |
 | Reverse proxy | Nginx | Раздача SPA и проксирование `/api/**` на backend |
 | LLM, опционально | локальный HTTP endpoint | Дополнительное оценивание текстовых ответов |
 
@@ -26,7 +26,7 @@ flowchart LR
     F -->|/api/v1| N
     N -->|reverse proxy| B[Spring Boot backend]
     B --> DB[(PostgreSQL)]
-    B --> FS[(Lecture materials volume)]
+    B --> FS[(Article materials volume)]
     B -. опционально .-> LLM[Local LLM]
 ```
 
@@ -46,7 +46,7 @@ Backend обязан повторно проверить:
 
 - идентичность пользователя;
 - роль и permission;
-- принадлежность ресурса преподавателю или студенту;
+- принадлежность ресурса наставнику или сотруднику;
 - доступность тестового назначения;
 - лимит попыток;
 - корректность набора вопросов;
@@ -77,14 +77,14 @@ sequenceDiagram
     HTTP-->>UI: normalized result
 ```
 
-### Прохождение теста
+### Прохождение ассессмента
 
 ```mermaid
 flowchart TD
-    A[TestAssignment] --> B[Start/continue attempt]
-    B --> C[TestAttempt]
+    A[AssessmentAssignment] --> B[Start/continue attempt]
+    B --> C[AssessmentAttempt]
     C --> D[QuestionResponse records]
-    D --> E[Ответы студента]
+    D --> E[Ответы сотрудника]
     E --> F[Server-side evaluation]
     F --> G[Score + correctness]
     G --> H[Результаты]
@@ -94,11 +94,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    S[Subject] --> CT[CourseTemplate]
+    S[Skill] --> CT[CourseTemplate]
     CT --> CV[CourseVersion]
-    CV --> L[Lecture]
-    L --> M[LectureMaterial]
-    L --> LT[LectureTestLink]
+    CV --> L[Article]
+    L --> M[ArticleMaterial]
+    L --> LT[ArticleAssessmentLink]
     LT --> T[Test]
     S --> TP[Topic]
     TP --> Q[Question bank]
@@ -112,7 +112,7 @@ flowchart TD
 - backend работает на внутреннем `8080`;
 - frontend работает через Nginx на `80`;
 - `/api/` проксируется Nginx на backend;
-- данные PostgreSQL и материалы лекций размещаются в отдельных volumes.
+- данные PostgreSQL и материалы статей размещаются в отдельных volumes.
 
 ### Локальная frontend-разработка
 
@@ -122,7 +122,7 @@ Vite запускает dev server и может проксировать `/api`
 
 1. **Backend-authoritative** для безопасности, тестовых попыток и оценивания.
 2. **Stateless HTTP authentication** для API на основе JWT.
-3. **Разделение учётной записи и академического Person**.
+3. **Разделение учётной записи и корпоративного Person**.
 4. **Двухуровневая авторизация**: общий доступ + доступ к конкретному объекту.
 5. **Feature-oriented frontend logic** через composables и API-модули.
 6. **Отдельное файловое хранилище** для бинарных материалов.

@@ -10,7 +10,7 @@ import {
 } from '@/utils/latestRequest'
 
 import {
-  sanitizeStudentResultData,
+  sanitizeEmployeeResultData,
 } from '@/utils/resultContracts'
 
 /**
@@ -18,14 +18,14 @@ import {
  * because they form a separate cascade with their own AbortController guard.
  */
 export function useResultsData({
-  teacherMode,
-  subjectId,
-  testId,
-  teacherParams,
-  studentParams,
-  setStudentTestOptions,
-  selectedStudentTestIsValid,
-  resetInvalidStudentTest,
+  mentorMode,
+  skillId,
+  assessmentId,
+  mentorParams,
+  employeeParams,
+  setEmployeeAssessmentOptions,
+  selectedEmployeeAssessmentIsValid,
+  resetInvalidEmployeeAssessment,
   error,
 }) {
   const loadingResults = ref(false)
@@ -43,38 +43,38 @@ export function useResultsData({
     resultData.value = null
   }
 
-  function applyStudentResultData(data) {
-    resultData.value = sanitizeStudentResultData(data)
+  function applyEmployeeResultData(data) {
+    resultData.value = sanitizeEmployeeResultData(data)
   }
 
-  async function loadStudentContextResults() {
+  async function loadEmployeeContextResults() {
     const { requestId, signal } = resultsRequest.begin()
 
     loadingResults.value = true
     clearResultState()
 
-    const currentSubjectId = subjectId.value
+    const currentSkillId = skillId.value
 
     try {
-      const params = currentSubjectId
-        ? { subjectId: currentSubjectId }
+      const params = currentSkillId
+        ? { skillId: currentSkillId }
         : {}
 
-      const response = await resultsApi.getStudentData(params, { signal })
+      const response = await resultsApi.getEmployeeData(params, { signal })
 
       if (!resultsRequest.isCurrent(requestId)) {
         return
       }
 
-      applyStudentResultData(response.data)
-      setStudentTestOptions(resultData.value)
+      applyEmployeeResultData(response.data)
+      setEmployeeAssessmentOptions(resultData.value)
     } catch (requestError) {
       if (!resultsRequest.isCurrent(requestId)) {
         return
       }
 
       resultData.value = null
-      setStudentTestOptions(null)
+      setEmployeeAssessmentOptions(null)
       error.value = getApiErrorMessage(
         requestError,
         'Не удалось загрузить результаты тестирования.'
@@ -92,31 +92,31 @@ export function useResultsData({
     loadingResults.value = true
     clearResultState()
 
-    const useTeacherMode = Boolean(unref(teacherMode))
-    const params = useTeacherMode
-      ? teacherParams()
-      : studentParams()
+    const useMentorMode = Boolean(unref(mentorMode))
+    const params = useMentorMode
+      ? mentorParams()
+      : employeeParams()
 
     try {
       if (
-        !useTeacherMode &&
-        testId.value &&
-        !selectedStudentTestIsValid()
+        !useMentorMode &&
+        assessmentId.value &&
+        !selectedEmployeeAssessmentIsValid()
       ) {
         throw new Error(
-          'Выбранный testId отсутствует в текущем списке результатов студента.'
+          'Выбранный assessmentId отсутствует в текущем списке результатов сотрудника.'
         )
       }
 
-      const response = useTeacherMode
-        ? await resultsApi.getTeacherData(params, { signal })
-        : await resultsApi.getStudentData(params, { signal })
+      const response = useMentorMode
+        ? await resultsApi.getMentorData(params, { signal })
+        : await resultsApi.getEmployeeData(params, { signal })
 
       if (!resultsRequest.isCurrent(requestId)) {
         return
       }
 
-      if (useTeacherMode) {
+      if (useMentorMode) {
         resultData.value = response.data ?? {
           stats: {
             total: 0,
@@ -126,7 +126,7 @@ export function useResultsData({
           attempts: [],
         }
       } else {
-        applyStudentResultData(response.data)
+        applyEmployeeResultData(response.data)
       }
     } catch (requestError) {
       if (!resultsRequest.isCurrent(requestId)) {
@@ -145,23 +145,23 @@ export function useResultsData({
     }
   }
 
-  async function onStudentTestChange() {
+  async function onEmployeeAssessmentChange() {
     error.value = ''
 
-    if (!testId.value) {
-      await loadStudentContextResults()
+    if (!assessmentId.value) {
+      await loadEmployeeContextResults()
       return
     }
 
     /*
-     * Backend gives testId priority when subjectId + testId are sent.
-     * Only ids derived from this student's current result context are allowed.
+     * Backend gives assessmentId priority when skillId + assessmentId are sent.
+     * Only ids derived from this employee's current result context are allowed.
      */
-    if (!selectedStudentTestIsValid()) {
+    if (!selectedEmployeeAssessmentIsValid()) {
       invalidateResults()
       error.value =
-        'Выбранный тест не относится к текущему списку ваших результатов.'
-      resetInvalidStudentTest()
+        'Выбранный ассессмент не относится к текущему списку ваших результатов.'
+      resetInvalidEmployeeAssessment()
       return
     }
 
@@ -176,9 +176,9 @@ export function useResultsData({
     loadingResults,
     resultData,
     invalidateResults,
-    loadStudentContextResults,
+    loadEmployeeContextResults,
     loadResults,
-    onStudentTestChange,
+    onEmployeeAssessmentChange,
     disposeResultsData,
   }
 }

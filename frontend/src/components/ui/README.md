@@ -1,4 +1,4 @@
-# Student Testing UI foundation
+# Skill Check PRO UI foundation
 
 `components/ui` is the public UI layer of the frontend.
 
@@ -10,12 +10,12 @@ folder.
 
 - `UiButton` — primary/secondary/danger/success/ghost actions.
 - `UiInput` / `UiTextarea` — text controls with a shared field shell.
-- `UiSearchInput` — Academic Navy search control with an internal icon zone.
+- `UiSearchInput` — Org Navy search control with an internal icon zone.
 - `UiSelect` — single select with normalized option mapping.
 - `UiCheckbox` / `UiRadio` — choice controls. `UiCheckbox` uses an explicit
   `mode="binary"` (default) or `mode="multiple"`; array mode must not be inferred
   from the current `modelValue`. `UiRadio` requires a shared `name` for every
-  option in one group. The complete labelled row is the interaction target.
+  option in one team. The complete labelled row is the interaction target.
 - `UiTag` — semantic statuses.
 - `UiAlert` — inline messages.
 - `UiCard` — bordered, low-shadow surface.
@@ -31,10 +31,10 @@ folder.
 
 ## Design rules
 
-- Academic Navy is the only brand theme.
+- Org Navy is the only brand theme.
 - Controls use 8px radius, cards 12px, dialogs 16px.
 - Default control height is 40px.
-- Tables are intentionally denser than student cards.
+- Tables are intentionally denser than employee cards.
 - Search controls use one outer border, an icon zone on the left and a short
   internal vertical divider.
 - Destructive actions use semantic danger styling; do not introduce a second

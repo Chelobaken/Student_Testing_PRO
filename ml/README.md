@@ -10,7 +10,7 @@
 | Разметка сканов лекций | Tesseract + свой классификатор строк (градиентный бустинг по геометрии строк) + сборка Markdown по правилам | `local-ai`, ONNX, миллисекунды на страницу (OCR — секунды) |
 | Подсказка критериев | Qwen2.5-0.5B/1.5B-Instruct, дообученная LoRA | Ollama, GGUF q4 ≈ 0,4–1 ГБ, 2–15 с на ответ |
 
-Данные и модели в git не хранятся: по умолчанию лежат в `D:/ai/student-testing` (переменная `ST_ML_HOME`).
+Данные и модели в git не хранятся: по умолчанию лежат в `D:/ai/skill-check` (переменная `ST_ML_HOME`).
 
 ## Окружение обучения
 
@@ -54,7 +54,7 @@ python -m ml.criteria.export_ollama --name criteria-0.5b --tag st-criteria
 ## 3. Разметка сканов
 
 ```bash
-docker build -t student-test-local-ai:latest local-ai   # тот же Tesseract, что в сервисе
+docker build -t skill-check-local-ai:latest local-ai   # тот же Tesseract, что в сервисе
 python -m ml.layout.generate_pages --docs 600   # синтетические страницы лекций: шрифты, кегли, списки, колонтитулы, шум
 python -m ml.layout.ocr_pages --workers 8       # распознавание в контейнере local-ai
 python -m ml.layout.train_layout --name layout-v1
@@ -70,6 +70,6 @@ python -m ml.layout.train_layout --name layout-v1
    `grader/` ← `models/grader-v1/*`, `layout/` ← `models/layout-v1/*`, `criteria/` ← `models/criteria-0.5b/ollama/*`.
 2. `docker compose up -d --build` — сервис `local-ai` поднимается вместе со всем стеком.
 3. Для подсказки критериев: `docker compose --profile local-llm up -d`, затем
-   `docker exec student-test-ollama ollama create st-criteria -f /models/criteria/Modelfile`
+   `docker exec skill-check-ollama ollama create st-criteria -f /models/criteria/Modelfile`
    и `APP_AI_LOCAL_LLM_BASE_URL=http://ollama:11434` в `.env`.
 4. В «Система → Настройки ИИ» выбрать «Собственная модель» для нужных функций.

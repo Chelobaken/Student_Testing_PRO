@@ -2,7 +2,7 @@
 
 ## Основная модель
 
-Student Testing — единый репозиторий с Vue frontend и Spring Boot backend. Почти любое существенное изменение проходит вертикально через несколько слоёв:
+Skill Check PRO — единый репозиторий с Vue frontend и Spring Boot backend. Почти любое существенное изменение проходит вертикально через несколько слоёв:
 
 ```text
 Database / Entity

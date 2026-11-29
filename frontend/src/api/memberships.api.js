@@ -1,52 +1,52 @@
 import http from './http'
 
 export const membershipsApi = {
-  getGroupMemberships(params = {}, config = {}) {
+  getTeamMemberships(params = {}, config = {}) {
     return http.get(
-      '/memberships/groups',
+      '/memberships/teams',
       { ...config, params }
     )
   },
 
-  addPersonToGroup(groupId, data) {
-    return http.post(`/memberships/groups/${groupId}`, data)
+  addPersonToTeam(teamId, data) {
+    return http.post(`/memberships/teams/${teamId}`, data)
   },
 
-  updateGroupMembershipStatus(membershipId, data) {
+  updateTeamMembershipStatus(membershipId, data) {
     return http.put(
-      `/memberships/groups/memberships/${membershipId}/status`,
+      `/memberships/teams/memberships/${membershipId}/status`,
       data
     )
   },
 
-  getSubjectMemberships(params = {}, config = {}) {
+  getSkillMemberships(params = {}, config = {}) {
     return http.get(
-      '/memberships/subjects',
+      '/memberships/skills',
       { ...config, params }
     )
   },
 
-  getSubjectMembership(membershipId, config = {}) {
+  getSkillMembership(membershipId, config = {}) {
     return http.get(
-      `/memberships/subjects/memberships/${membershipId}`,
+      `/memberships/skills/memberships/${membershipId}`,
       config
     )
   },
 
-  addPersonToSubject(subjectId, data) {
-    return http.post(`/memberships/subjects/${subjectId}`, data)
+  addPersonToSkill(skillId, data) {
+    return http.post(`/memberships/skills/${skillId}`, data)
   },
 
-  updateSubjectMembershipStatus(membershipId, data) {
+  updateSkillMembershipStatus(membershipId, data) {
     return http.put(
-      `/memberships/subjects/memberships/${membershipId}/status`,
+      `/memberships/skills/memberships/${membershipId}/status`,
       data
     )
   },
 
-  updateSubjectMembership(membershipId, data) {
+  updateSkillMembership(membershipId, data) {
     return http.put(
-      `/memberships/subjects/memberships/${membershipId}`,
+      `/memberships/skills/memberships/${membershipId}`,
       data
     )
   },

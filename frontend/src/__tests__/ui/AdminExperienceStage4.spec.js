@@ -22,21 +22,21 @@ describe('UI Stage 4 admin experience contracts', () => {
 
     expect(home).toContain('adminActions')
     expect(home).toContain("name: 'admin-users'")
-    expect(home).toContain("name: 'admin-groups'")
-    expect(home).toContain("name: 'admin-subjects'")
-    expect(home).toContain("name: 'admin-teaching'")
+    expect(home).toContain("name: 'admin-teams'")
+    expect(home).toContain("name: 'admin-skills'")
+    expect(home).toContain("name: 'admin-mentoring'")
   })
 
   it('keeps destructive directory actions secondary through action menus', () => {
-    const faculties = source('views', 'admin', 'FacultiesView.vue')
-    const subjects = source('views', 'admin', 'SubjectsAdminView.vue')
-    const groups = source('views', 'admin', 'GroupsView.vue')
+    const departments = source('views', 'admin', 'DepartmentsView.vue')
+    const skills = source('views', 'admin', 'SkillsAdminView.vue')
+    const teams = source('views', 'admin', 'TeamsView.vue')
 
-    for (const view of [faculties, subjects, groups]) {
+    for (const view of [departments, skills, teams]) {
       expect(view).toContain('UiActionMenu')
     }
 
-    expect(groups).toContain('label="Состав группы"')
+    expect(teams).toContain('label="Состав команды"')
   })
 
   it('gives user administration explicit account/profile/access sections', () => {
@@ -56,22 +56,22 @@ describe('UI Stage 4 admin experience contracts', () => {
     expect(roles).toContain('v-if="permissionDirectoryOpen"')
   })
 
-  it('reduces teaching filter density without changing filter models', () => {
-    const teaching = source('views', 'admin', 'TeachingAssignmentsView.vue')
+  it('reduces mentoring filter density without changing filter models', () => {
+    const mentoring = source('views', 'admin', 'MentoringAssignmentsView.vue')
 
-    expect(teaching).toContain('advancedFiltersOpen')
-    expect(teaching).toContain('Дополнительные фильтры')
-    expect(teaching).toContain('v-model="subjectFilter"')
-    expect(teaching).toContain('v-model="teacherFilter"')
-    expect(teaching).toContain('v-model="groupFilter"')
-    expect(teaching).toContain('v-model="statusFilter"')
+    expect(mentoring).toContain('advancedFiltersOpen')
+    expect(mentoring).toContain('Дополнительные фильтры')
+    expect(mentoring).toContain('v-model="skillFilter"')
+    expect(mentoring).toContain('v-model="mentorFilter"')
+    expect(mentoring).toContain('v-model="teamFilter"')
+    expect(mentoring).toContain('v-model="statusFilter"')
   })
 
-  it('presents teaching assignment editing as semantic sections', () => {
+  it('presents mentoring assignment editing as semantic sections', () => {
     const drawer = source(
       'components',
       'admin',
-      'AdminTeachingAssignmentDrawer.vue'
+      'AdminMentoringAssignmentDrawer.vue'
     )
 
     expect(drawer).toContain('1. Что назначаем')

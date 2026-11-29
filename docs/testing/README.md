@@ -1,4 +1,4 @@
-# Тестирование Student Testing
+# Тестирование Skill Check PRO
 
 Раздел описывает фактическую стратегию проверки проекта: frontend-тесты, backend-тесты, статические quality gates, security/regression проверки, системный API smoke и текущие пробелы тестовой инфраструктуры.
 
@@ -27,15 +27,15 @@
 
 ## Критические домены
 
-- [Security testing](./details/security-testing.md) — авторизация, разграничение ролей и student contract.
+- [Security testing](./details/security-testing.md) — авторизация, разграничение ролей и employee contract.
 - [Попытки и конкурентность](./details/attempt-and-concurrency-testing.md) — attempt limits, locking и concurrency regression.
 - [Тестовые данные и fixtures](./details/test-data-and-fixtures.md) — DataLoader, H2 fixtures и ограничения demo data.
 
-## ИИ и выгрузка лекций
+## ИИ и выгрузка статей
 
-- [Тест-кейсы ИИ](./details/ai-test-cases.md) — что, где и как проверять: критерии, автопроверка, скан лекции, DOCX/PDF, презентации, расход ИИ, мобилка.
+- [Ассессмент-кейсы ИИ](./details/ai-test-cases.md) — что, где и как проверять: критерии, автопроверка, скан статьи, DOCX/PDF, презентации, расход ИИ, мобилка.
 - [Сборка и проверка на iPhone](./details/ios-build.md) — Mac с Xcode и симулятором: требования, запуск, адрес сервера, что проверить.
-- [Отчёт о проверке ИИ — 24.10.2026](./details/ai-test-report-2026-10-24.md) — результаты прохождения тест-кейсов на `master` после PR #6: 3 ошибки, замечания, что не проверено.
+- [Отчёт о проверке ИИ — 24.10.2026](./details/ai-test-report-2026-10-24.md) — результаты прохождения ассессмент-кейсов на `master` после PR #6: 3 ошибки, замечания, что не проверено.
 
 ## Системные проверки и регрессия
 

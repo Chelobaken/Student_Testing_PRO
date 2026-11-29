@@ -20,7 +20,7 @@ kotlin {
     }
 
     android {
-        namespace = "org.santayn.testing.mobile.shared"
+        namespace = "org.santayn.skillcheck.mobile.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
@@ -53,7 +53,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.tink.android)
             implementation(libs.koin.android)
-            // Системный сканер документов: обрезка, выравнивание, несколько страниц (скан лекции).
+            // Системный сканер документов: обрезка, выравнивание, несколько страниц (скан статьи).
             implementation(libs.mlkit.document.scanner)
         }
         iosMain.dependencies {
@@ -109,7 +109,7 @@ kotlin {
 
 compose.resources {
     publicResClass = false
-    packageOfResClass = "org.santayn.testing.mobile.resources"
+    packageOfResClass = "org.santayn.skillcheck.mobile.resources"
 }
 
 dependencies {

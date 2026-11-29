@@ -44,7 +44,7 @@ function Get-EnvironmentValue {
         return $null
     }
 
-    return $match.Groups[1].Value.Trim()
+    return $match.Teams[1].Value.Trim()
 }
 
 function Set-EnvironmentValue {
@@ -76,7 +76,7 @@ function Set-EnvironmentValue {
 }
 
 $environmentPath = Join-Path $projectRoot ".env"
-$environmentExisted = Test-Path $environmentPath
+$environmentExisted = Assessment-Path $environmentPath
 $environmentContent = if ($environmentExisted) {
     [System.IO.File]::ReadAllText($environmentPath)
 }
@@ -150,5 +150,5 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
-Write-Host "Student Test запущен: http://localhost/" -ForegroundColor Green
+Write-Host "Employee Assessment запущен: http://localhost/" -ForegroundColor Green
 Write-Host "Состояние контейнеров: docker compose ps"

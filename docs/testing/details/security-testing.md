@@ -4,7 +4,7 @@ Security suite защищает как request-level authorization, так и о
 
 ## `SecurityAccessRegressionTests`
 
-Проверяются запреты для STUDENT на административные области, в том числе:
+Проверяются запреты для EMPLOYEE на административные области, в том числе:
 
 - questions management;
 - topic CRUD;
@@ -15,25 +15,25 @@ Security suite защищает как request-level authorization, так и о
 
 ## `PublicLearningSecurityIntegrationTests`
 
-Защищает student contract:
+Защищает employee contract:
 
-- получение metadata теста не должно создавать попытку;
-- студент не может отправить чужую attempt;
-- student result не должен раскрывать `correctAnswer`.
+- получение metadata ассессмента не должно создавать попытку;
+- сотрудник не может отправить чужую attempt;
+- employee result не должен раскрывать `correctAnswer`.
 
 ## `CurrentUserAccessServiceTests`
 
-Targeted unit tests проверяют object-level ownership/access decisions для чужих test/group contexts.
+Targeted unit tests проверяют object-level ownership/access decisions для чужих test/team contexts.
 
 ## Важное ограничение MockMvc security tests
 
 Часть tests использует Spring Security Test конструкции вида:
 
 ```java
-.with(user("student").roles("STUDENT"))
+.with(user("employee").roles("EMPLOYEE"))
 ```
 
-Такой тест создаёт Authentication напрямую и не проходит весь production JWT path:
+Такой ассессмент создаёт Authentication напрямую и не проходит весь production JWT path:
 
 ```text
 Authorization: Bearer

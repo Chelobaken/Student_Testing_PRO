@@ -41,8 +41,8 @@ const displayName = computed(() => {
 
 const roleLabels = {
   ADMIN: 'Администратор',
-  TEACHER: 'Преподаватель',
-  STUDENT: 'Студент',
+  MENTOR: 'Наставник',
+  EMPLOYEE: 'Сотрудник',
 }
 
 const roleNames = computed(() => {
@@ -83,36 +83,36 @@ const workspaceSummary = computed(() => {
       return {
         title: 'Рабочее пространство администратора',
         description:
-          'Управление академической структурой, назначениями, доступом пользователей и учебным контентом.',
+          'Управление корпоративной структурой, назначениями, доступом пользователей и учебным контентом.',
         areas: [
-          'Академическая структура',
+          'Корпоративная структура',
           'Назначения',
           'Доступ пользователей',
           'Учебный контент',
         ],
       }
 
-    case 'TEACHER':
+    case 'MENTOR':
       return {
-        title: 'Рабочее пространство преподавателя',
+        title: 'Рабочее пространство наставника',
         description:
-          'Работа с предметами, лекциями, вопросами и тестами, а также просмотр назначенной учебной нагрузки.',
+          'Работа с навыками, статьями, вопросами и ассессментами, а также просмотр назначенной нагрузки наставников.',
         areas: [
-          'Мои предметы',
+          'Мои навыки',
           'Учебный контент',
           'Моя нагрузка',
           'Результаты',
         ],
       }
 
-    case 'STUDENT':
+    case 'EMPLOYEE':
       return {
-        title: 'Рабочее пространство студента',
+        title: 'Рабочее пространство сотрудника',
         description:
-          'Доступ к назначенным предметам, учебным материалам, тестированию и собственным результатам.',
+          'Доступ к назначенным навыкам, учебным материалам, тестированию и собственным результатам.',
         areas: [
-          'Предметы',
-          'Лекции',
+          'Навыки',
+          'Статьи',
           'Тестирование',
           'Результаты',
         ],
@@ -128,22 +128,22 @@ const workspaceSummary = computed(() => {
   }
 })
 
-const studentActions = computed(() => {
-  if (!authStore.isStudentMode) {
+const employeeActions = computed(() => {
+  if (!authStore.isEmployeeMode) {
     return []
   }
 
   return [
     {
-      title: 'Мои предметы',
-      description: 'Откройте доступные предметы, лекции и учебные материалы.',
+      title: 'Мои навыки',
+      description: 'Откройте доступные навыки, статьи и учебные материалы.',
       icon: 'pi pi-book',
-      route: { name: 'subjects' },
-      action: 'Перейти к предметам',
+      route: { name: 'skills' },
+      action: 'Перейти к навыкам',
     },
     {
       title: 'Мои результаты',
-      description: 'Посмотрите завершённые тесты и результаты своих попыток.',
+      description: 'Посмотрите завершённые ассессменты и результаты своих попыток.',
       icon: 'pi pi-chart-bar',
       route: { name: 'results' },
       action: 'Открыть результаты',
@@ -158,43 +158,43 @@ const studentActions = computed(() => {
   ]
 })
 
-const teacherActions = computed(() => {
-  if (!authStore.isTeacherMode) {
+const mentorActions = computed(() => {
+  if (!authStore.isMentorMode) {
     return []
   }
 
   return [
     {
       title: 'Темы и вопросы',
-      description: 'Откройте учебный контент предмета и банк вопросов.',
+      description: 'Откройте учебный контент навыка и банк вопросов.',
       icon: 'pi pi-list-check',
-      route: { name: 'teacher-topics' },
+      route: { name: 'mentor-topics' },
       action: 'Открыть контент',
     },
     {
-      title: 'Создать тест',
-      description: 'Соберите тест из вопросов выбранной темы и назначьте его группам.',
+      title: 'Создать ассессмент',
+      description: 'Соберите ассессмент из вопросов выбранной темы и назначьте его командам.',
       icon: 'pi pi-file-edit',
-      route: { name: 'teacher-test-create' },
-      action: 'Создать тест',
+      route: { name: 'mentor-assessment-create' },
+      action: 'Создать ассессмент',
     },
     {
-      title: 'Лекции',
-      description: 'Управляйте лекциями, материалами и привязанными тестами.',
+      title: 'Статьи',
+      description: 'Управляйте статьями, материалами и привязанными ассессментами.',
       icon: 'pi pi-book',
-      route: { name: 'teacher-lectures' },
-      action: 'Открыть лекции',
+      route: { name: 'mentor-articles' },
+      action: 'Открыть статьи',
     },
     {
       title: 'Моя нагрузка',
-      description: 'Посмотрите назначенные предметы, группы и часы.',
+      description: 'Посмотрите назначенные навыки, команды и часы.',
       icon: 'pi pi-calendar',
-      route: { name: 'teacher-workload' },
+      route: { name: 'mentor-workload' },
       action: 'Открыть нагрузку',
     },
     {
       title: 'Результаты',
-      description: 'Посмотрите попытки студентов по тестам и группам.',
+      description: 'Посмотрите попытки сотрудников по ассессментам и командам.',
       icon: 'pi pi-chart-bar',
       route: { name: 'results' },
       action: 'Открыть результаты',
@@ -216,24 +216,24 @@ const adminActions = computed(() => {
       action: 'Открыть пользователей',
     },
     {
-      title: 'Группы',
-      description: 'Создавайте учебные группы и управляйте их составом.',
+      title: 'Команды',
+      description: 'Создавайте учебные команды и управляйте их составом.',
       icon: 'pi pi-sitemap',
-      route: { name: 'admin-groups' },
-      action: 'Открыть группы',
+      route: { name: 'admin-teams' },
+      action: 'Открыть команды',
     },
     {
-      title: 'Предметы',
-      description: 'Управляйте справочником предметов и их связями.',
+      title: 'Навыки',
+      description: 'Управляйте справочником навыков и их связями.',
       icon: 'pi pi-book',
-      route: { name: 'admin-subjects' },
-      action: 'Открыть предметы',
+      route: { name: 'admin-skills' },
+      action: 'Открыть навыки',
     },
     {
-      title: 'Учебная нагрузка',
-      description: 'Назначайте преподавателей, группы, часы и учебные периоды.',
+      title: 'Нагрузка наставников',
+      description: 'Назначайте наставников, команды, часы и учебные периоды.',
       icon: 'pi pi-calendar-plus',
-      route: { name: 'admin-teaching' },
+      route: { name: 'admin-mentoring' },
       action: 'Открыть нагрузку',
     },
   ]
@@ -245,10 +245,10 @@ const adminSecondaryActions = computed(() => {
   }
 
   return [
-    { label: 'Факультеты', route: { name: 'admin-faculties' } },
+    { label: 'Департаменты', route: { name: 'admin-departments' } },
     { label: 'Роли и права', route: { name: 'admin-roles' } },
-    { label: 'Предметы факультетов', route: { name: 'admin-faculty-subjects' } },
-    { label: 'Преподаватели и предметы', route: { name: 'admin-teacher-subjects' } },
+    { label: 'Навыки департаментов', route: { name: 'admin-department-skills' } },
+    { label: 'Наставники и навыки', route: { name: 'admin-mentor-skills' } },
   ]
 })
 
@@ -273,7 +273,7 @@ async function refreshUser() {
     <section class="welcome-panel">
       <div class="welcome-panel__content">
         <p class="welcome-panel__eyebrow">
-          Student Testing
+          Skill Check PRO
         </p>
 
         <h1 class="welcome-panel__title">
@@ -281,14 +281,14 @@ async function refreshUser() {
         </h1>
 
         <p class="welcome-panel__description">
-          <template v-if="authStore.isStudentMode">
-            Продолжайте обучение, открывайте свои предметы и просматривайте результаты тестов.
+          <template v-if="authStore.isEmployeeMode">
+            Продолжайте обучение, открывайте свои навыки и просматривайте результаты ассессментов.
           </template>
-          <template v-else-if="authStore.isTeacherMode">
-            Управляйте учебным контентом, создавайте тесты и проверяйте результаты студентов.
+          <template v-else-if="authStore.isMentorMode">
+            Управляйте учебным контентом, создавайте ассессменты и проверяйте результаты сотрудников.
           </template>
           <template v-else-if="authStore.isAdminMode">
-            Управляйте пользователями, академической структурой и учебной нагрузкой.
+            Управляйте пользователями, корпоративной структурой и нагрузкой наставников.
           </template>
           <template v-else>
             Это обзор текущего рабочего пространства и доступных направлений работы.
@@ -324,19 +324,19 @@ async function refreshUser() {
         </p>
 
         <div
-          v-if="authStore.isStudentMode"
-          class="student-quick-actions"
+          v-if="authStore.isEmployeeMode"
+          class="employee-quick-actions"
         >
           <article
-            v-for="action in studentActions"
+            v-for="action in employeeActions"
             :key="action.title"
-            class="student-quick-action"
+            class="employee-quick-action"
           >
-            <div class="student-quick-action__icon" aria-hidden="true">
+            <div class="employee-quick-action__icon" aria-hidden="true">
               <i :class="action.icon" />
             </div>
 
-            <div class="student-quick-action__copy">
+            <div class="employee-quick-action__copy">
               <h3>{{ action.title }}</h3>
               <p>{{ action.description }}</p>
             </div>
@@ -351,26 +351,26 @@ async function refreshUser() {
         </div>
 
         <div
-          v-else-if="authStore.isTeacherMode"
-          class="student-quick-actions teacher-quick-actions"
+          v-else-if="authStore.isMentorMode"
+          class="employee-quick-actions mentor-quick-actions"
         >
           <article
-            v-for="action in teacherActions"
+            v-for="action in mentorActions"
             :key="action.title"
-            class="student-quick-action"
+            class="employee-quick-action"
           >
-            <div class="student-quick-action__icon" aria-hidden="true">
+            <div class="employee-quick-action__icon" aria-hidden="true">
               <i :class="action.icon" />
             </div>
 
-            <div class="student-quick-action__copy">
+            <div class="employee-quick-action__copy">
               <h3>{{ action.title }}</h3>
               <p>{{ action.description }}</p>
             </div>
 
             <UiButton
               :to="action.route"
-              :variant="action.title === 'Создать тест' ? 'primary' : 'secondary'"
+              :variant="action.title === 'Создать ассессмент' ? 'primary' : 'secondary'"
             >
               {{ action.action }}
             </UiButton>
@@ -381,24 +381,24 @@ async function refreshUser() {
           v-else-if="authStore.isAdminMode"
           class="admin-home-actions"
         >
-          <div class="student-quick-actions admin-quick-actions">
+          <div class="employee-quick-actions admin-quick-actions">
             <article
               v-for="action in adminActions"
               :key="action.title"
-              class="student-quick-action"
+              class="employee-quick-action"
             >
-              <div class="student-quick-action__icon" aria-hidden="true">
+              <div class="employee-quick-action__icon" aria-hidden="true">
                 <i :class="action.icon" />
               </div>
 
-              <div class="student-quick-action__copy">
+              <div class="employee-quick-action__copy">
                 <h3>{{ action.title }}</h3>
                 <p>{{ action.description }}</p>
               </div>
 
               <UiButton
                 :to="action.route"
-                :variant="action.title === 'Учебная нагрузка' ? 'primary' : 'secondary'"
+                :variant="action.title === 'Нагрузка наставников' ? 'primary' : 'secondary'"
               >
                 {{ action.action }}
               </UiButton>
@@ -615,13 +615,13 @@ async function refreshUser() {
   gap: 8px;
 }
 
-.student-quick-actions {
+.employee-quick-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
 }
 
-.student-quick-action {
+.employee-quick-action {
   min-width: 0;
   padding: 16px;
 
@@ -635,7 +635,7 @@ async function refreshUser() {
   border-radius: var(--st-radius-md);
 }
 
-.student-quick-action__icon {
+.employee-quick-action__icon {
   width: 42px;
   height: 42px;
 
@@ -647,29 +647,29 @@ async function refreshUser() {
   border-radius: var(--st-radius-control);
 }
 
-.student-quick-action__copy {
+.employee-quick-action__copy {
   min-width: 0;
   display: grid;
   gap: 5px;
 }
 
-.student-quick-action h3,
-.student-quick-action p {
+.employee-quick-action h3,
+.employee-quick-action p {
   margin: 0;
 }
 
-.student-quick-action h3 {
+.employee-quick-action h3 {
   font-size: var(--st-font-lg);
   line-height: var(--st-line-tight);
 }
 
-.student-quick-action p {
+.employee-quick-action p {
   color: var(--st-text-secondary);
   font-size: var(--st-font-sm);
   line-height: var(--st-line-normal);
 }
 
-.student-quick-action :deep(.st-ui-link-button) {
+.employee-quick-action :deep(.st-ui-link-button) {
   grid-column: 1 / -1;
   justify-self: start;
 }

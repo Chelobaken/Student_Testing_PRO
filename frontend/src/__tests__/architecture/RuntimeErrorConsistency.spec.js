@@ -18,11 +18,11 @@ function source(relativePath) {
 
 describe('runtime error consistency', () => {
   it('uses the shared code-first presentation contract for destructive CRUD errors', () => {
-    const faculties = source('views/admin/FacultiesView.vue')
-    const subjects = source('views/admin/SubjectsAdminView.vue')
-    const groups = source('views/admin/GroupsView.vue')
+    const departments = source('views/admin/DepartmentsView.vue')
+    const skills = source('views/admin/SkillsAdminView.vue')
+    const teams = source('views/admin/TeamsView.vue')
 
-    for (const view of [faculties, subjects, groups]) {
+    for (const view of [departments, skills, teams]) {
       expect(view).toContain('presentApiError(')
       expect(view).toContain("context: 'delete'")
       expect(view).toContain('codeMessages:')
@@ -31,63 +31,63 @@ describe('runtime error consistency', () => {
       expect(view).toContain('notFoundMessage:')
     }
 
-    expect(faculties).toContain(
-      'API_ERROR_CODES.FACULTY_HAS_DEPENDENCIES'
+    expect(departments).toContain(
+      'API_ERROR_CODES.DEPARTMENT_HAS_DEPENDENCIES'
     )
-    expect(subjects).toContain(
-      'API_ERROR_CODES.SUBJECT_HAS_DEPENDENCIES'
+    expect(skills).toContain(
+      'API_ERROR_CODES.SKILL_HAS_DEPENDENCIES'
     )
-    expect(groups).toContain(
-      'API_ERROR_CODES.GROUP_HAS_DEPENDENCIES'
+    expect(teams).toContain(
+      'API_ERROR_CODES.TEAM_HAS_DEPENDENCIES'
     )
 
-    expect(faculties).toContain(
-      'Факультет используется связанными группами'
+    expect(departments).toContain(
+      'Департамент используется связанными командами'
     )
-    expect(subjects).toContain(
-      'Предмет используется факультетами, лекциями, тестами'
+    expect(skills).toContain(
+      'Навык используется департаментами, статьями, ассессментами'
     )
-    expect(groups).toContain(
-      'Группа используется назначениями, участниками, результатами'
+    expect(teams).toContain(
+      'Команда используется назначениями, участниками, результатами'
     )
   })
 
   it('clears stale entities and reports a dedicated route-resource state', () => {
-    const subject = source('views/subjects/SubjectDetailsView.vue')
-    const lecture = source('views/lectures/LectureDetailsView.vue')
+    const skill = source('views/skills/SkillDetailsView.vue')
+    const article = source('views/articles/ArticleDetailsView.vue')
 
-    expect(subject).toContain('subject.value = null')
-    expect(subject).toContain('presentApiError(')
-    expect(subject).toContain("context: 'route-resource'")
-    expect(subject).toContain(
-      'Предмет больше не существует или недоступен.'
+    expect(skill).toContain('skill.value = null')
+    expect(skill).toContain('presentApiError(')
+    expect(skill).toContain("context: 'route-resource'")
+    expect(skill).toContain(
+      'Навык больше не существует или недоступен.'
     )
 
-    expect(lecture).toContain('lecture.value = null')
-    expect(lecture).toContain('materials.value = []')
-    expect(lecture).toContain('tests.value = []')
-    expect(lecture).toContain('presentApiError(')
-    expect(lecture).toContain("context: 'route-resource'")
-    expect(lecture).toContain(
-      'Лекция больше не существует или недоступна.'
+    expect(article).toContain('article.value = null')
+    expect(article).toContain('materials.value = []')
+    expect(article).toContain('assessments.value = []')
+    expect(article).toContain('presentApiError(')
+    expect(article).toContain("context: 'route-resource'")
+    expect(article).toContain(
+      'Статья больше не существует или недоступна.'
     )
   })
 
   it('preserves existing partial-failure recovery instead of pretending multi-step saves are atomic', () => {
-    const lectureSave = source(
-      'composables/lectures/useLectureSaveFlow.js'
+    const articleSave = source(
+      'composables/articles/useArticleSaveFlow.js'
     )
     const users = source(
       'views/admin/UsersView.vue'
     )
 
-    expect(lectureSave).toContain(
+    expect(articleSave).toContain(
       'partialCreateState.value = {'
     )
-    expect(lectureSave).toContain(
-      'Лекция уже создана, но не удалось сохранить связанные тесты или материалы'
+    expect(articleSave).toContain(
+      'Статья уже создана, но не удалось сохранить связанные ассессменты или материалы'
     )
-    expect(lectureSave).toContain(
+    expect(articleSave).toContain(
       'retryingPartialCreate'
     )
 

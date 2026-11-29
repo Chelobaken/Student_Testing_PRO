@@ -65,6 +65,6 @@ SQL backup содержит чувствительные данные, вклю�
 
 ## Backup не является полным backup системы
 
-`pg_dump` не содержит физические файлы `lecture-uploads`. Для полного восстановления нужен отдельный backup файлового volume.
+`pg_dump` не содержит физические файлы `article-uploads`. Для полного восстановления нужен отдельный backup файлового volume.
 
 См. [full-system-backup.md](./full-system-backup.md).

@@ -19,8 +19,8 @@ const attemptedPath = computed(() => {
 
 const roleLabels = {
   ADMIN: 'Администратор',
-  TEACHER: 'Преподаватель',
-  STUDENT: 'Студент',
+  MENTOR: 'Наставник',
+  EMPLOYEE: 'Сотрудник',
 }
 
 const currentRoles = computed(() => {

@@ -1,19 +1,19 @@
 import { ref } from 'vue'
 
 import {
-  groupsApi,
-  lecturesApi,
-  teachingApi,
+  teamsApi,
+  articlesApi,
+  mentoringApi,
 } from '@/api'
 
 import { listFromResponse } from '@/utils/apiData'
 import { createLatestRequestGuard } from '@/utils/latestRequest'
 import {
-  hidesAllLectures,
-  studentLectureSource,
+  hidesAllArticles,
+  employeeArticleSource,
 } from '@/utils/courseVersionAccess'
 
-const ACTIVE_TEACHING_ASSIGNMENT = 1
+const ACTIVE_MENTORING_ASSIGNMENT = 1
 
 const assignmentStatusTitles = {
   1: 'активно',
@@ -23,13 +23,13 @@ const assignmentStatusTitles = {
 }
 
 /**
- * Where course versions of the selected template are used: how many lectures a
- * version has and which groups it is issued to through teaching assignments
- * (TeachingAssignment.courseVersionId) of the selected teacher subject.
+ * Where course versions of the selected template are used: how many articles a
+ * version has and which teams it is issued to through mentoring assignments
+ * (MentoringAssignment.courseVersionId) of the selected mentor skill.
  *
- * usageByVersionId: versionId → { lectureCount, groups: [text], emptyForGroups: [name] }.
- * emptyForGroups lists active groups that see no lectures at all because the
- * issued version is empty and the group has no separately assigned lectures.
+ * usageByVersionId: versionId → { articleCount, teams: [text], emptyForTeams: [name] }.
+ * emptyForTeams lists active teams that see no articles at all because the
+ * issued version is empty and the team has no separately assigned articles.
  */
 export function useCourseVersionUsage({ versions, selectedMembership }) {
   const usageByVersionId = ref(new Map())
@@ -53,28 +53,28 @@ export function useCourseVersionUsage({ versions, selectedMembership }) {
     try {
       const versionIds = new Set(versionList.map((version) => Number(version.id)))
 
-      const [lectureLists, assignmentsResponse] = await Promise.all([
+      const [articleLists, assignmentsResponse] = await Promise.all([
         Promise.all(
           versionList.map((version) =>
-            lecturesApi.getAll({ courseVersionId: version.id }).catch(() => null)
+            articlesApi.getAll({ courseVersionId: version.id }).catch(() => null)
           )
         ),
         membershipId
-          ? teachingApi.getAssignments({ subjectMembershipId: membershipId }).catch(() => null)
+          ? mentoringApi.getAssignments({ skillMembershipId: membershipId }).catch(() => null)
           : Promise.resolve(null),
       ])
 
       const assignments = listFromResponse(assignmentsResponse)
         .filter((item) => versionIds.has(Number(item.courseVersionId)))
 
-      const groupIds = [...new Set(assignments.map((item) => item.groupId).filter(Boolean))]
+      const teamIds = [...new Set(assignments.map((item) => item.teamId).filter(Boolean))]
 
-      const [groups, lectureAssignmentLists] = await Promise.all([
-        Promise.all(groupIds.map((id) => groupsApi.getById(id).catch(() => null))),
+      const [teams, articleAssignmentLists] = await Promise.all([
+        Promise.all(teamIds.map((id) => teamsApi.getById(id).catch(() => null))),
         Promise.all(
           assignments.map((item) =>
-            teachingApi
-              .getLectureAssignments({ teachingAssignmentId: item.id })
+            mentoringApi
+              .getArticleAssignments({ mentoringAssignmentId: item.id })
               .catch(() => null)
           )
         ),
@@ -84,17 +84,17 @@ export function useCourseVersionUsage({ versions, selectedMembership }) {
         return
       }
 
-      const groupNames = new Map(
-        groups
+      const teamNames = new Map(
+        teams
           .map((response) => response?.data)
           .filter(Boolean)
-          .map((group) => [Number(group.id), group.name])
+          .map((team) => [Number(team.id), team.name])
       )
 
-      const lectureCounts = new Map(
+      const articleCounts = new Map(
         versionList.map((version, index) => [
           Number(version.id),
-          lectureLists[index] ? listFromResponse(lectureLists[index]).length : null,
+          articleLists[index] ? listFromResponse(articleLists[index]).length : null,
         ])
       )
 
@@ -103,42 +103,42 @@ export function useCourseVersionUsage({ versions, selectedMembership }) {
 
       versionList.forEach((version) => {
         const versionId = Number(version.id)
-        const lectureCount = lectureCounts.get(versionId)
+        const articleCount = articleCounts.get(versionId)
         const issued = assignments
-          .map((item, index) => ({ item, lectureAssignments: listFromResponse(lectureAssignmentLists[index]) }))
+          .map((item, index) => ({ item, articleAssignments: listFromResponse(articleAssignmentLists[index]) }))
           .filter(({ item }) => Number(item.courseVersionId) === versionId)
 
-        const groupTitle = (item) => groupNames.get(Number(item.groupId)) ?? `Группа ${item.groupId}`
+        const teamTitle = (item) => teamNames.get(Number(item.teamId)) ?? `Команда ${item.teamId}`
 
         next.set(versionId, {
-          lectureCount,
-          groups: issued.map(({ item, lectureAssignments }) => {
-            const status = Number(item.status) === ACTIVE_TEACHING_ASSIGNMENT
+          articleCount,
+          teams: issued.map(({ item, articleAssignments }) => {
+            const status = Number(item.status) === ACTIVE_MENTORING_ASSIGNMENT
               ? ''
               : `, ${assignmentStatusTitles[item.status] ?? 'неактивно'}`
-            const source = studentLectureSource({
+            const source = employeeArticleSource({
               courseVersionId: versionId,
-              lectureAssignments,
-              versionLectureCount: lectureCount,
+              articleAssignments,
+              versionArticleCount: articleCount,
               now,
             })
             const assigned = source.kind === 'assigned'
-              ? `, назначено лекций отдельно: ${source.count}`
+              ? `, назначено статей отдельно: ${source.count}`
               : ''
 
-            return `${groupTitle(item)} (${item.academicYear}/${Number(item.academicYear) + 1}, ${item.semester} сем.${status}${assigned})`
+            return `${teamTitle(item)} (${item.planYear}/${Number(item.planYear) + 1}, ${item.period} сем.${status}${assigned})`
           }),
-          emptyForGroups: issued
-            .filter(({ item, lectureAssignments }) =>
-              Number(item.status) === ACTIVE_TEACHING_ASSIGNMENT &&
-              hidesAllLectures(studentLectureSource({
+          emptyForTeams: issued
+            .filter(({ item, articleAssignments }) =>
+              Number(item.status) === ACTIVE_MENTORING_ASSIGNMENT &&
+              hidesAllArticles(employeeArticleSource({
                 courseVersionId: versionId,
-                lectureAssignments,
-                versionLectureCount: lectureCount,
+                articleAssignments,
+                versionArticleCount: articleCount,
                 now,
               }))
             )
-            .map(({ item }) => groupTitle(item)),
+            .map(({ item }) => teamTitle(item)),
         })
       })
 

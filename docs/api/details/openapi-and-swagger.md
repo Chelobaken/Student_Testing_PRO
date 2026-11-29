@@ -14,11 +14,11 @@
 
 ## Назначение
 
-OpenAPI даёт интерактивную схему и позволяет изучать DTO/operations. Markdown-раздел `docs/api` дополняет Swagger сведениями, которые трудно выразить автоматически: ownership rules, student-vs-management boundaries, числовые status semantics и известные ограничения.
+OpenAPI даёт интерактивную схему и позволяет изучать DTO/operations. Markdown-раздел `docs/api` дополняет Swagger сведениями, которые трудно выразить автоматически: ownership rules, employee-vs-management boundaries, числовые status semantics и известные ограничения.
 
 ## Bearer scheme
 
-`OpenApiConfig` объявляет JWT Bearer security scheme. Однако текущая схема не полностью отражает реальную endpoint-specific security matrix: наличие scheme не объясняет, какой route anonymous, где нужен ADMIN, где teacher permission и где object ownership.
+`OpenApiConfig` объявляет JWT Bearer security scheme. Однако текущая схема не полностью отражает реальную endpoint-specific security matrix: наличие scheme не объясняет, какой route anonymous, где нужен ADMIN, где mentor permission и где object ownership.
 
 ## Ручные descriptions
 

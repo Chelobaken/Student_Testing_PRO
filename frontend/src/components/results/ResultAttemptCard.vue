@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import {
-  sanitizeStudentAttempt,
+  sanitizeEmployeeAttempt,
 } from '@/utils/resultContracts'
 
 import ResultMatchingPairs from '@/components/results/ResultMatchingPairs.vue'
@@ -25,17 +25,17 @@ import {
 
 const props = defineProps({
   attempt: { type: Object, required: true },
-  mode: { type: String, default: 'student' },
+  mode: { type: String, default: 'employee' },
   open: { type: Boolean, default: false },
   best: { type: Boolean, default: false },
 })
 
 const displayAttempt = computed(() => {
-  if (props.mode === 'teacher') {
+  if (props.mode === 'mentor') {
     return props.attempt
   }
 
-  return sanitizeStudentAttempt(
+  return sanitizeEmployeeAttempt(
     props.attempt
   )
 })
@@ -54,18 +54,18 @@ const score = computed(() => (
   )
 ))
 
-const testName = computed(() => (
-  displayAttempt.value.testName ||
-  'Тест без названия'
+const assessmentName = computed(() => (
+  displayAttempt.value.assessmentName ||
+  'Ассессмент без названия'
 ))
 
 const metaText = computed(() => {
   const parts = []
 
-  if (props.mode === 'teacher') {
+  if (props.mode === 'mentor') {
     parts.push(
-      displayAttempt.value.studentName ||
-      'Студент без имени'
+      displayAttempt.value.employeeName ||
+      'Сотрудник без имени'
     )
   }
 
@@ -101,7 +101,7 @@ function isMatchingResult(row) {
   return (
     parseMatchingDisplay(row?.givenAnswer).length > 0 ||
     (
-      props.mode === 'teacher' &&
+      props.mode === 'mentor' &&
       parseMatchingDisplay(row?.correctAnswer).length > 0
     )
   )
@@ -134,23 +134,23 @@ function statusVariant(row) {
   return 'danger'
 }
 
-const TEACHER_REVIEW_LABELS = {
+const MENTOR_REVIEW_LABELS = {
   ai_pending: 'Проверяет ИИ',
-  needs_teacher: 'Нужна проверка',
+  needs_mentor: 'Нужна проверка',
   ai_graded: 'Оценено ИИ',
-  teacher_confirmed: 'Проверено преподавателем',
+  mentor_confirmed: 'Проверено наставником',
 }
 
 function reviewLabel(row) {
-  if (props.mode === 'teacher') {
-    return TEACHER_REVIEW_LABELS[row?.reviewStatus] ?? ''
+  if (props.mode === 'mentor') {
+    return MENTOR_REVIEW_LABELS[row?.reviewStatus] ?? ''
   }
 
   if (row?.reviewStatus === 'ai_pending') {
     return 'Проверяет ИИ'
   }
 
-  return row?.reviewStatus === 'needs_teacher' ? 'У преподавателя' : ''
+  return row?.reviewStatus === 'needs_mentor' ? 'У наставника' : ''
 }
 
 function reviewIcon(row) {
@@ -179,7 +179,7 @@ function formatDateTime(value) {
   >
     <summary class="result-attempt__summary">
       <div class="result-attempt__title">
-        <strong>{{ testName }}</strong>
+        <strong>{{ assessmentName }}</strong>
         <small>{{ metaText }}</small>
       </div>
 
@@ -226,7 +226,7 @@ function formatDateTime(value) {
                 :value="reviewLabel(row)"
               />
               <UiTag
-                v-if="mode === 'teacher'"
+                v-if="mode === 'mentor'"
                 :variant="statusVariant(row)"
                 :value="gradingStatusLabel(row)"
               />
@@ -236,21 +236,21 @@ function formatDateTime(value) {
           <ResultMatchingPairs
             v-if="isMatchingResult(row)"
             :given-answer="row.givenAnswer"
-            :correct-answer="mode === 'teacher' ? row.correctAnswer : ''"
-            :teacher="mode === 'teacher'"
+            :correct-answer="mode === 'mentor' ? row.correctAnswer : ''"
+            :mentor="mode === 'mentor'"
           />
 
           <div
             v-else
             class="result-answer__data"
-            :class="{ 'result-answer__data--teacher': mode === 'teacher' }"
+            :class="{ 'result-answer__data--mentor': mode === 'mentor' }"
           >
             <div>
-              <span>Ответ студента</span>
+              <span>Ответ сотрудника</span>
               <strong>{{ row.givenAnswer || '—' }}</strong>
             </div>
 
-            <template v-if="mode === 'teacher'">
+            <template v-if="mode === 'mentor'">
               <div>
                 <span>Правильный ответ</span>
                 <strong>{{ row.correctAnswer || '—' }}</strong>
@@ -268,12 +268,12 @@ function formatDateTime(value) {
           </div>
 
           <div
-            v-if="row.aiFeedback || row.teacherComment"
+            v-if="row.aiFeedback || row.mentorComment"
             class="result-answer__feedback"
           >
-            <p v-if="row.teacherComment">
-              <span>Комментарий преподавателя</span>
-              {{ row.teacherComment }}
+            <p v-if="row.mentorComment">
+              <span>Комментарий наставника</span>
+              {{ row.mentorComment }}
             </p>
             <p v-if="row.aiFeedback">
               <span>Комментарий ИИ</span>
@@ -282,7 +282,7 @@ function formatDateTime(value) {
           </div>
 
           <div
-            v-if="isMatchingResult(row) && mode === 'teacher'"
+            v-if="isMatchingResult(row) && mode === 'mentor'"
             class="result-answer__score"
           >
             <span>Баллы за вопрос</span>
@@ -409,7 +409,7 @@ function formatDateTime(value) {
   gap: 10px;
 }
 
-.result-answer__data--teacher {
+.result-answer__data--mentor {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -494,7 +494,7 @@ function formatDateTime(value) {
     justify-content: flex-start;
   }
 
-  .result-answer__data--teacher {
+  .result-answer__data--mentor {
     grid-template-columns: 1fr;
   }
 }

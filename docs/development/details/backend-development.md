@@ -51,7 +51,7 @@ input
 
 - request records часто вложены в controller;
 - основные response records находятся в `ApiResponses`;
-- специализированные student/result DTO могут быть рядом с controller.
+- специализированные employee/result DTO могут быть рядом с controller.
 
 ## Concurrency
 

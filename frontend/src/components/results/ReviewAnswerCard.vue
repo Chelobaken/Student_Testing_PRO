@@ -27,19 +27,19 @@ const points = ref('')
 const comment = ref('')
 
 // Поля сбрасываются, только когда изменились данные на сервере: фоновое обновление очереди
-// не должно стирать то, что преподаватель уже ввёл.
+// не должно стирать то, что наставник уже ввёл.
 watch(
-  () => [props.item?.responseId, props.item?.awardedPoints, props.item?.teacherComment],
+  () => [props.item?.responseId, props.item?.awardedPoints, props.item?.mentorComment],
   () => {
     points.value = props.item?.awardedPoints ?? ''
-    comment.value = props.item?.teacherComment ?? ''
+    comment.value = props.item?.mentorComment ?? ''
   },
   { immediate: true }
 )
 
 const dirty = computed(() => (
   String(points.value ?? '') !== String(props.item?.awardedPoints ?? '')
-  || String(comment.value ?? '').trim() !== String(props.item?.teacherComment ?? '').trim()
+  || String(comment.value ?? '').trim() !== String(props.item?.mentorComment ?? '').trim()
 ))
 
 watch(dirty, (value) => emit('dirty-change', value), { immediate: true })
@@ -47,11 +47,11 @@ onBeforeUnmount(() => emit('dirty-change', false))
 
 const statusVariant = computed(() => {
   switch (props.item.reviewStatus) {
-    case 'needs_teacher':
+    case 'needs_mentor':
       return 'warning'
     case 'ai_pending':
       return 'info'
-    case 'teacher_confirmed':
+    case 'mentor_confirmed':
       return 'success'
     default:
       return 'secondary'
@@ -78,7 +78,7 @@ const pointsError = computed(() => {
 })
 
 const canAccept = computed(() => (
-  props.item.reviewStatus === 'needs_teacher' || props.item.reviewStatus === 'ai_graded'
+  props.item.reviewStatus === 'needs_mentor' || props.item.reviewStatus === 'ai_graded'
 ))
 
 function formatNumber(value) {
@@ -107,9 +107,9 @@ function submitGrade() {
   <article class="review-card">
     <header class="review-card__header">
       <div class="review-card__title">
-        <strong>{{ item.studentName }}</strong>
+        <strong>{{ item.employeeName }}</strong>
         <small>
-          {{ item.testName }}
+          {{ item.assessmentName }}
           <template v-if="item.completedAt"> · {{ formatDateTime(item.completedAt) }}</template>
         </small>
       </div>
@@ -133,7 +133,7 @@ function submitGrade() {
         <strong>{{ item.questionText }}</strong>
       </div>
       <div class="review-card__block review-card__block--wide review-card__block--answer">
-        <span>Ответ студента</span>
+        <span>Ответ сотрудника</span>
         <strong>{{ item.answerText || '—' }}</strong>
       </div>
       <div class="review-card__block">
@@ -187,7 +187,7 @@ function submitGrade() {
       />
       <UiTextarea
         v-model="comment"
-        label="Комментарий студенту"
+        label="Комментарий сотруднику"
         :rows="2"
         auto-resize
         maxlength="2000"

@@ -116,12 +116,12 @@ describe('API error consistency helpers', () => {
           409,
           {
             code:
-              'GROUP_HAS_DEPENDENCIES',
+              'TEAM_HAS_DEPENDENCIES',
           }
         )
       )
     ).toBe(
-      'GROUP_HAS_DEPENDENCIES'
+      'TEAM_HAS_DEPENDENCIES'
     )
 
     expect(

@@ -21,7 +21,7 @@ API исторически использует `int` для ряда enum-по�
 
 При статусе `3` backend заполняет `removedAtUtc`.
 
-## TestAssignment status
+## AssessmentAssignment status
 
 Frontend использует:
 
@@ -32,7 +32,7 @@ Frontend использует:
 | `3` | Закрыто |
 | `4` | Приостановлено |
 
-## TeachingAssignment status
+## MentoringAssignment status
 
 | Значение | UI-смысл |
 |---:|---|
@@ -41,9 +41,9 @@ Frontend использует:
 | `3` | Закрыто |
 | `4` | В паузе |
 
-Важно: одинаковые числа в `TestAssignment.status` и `TeachingAssignment.status` имеют разный порядок `Активно/Черновик`.
+Важно: одинаковые числа в `AssessmentAssignment.status` и `MentoringAssignment.status` имеют разный порядок `Активно/Черновик`.
 
-## TestAttempt status
+## AssessmentAttempt status
 
 В текущем lifecycle сервиса:
 
@@ -54,16 +54,16 @@ Frontend использует:
 
 ## Membership role
 
-`role` в Faculty/Group/Subject membership — **контекстное** поле, а не application role `STUDENT/TEACHER/ADMIN`. Текущий frontend использует `role = 1` как student role в GroupMembership и teacher role в SubjectMembership. Не следует переносить числовое значение из одного membership domain в другой без проверки.
+`role` в Department/Team/Skill membership — **контекстное** поле, а не application role `EMPLOYEE/MENTOR/ADMIN`. Текущий frontend использует `role = 1` как employee role в TeamMembership и mentor role в SkillMembership. Не следует переносить числовое значение из одного membership domain в другой без проверки.
 
-## TestAssignment scope
+## AssessmentAssignment scope
 
 | Значение | Target | Дополнительное поле |
 |---:|---|---|
 | `1` | глобальное назначение | все target ID должны быть `null`; создание разрешено только администратору |
 | `2` | версия курса | требуется только `courseVersionId` |
-| `3` | конкретная лекция | требуется только `courseLectureId` |
-| `4` | учебное назначение / группа | требуется только `teachingAssignmentId` |
+| `3` | конкретная статья | требуется только `courseArticleId` |
+| `4` | учебное назначение / команда | требуется только `mentoringAssignmentId` |
 
 Backend валидирует, что для выбранного scope установлен ровно допустимый target и не переданы несовместимые ID.
 

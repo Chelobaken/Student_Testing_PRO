@@ -196,7 +196,7 @@ defineProps({
   gap: 10px;
 }
 
-.admin-toolbar__group {
+.admin-toolbar__team {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -304,7 +304,7 @@ defineProps({
 @media (max-width: 640px) {
 
   .admin-toolbar,
-  .admin-toolbar__group {
+  .admin-toolbar__team {
     align-items: stretch;
     flex-direction: column;
   }

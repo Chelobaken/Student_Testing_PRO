@@ -2,7 +2,7 @@
 
 ## Два уровня авторизации
 
-В Student Testing авторизация не ограничивается проверкой роли на маршруте.
+В Skill Check PRO авторизация не ограничивается проверкой роли на маршруте.
 
 ```mermaid
 flowchart TD
@@ -15,40 +15,40 @@ flowchart TD
 
 ### Уровень 1: HTTP authorization
 
-`SecurityConfig` задаёт правила для endpoint-групп. Используются как роли, так и permissions.
+`SecurityConfig` задаёт правила для endpoint-команд. Используются как роли, так и permissions.
 
 Примеры authority:
 
 - `ROLE_ADMIN` / `ADMIN`;
-- `ROLE_TEACHER` / `TEACHER`;
+- `ROLE_MENTOR` / `MENTOR`;
 - `users.read`, `users.write`;
 - `roles.manage`;
 - `people.read`, `people.write`;
-- `academic.manage`;
+- `org.manage`;
 - `courses.manage`;
-- `teaching.manage`;
+- `mentoring.manage`;
 - `tests.manage`;
 - `questions.manage`.
 
-Публичными остаются endpoint'ы login/register/refresh/status. `/api/v1/public/learning/**` требует аутентификацию, несмотря на слово `public`: это публичный с точки зрения роли Student учебный API, а не anonymous API.
+Публичными остаются endpoint'ы login/register/refresh/status. `/api/v1/public/learning/**` требует аутентификацию, несмотря на слово `public`: это публичный с точки зрения роли Employee учебный API, а не anonymous API.
 
 ### Уровень 2: object-level authorization
 
 `CurrentUserAccessService` проверяет, имеет ли текущий пользователь право работать именно с переданным объектом.
 
-Для администратора многие object-level проверки завершаются сразу. Для преподавателя может проверяться принадлежность:
+Для администратора многие object-level проверки завершаются сразу. Для наставника может проверяться принадлежность:
 
-- subject membership;
-- teaching assignment;
+- skill membership;
+- mentoring assignment;
 - topic;
 - question;
 - option;
 - test;
-- lecture;
+- article;
 - course template/version;
-- group/context.
+- team/context.
 
-Это предотвращает сценарий, при котором преподаватель имеет общий permission `tests.manage`, но пытается изменять тест другого преподавателя.
+Это предотвращает сценарий, при котором наставник имеет общий permission `tests.manage`, но пытается изменять тест другого наставника.
 
 ## Роли и permissions
 
@@ -68,13 +68,13 @@ Backend при формировании `UserDetails` нормализует aut
 
 ## Workspace role на frontend
 
-Frontend различает `role` и активный рабочий режим. Многоролевый пользователь может иметь, например, `TEACHER + ADMIN`, но интерфейс в конкретный момент работает в одном `workspaceRole`.
+Frontend различает `role` и активный рабочий режим. Многоролевый пользователь может иметь, например, `MENTOR + ADMIN`, но интерфейс в конкретный момент работает в одном `workspaceRole`.
 
 Важно: `workspaceRole` — UI-контекст, а не замена backend authorization. Запрос всё равно проверяется сервером по реальным authorities и доменному доступу.
 
 ## `PersonId` как условие доменного доступа
 
-Для части учебных сценариев недостаточно существования `User`. Нужен связанный `Person`, потому что предметные связи (группы, предметы, попытки) строятся вокруг Person.
+Для части учебных сценариев недостаточно существования `User`. Нужен связанный `Person`, потому что предметные связи (команды, навыки, попытки) строятся вокруг Person.
 
 Поэтому frontend отправляет учётную запись без готового доменного профиля на `account-pending`.
 

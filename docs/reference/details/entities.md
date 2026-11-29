@@ -13,40 +13,40 @@
 - `RolePermission` — permission роли.
 - `RefreshToken` — refresh-session state.
 
-## Академическая структура
+## Корпоративная структура
 
-- `Faculty`
-- `Group`
-- `Subject`
-- `FacultySubject`
-- `FacultyMembership`
-- `GroupMembership`
-- `SubjectMembership`
+- `Department`
+- `Team`
+- `Skill`
+- `DepartmentSkill`
+- `DepartmentMembership`
+- `TeamMembership`
+- `SkillMembership`
 
-## Учебная нагрузка
+## Нагрузка наставников
 
-- `TeachingLoadType`
-- `SubjectMembershipLoadType`
-- `TeachingAssignment`
-- `TeachingAssignmentEnrollment`
-- `LectureAssignment`
-- `StudentLectureProgress`
+- `MentoringLoadType`
+- `SkillMembershipLoadType`
+- `MentoringAssignment`
+- `MentoringAssignmentEnrollment`
+- `ArticleAssignment`
+- `EmployeeArticleProgress`
 
-## Курсы и лекции
+## Курсы и статьи
 
 - `CourseTemplate`
 - `CourseVersion`
-- `Lecture`
-- `LectureMaterial`
-- `LectureTestLink`
+- `Article`
+- `ArticleMaterial`
+- `ArticleAssessmentLink`
 - `Topic`
 
 ## Тестирование
 
 - `Test`
-- `TestAssignment`
-- `TestAttempt`
-- `TestQuestionSelectionRule`
+- `AssessmentAssignment`
+- `AssessmentAttempt`
+- `AssessmentQuestionSelectionRule`
 - `Question`
 - `QuestionOption`
 - `QuestionResponse`

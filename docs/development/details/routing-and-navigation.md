@@ -1,8 +1,8 @@
 # Routing и navigation
 
-## Route groups
+## Route teams
 
-Маршруты разделены на public, student, teacher, admin и dev. Dev routes подключаются только в development mode.
+Маршруты разделены на public, employee, mentor, admin и dev. Dev routes подключаются только в development mode.
 
 ## Metadata
 
@@ -18,7 +18,7 @@ breadcrumbKey
 
 ## Workspace
 
-Frontend знает три режима: `STUDENT`, `TEACHER`, `ADMIN`. Многоролевой аккаунт переключает активный workspace; navigation должна учитывать именно его.
+Frontend знает три режима: `EMPLOYEE`, `MENTOR`, `ADMIN`. Многоролевой аккаунт переключает активный workspace; navigation должна учитывать именно его.
 
 ## Sidebar
 

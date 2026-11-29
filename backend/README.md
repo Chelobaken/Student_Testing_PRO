@@ -1,6 +1,6 @@
 # Backend
 
-Spring Boot REST backend приложения Student Testing.
+Spring Boot REST backend приложения Skill Check PRO.
 
 ## API
 

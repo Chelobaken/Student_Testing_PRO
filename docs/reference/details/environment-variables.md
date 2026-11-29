@@ -13,8 +13,8 @@
 
 | Variable | Назначение | Default/примечание |
 |---|---|---|
-| `POSTGRES_DB` | Имя БД | `student_test` |
-| `POSTGRES_USER` | Пользователь БД | `student_test` |
+| `POSTGRES_DB` | Имя БД | `skill_check` |
+| `POSTGRES_USER` | Пользователь БД | `skill_check` |
 | `POSTGRES_PASSWORD` | Пароль БД | обязателен в Compose |
 | `BACKEND_PORT` | Host backend + Vite proxy target | `8080` |
 
@@ -33,7 +33,7 @@
 | `APP_JWT_SECRET` | JWT secret | обязателен, >=32 символов |
 | `APP_CORS_ALLOWED_ORIGINS` | CORS origins | localhost patterns |
 
-`SERVER_PORT=8080`, datasource URL/user/password и lecture storage path задаются Compose внутренней конфигурацией контейнера. При прямом запуске backend их нужно передавать процессу отдельно.
+`SERVER_PORT=8080`, datasource URL/user/password и article storage path задаются Compose внутренней конфигурацией контейнера. При прямом запуске backend их нужно передавать процессу отдельно.
 
 ## Backup
 
@@ -56,7 +56,7 @@
 | `APP_AI_TIMEOUT_SECONDS` | `90` |
 | `APP_AI_MONTHLY_TOKEN_LIMIT` | `20000000` |
 | `APP_AI_MODEL_GRADING` | `aliceai-llm-flash` |
-| `APP_AI_MODEL_LECTURE` | `aliceai-llm-flash` |
+| `APP_AI_MODEL_ARTICLE` | `aliceai-llm-flash` |
 | `APP_AI_MODEL_PRESENTATION` | `aliceai-llm` |
 | `APP_AI_MODEL_IMAGE` | `aliceai-image-art-3.0` |
 | `APP_AI_GRADING_ENABLED` | `true` |
@@ -65,7 +65,7 @@
 | `APP_AI_IMAGE_GENERATION_ENABLED` | `true` |
 | `APP_AI_IMAGE_SEARCH_ENABLED` | `true` |
 | `APP_AI_STORAGE_DIR` | `uploads/ai` |
-| `APP_AI_ENGINE_GRADING`, `APP_AI_ENGINE_CRITERIA`, `APP_AI_ENGINE_LECTURE_SCAN` | `api` |
+| `APP_AI_ENGINE_GRADING`, `APP_AI_ENGINE_CRITERIA`, `APP_AI_ENGINE_ARTICLE_SCAN` | `api` |
 | `APP_AI_LOCAL_BASE_URL` | пусто (Compose: `http://local-ai:8000`) |
 | `APP_AI_LOCAL_TIMEOUT_SECONDS` | `30` |
 | `APP_AI_LOCAL_LLM_BASE_URL` | пусто |

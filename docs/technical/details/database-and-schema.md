@@ -47,14 +47,14 @@ CREATE INDEX IF NOT EXISTS ...
 ### Уникальный ordinal попытки
 
 ```text
-(TestAssignmentId, PersonId, Ordinal) must be unique
+(AssessmentAssignmentId, PersonId, Ordinal) must be unique
 ```
 
 Это не позволяет создать две попытки с одинаковым порядковым номером для одного assignment и Person.
 
 ### Только одна активная попытка
 
-В PostgreSQL присутствует частичный уникальный индекс `IX_TestAttempts_One_InProgress` на `TestAssignmentId + PersonId` для активного состояния. Он служит последней линией защиты от гонок при одновременном старте попытки.
+В PostgreSQL присутствует частичный уникальный индекс `IX_AssessmentAttempts_One_InProgress` на `AssessmentAssignmentId + PersonId` для активного состояния. Он служит последней линией защиты от гонок при одновременном старте попытки.
 
 ### Ответ на вопрос в попытке
 
@@ -105,4 +105,4 @@ Person
 
 ## Backup и схема
 
-SQL-backup, создаваемый `DatabaseBackupService`, работает через PostgreSQL tools (`pg_dump`/`psql`). Он охватывает БД, но не внешний volume материалов лекций. Полный backup системы должен учитывать оба хранилища.
+SQL-backup, создаваемый `DatabaseBackupService`, работает через PostgreSQL tools (`pg_dump`/`psql`). Он охватывает БД, но не внешний volume материалов статей. Полный backup системы должен учитывать оба хранилища.

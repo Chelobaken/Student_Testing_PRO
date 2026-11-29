@@ -1,11 +1,11 @@
 # Файлы собственных моделей
 
-Модели в git не хранятся (вместе ~550 МБ). Они распространяются архивом `student-testing-models-v1.zip`:
+Модели в git не хранятся (вместе ~550 МБ). Они распространяются архивом `skill-check-models-v1.zip`:
 
 | Папка | Что | Размер |
 |---|---|---|
 | `grader/` | проверка свободных ответов: `model.onnx`, `tokenizer.json`, `tokenizer_config.json`, `meta.json` | 178 МБ |
-| `layout/` | разметка сканов лекций: `model.onnx`, `meta.json` | 60 КБ |
+| `layout/` | разметка сканов статей: `model.onnx`, `meta.json` | 60 КБ |
 | `criteria/` | подсказка критериев для Ollama: `st-criteria.gguf`, `Modelfile` | 398 МБ |
 
 В архиве есть `SHA256SUMS` — контрольные суммы файлов.
@@ -20,7 +20,7 @@
 2. Поднимите стек: `docker compose up -d --build`. Сервис `local-ai` подхватит `grader/` и `layout/` при первом запросе.
 3. Подсказка критериев: в `.env` добавьте `APP_AI_LOCAL_LLM_BASE_URL=http://ollama:11434`, затем
    `docker compose --profile local-llm up -d` и
-   `docker exec student-test-ollama ollama create st-criteria -f /models/criteria/Modelfile`.
+   `docker exec skill-check-ollama ollama create st-criteria -f /models/criteria/Modelfile`.
 4. Администратор → «Система → Настройки ИИ»: у функций должно быть состояние «модель готова»; там же выбирается движок.
 
 ## Презентации через локальную Ollama
@@ -41,22 +41,22 @@ OLLAMA_MEMORY_LIMIT=4g
 
 `APP_AI_API_KEY` оставьте пустым. Для трёх специализированных моделей сохраните
 `APP_AI_ENGINE_GRADING=local`, `APP_AI_ENGINE_CRITERIA=local`,
-`APP_AI_ENGINE_LECTURE_SCAN=local` и `APP_AI_LOCAL_LLM_BASE_URL=http://ollama:11434`.
+`APP_AI_ENGINE_ARTICLE_SCAN=local` и `APP_AI_LOCAL_LLM_BASE_URL=http://ollama:11434`.
 Затем из корня проекта выполните:
 
 ```sh
 docker compose --profile local-llm up -d ollama
-docker exec student-test-ollama ollama pull qwen2.5:3b-instruct
-docker cp local-ai/presentation.Modelfile student-test-ollama:/tmp/presentation.Modelfile
-docker exec student-test-ollama ollama create st-presentation -f /tmp/presentation.Modelfile
+docker exec skill-check-ollama ollama pull qwen2.5:3b-instruct
+docker cp local-ai/presentation.Modelfile skill-check-ollama:/tmp/presentation.Modelfile
+docker exec skill-check-ollama ollama create st-presentation -f /tmp/presentation.Modelfile
 docker compose up -d --build backend
 ```
 
 Модель занимает около 2 ГБ на диске; лимит памяти контейнера — 4 ГБ.
-Обновите страницу браузера. Преподаватель: «Учебный контент → Лекции → Презентация → Составить план».
-В лекции должно быть не менее 300 символов текста или извлекаемого текста в материалах.
+Обновите страницу браузера. Наставник: «Учебный контент → Статьи → Презентация → Составить план».
+В статье должно быть не менее 300 символов текста или извлекаемого текста в материалах.
 Генерация выполняется на CPU; план можно отредактировать перед сборкой PPTX и PDF.
-Генерация изображений отключена, доступны поиск и изображения из материалов лекции.
+Генерация изображений отключена, доступны поиск и изображения из материалов статьи.
 В статистике план и сборка учитываются как задачи движка `local` («Собственная модель»).
 Токены локальной языковой модели показаны для справки и не расходуют месячный лимит внешнего API.
 Сама сборка PPTX/PDF не вызывает языковую модель и не использует токены.

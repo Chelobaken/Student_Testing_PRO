@@ -88,11 +88,11 @@ sequenceDiagram
 
 ## Черновик тестовой попытки
 
-Ответы во время прохождения теста сохраняются в `sessionStorage`.
+Ответы во время прохождения ассессмента сохраняются в `sessionStorage`.
 
 Ключ/валидация черновика учитывают:
 
-- `testId`;
+- `assessmentId`;
 - `assignmentId`;
 - `attemptId`;
 - fingerprint набора вопросов.

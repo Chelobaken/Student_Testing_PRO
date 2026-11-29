@@ -1,75 +1,75 @@
 import {
-  sanitizeStudentResultData,
+  sanitizeEmployeeResultData,
 } from '@/utils/resultContracts'
 
 import http from './http'
 
 export const resultsApi = {
-  getStudentSubjects(config = {}) {
+  getEmployeeSkills(config = {}) {
     return http.get(
-      '/results/student/subjects',
+      '/results/employee/skills',
       config
     )
   },
 
-  getTeacherSubjects(config = {}) {
+  getMentorSkills(config = {}) {
     return http.get(
-      '/results/teacher/subjects',
+      '/results/mentor/skills',
       config
     )
   },
 
-  getTeacherLectures(subjectId, config = {}) {
+  getMentorArticles(skillId, config = {}) {
     return http.get(
-      '/results/teacher/lectures',
+      '/results/mentor/articles',
       {
         ...config,
         params: {
-          subjectId,
+          skillId,
         },
       }
     )
   },
 
-  getTeacherTests(lectureId, config = {}) {
+  getMentorAssessments(articleId, config = {}) {
     return http.get(
-      '/results/teacher/tests',
+      '/results/mentor/assessments',
       {
         ...config,
         params: {
-          lectureId,
+          articleId,
         },
       }
     )
   },
 
-  getTeacherGroups(testId, config = {}) {
+  getMentorTeams(assessmentId, config = {}) {
     return http.get(
-      '/results/teacher/groups',
+      '/results/mentor/teams',
       {
         ...config,
         params: {
-          testId,
+          assessmentId,
         },
       }
     )
   },
 
-  getTeacherStudents(groupId, config = {}) {
+  getMentorEmployees(teamId, config = {}) {
     return http.get(
-      '/results/teacher/students',
+      '/results/mentor/employees',
       {
         ...config,
         params: {
-          groupId,
+          teamId,
         },
       }
     )
   },
 
-  getTeacherData(params = {}, config = {}) {
+  getMentorData(params = {}, config = {}) {
     return http.get(
-      '/results/teacher/data',
+      '/results/mentor/data',
       {
         ...config,
         params,
@@ -79,7 +79,7 @@ export const resultsApi = {
 
   getReviewQueue(params = {}, config = {}) {
     return http.get(
-      '/results/teacher/review',
+      '/results/mentor/review',
       {
         ...config,
         params,
@@ -89,26 +89,26 @@ export const resultsApi = {
 
   gradeResponse(responseId, data) {
     return http.put(
-      `/results/teacher/responses/${responseId}/grade`,
+      `/results/mentor/responses/${responseId}/grade`,
       data
     )
   },
 
   acceptResponse(responseId) {
     return http.post(
-      `/results/teacher/responses/${responseId}/accept`
+      `/results/mentor/responses/${responseId}/accept`
     )
   },
 
   regradeResponse(responseId) {
     return http.post(
-      `/results/teacher/responses/${responseId}/ai-regrade`
+      `/results/mentor/responses/${responseId}/ai-regrade`
     )
   },
 
-  async getStudentData(params = {}, config = {}) {
+  async getEmployeeData(params = {}, config = {}) {
     const response = await http.get(
-      '/results/student/data',
+      '/results/employee/data',
       {
         ...config,
         params,
@@ -117,7 +117,7 @@ export const resultsApi = {
 
     return {
       ...response,
-      data: sanitizeStudentResultData(
+      data: sanitizeEmployeeResultData(
         response?.data
       ),
     }

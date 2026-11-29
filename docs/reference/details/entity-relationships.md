@@ -12,58 +12,58 @@ User
 └── RefreshToken
 ```
 
-## Академическая структура
+## Корпоративная структура
 
 ```text
-Faculty
-├── Group
-└── FacultySubject → Subject
+Department
+├── Team
+└── DepartmentSkill → Skill
 
 Person
-├── FacultyMembership → Faculty
-├── GroupMembership → Group
-└── SubjectMembership → Subject
+├── DepartmentMembership → Department
+├── TeamMembership → Team
+└── SkillMembership → Skill
 ```
 
 ## Нагрузка
 
 ```text
-SubjectMembership (teacher)
+SkillMembership (mentor)
         ↓
-TeachingAssignment
-├── Subject
-├── Group
-├── TeachingLoadType
+MentoringAssignment
+├── Skill
+├── Team
+├── MentoringLoadType
 ├── CourseVersion
-├── TeachingAssignmentEnrollment → student membership
-└── LectureAssignment → Lecture
-                     └── StudentLectureProgress
+├── MentoringAssignmentEnrollment → employee membership
+└── ArticleAssignment → Article
+                     └── EmployeeArticleProgress
 ```
 
 ## Курсы и контент
 
 ```text
-Subject
+Skill
   ↓
 CourseTemplate
   ↓
 CourseVersion
   ↓
-Lecture
-├── LectureMaterial
+Article
+├── ArticleMaterial
 ├── Topic
-└── LectureTestLink → Test
+└── ArticleAssessmentLink → Test
 ```
 
-В `Lecture` также остаётся legacy-compatible `linkedTestId` наряду с `LectureTestLink`.
+В `Article` также остаётся legacy-compatible `linkedAssessmentId` наряду с `ArticleAssessmentLink`.
 
 ## Тестирование
 
 ```text
 Test
-├── TestQuestionSelectionRule
-├── TestAssignment
-│     └── TestAttempt
+├── AssessmentQuestionSelectionRule
+├── AssessmentAssignment
+│     └── AssessmentAttempt
 │           └── QuestionResponse
 │                 └── SelectedOption
 └── Question / Topic question bank

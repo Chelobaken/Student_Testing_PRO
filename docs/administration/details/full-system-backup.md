@@ -2,11 +2,11 @@
 
 ## Состав полного backup
 
-Полный backup Student Testing состоит минимум из:
+Полный backup Skill Check PRO состоит минимум из:
 
 ```text
 1. PostgreSQL SQL dump
-2. lecture-uploads volume
+2. article-uploads volume
 3. .env / deployment configuration
 4. идентификатор версии приложения
 ```
@@ -17,9 +17,9 @@
 
 ```text
 PostgreSQL
-→ LectureMaterial metadata
+→ ArticleMaterial metadata
 
-lecture-uploads
+article-uploads
 → реальные файлы
 ```
 
@@ -33,7 +33,7 @@ lecture-uploads
 backup timestamp
 application version / Git commit
 database backup filename
-lecture-files archive filename
+article-files archive filename
 configuration version
 ```
 
@@ -44,7 +44,7 @@ configuration version
 ```text
 1. ограничить mutations / выбрать maintenance window
 2. создать DB backup
-3. сохранить lecture-uploads
+3. сохранить article-uploads
 4. зафиксировать версию приложения
 5. проверить наличие обоих файлов
 6. перенести backup во внешнее защищённое хранилище

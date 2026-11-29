@@ -1,11 +1,11 @@
 export function buildCourseTemplateListParams({
-  subjectId,
+  skillId,
   isAdmin,
   currentPersonId,
   selectedMembership,
 }) {
-  const normalizedSubjectId =
-    Number(subjectId)
+  const normalizedSkillId =
+    Number(skillId)
 
   const authorPersonId = Number(
     isAdmin
@@ -14,14 +14,14 @@ export function buildCourseTemplateListParams({
   )
 
   if (
-    !normalizedSubjectId ||
+    !normalizedSkillId ||
     !authorPersonId
   ) {
     return null
   }
 
   return {
-    subjectId: normalizedSubjectId,
+    skillId: normalizedSkillId,
     authorPersonId,
   }
 }

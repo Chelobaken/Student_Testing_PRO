@@ -1,25 +1,25 @@
 export const NAV_KEYS = Object.freeze({
   HOME: 'home',
   PROFILE: 'profile',
-  SUBJECTS: 'subjects',
+  SKILLS: 'skills',
   RESULTS: 'results',
 
-  TEACHER_QUESTIONS: 'teacher-questions',
-  TEACHER_TEST_CREATE: 'teacher-test-create',
-  TEACHER_LECTURES: 'teacher-lectures',
-  TEACHER_TOPICS: 'teacher-topics',
-  TEACHER_COURSES: 'teacher-courses',
-  TEACHER_WORKLOAD: 'teacher-workload',
-  TEACHER_REVIEW: 'teacher-review',
+  MENTOR_QUESTIONS: 'mentor-questions',
+  MENTOR_ASSESSMENT_CREATE: 'mentor-assessment-create',
+  MENTOR_ARTICLES: 'mentor-articles',
+  MENTOR_TOPICS: 'mentor-topics',
+  MENTOR_COURSES: 'mentor-courses',
+  MENTOR_WORKLOAD: 'mentor-workload',
+  MENTOR_REVIEW: 'mentor-review',
 
   ADMIN_USERS: 'admin-users',
   ADMIN_ROLES: 'admin-roles',
-  ADMIN_FACULTIES: 'admin-faculties',
-  ADMIN_GROUPS: 'admin-groups',
-  ADMIN_SUBJECTS: 'admin-subjects',
-  ADMIN_FACULTY_SUBJECTS: 'admin-faculty-subjects',
-  ADMIN_TEACHER_SUBJECTS: 'admin-teacher-subjects',
-  ADMIN_TEACHING: 'admin-teaching',
+  ADMIN_DEPARTMENTS: 'admin-departments',
+  ADMIN_TEAMS: 'admin-teams',
+  ADMIN_SKILLS: 'admin-skills',
+  ADMIN_DEPARTMENT_SKILLS: 'admin-department-skills',
+  ADMIN_MENTOR_SKILLS: 'admin-mentor-skills',
+  ADMIN_MENTORING: 'admin-mentoring',
   ADMIN_DATABASE_BACKUPS: 'admin-database-backups',
   ADMIN_AI_USAGE: 'admin-ai-usage',
   ADMIN_AI_SETTINGS: 'admin-ai-settings',
@@ -40,11 +40,11 @@ export const NAVIGATION_DESTINATIONS = Object.freeze({
     routeName: 'profile',
   },
 
-  [NAV_KEYS.SUBJECTS]: {
-    key: NAV_KEYS.SUBJECTS,
-    label: 'Предметы',
+  [NAV_KEYS.SKILLS]: {
+    key: NAV_KEYS.SKILLS,
+    label: 'Навыки',
     icon: 'pi pi-book',
-    routeName: 'subjects',
+    routeName: 'skills',
   },
 
   [NAV_KEYS.RESULTS]: {
@@ -54,53 +54,53 @@ export const NAVIGATION_DESTINATIONS = Object.freeze({
     routeName: 'results',
   },
 
-  [NAV_KEYS.TEACHER_QUESTIONS]: {
-    key: NAV_KEYS.TEACHER_QUESTIONS,
+  [NAV_KEYS.MENTOR_QUESTIONS]: {
+    key: NAV_KEYS.MENTOR_QUESTIONS,
     label: 'Вопросы',
     icon: 'pi pi-question-circle',
-    routeName: 'teacher-questions',
+    routeName: 'mentor-questions',
   },
 
-  [NAV_KEYS.TEACHER_TEST_CREATE]: {
-    key: NAV_KEYS.TEACHER_TEST_CREATE,
-    label: 'Создать тест',
+  [NAV_KEYS.MENTOR_ASSESSMENT_CREATE]: {
+    key: NAV_KEYS.MENTOR_ASSESSMENT_CREATE,
+    label: 'Создать ассессмент',
     icon: 'pi pi-plus-circle',
-    routeName: 'teacher-test-create',
+    routeName: 'mentor-assessment-create',
   },
 
-  [NAV_KEYS.TEACHER_LECTURES]: {
-    key: NAV_KEYS.TEACHER_LECTURES,
-    label: 'Лекции',
+  [NAV_KEYS.MENTOR_ARTICLES]: {
+    key: NAV_KEYS.MENTOR_ARTICLES,
+    label: 'Статьи',
     icon: 'pi pi-file',
-    routeName: 'teacher-lectures',
+    routeName: 'mentor-articles',
   },
 
-  [NAV_KEYS.TEACHER_TOPICS]: {
-    key: NAV_KEYS.TEACHER_TOPICS,
-    label: 'Темы предмета',
+  [NAV_KEYS.MENTOR_TOPICS]: {
+    key: NAV_KEYS.MENTOR_TOPICS,
+    label: 'Темы навыка',
     icon: 'pi pi-tags',
-    routeName: 'teacher-topics',
+    routeName: 'mentor-topics',
   },
 
-  [NAV_KEYS.TEACHER_COURSES]: {
-    key: NAV_KEYS.TEACHER_COURSES,
+  [NAV_KEYS.MENTOR_COURSES]: {
+    key: NAV_KEYS.MENTOR_COURSES,
     label: 'Шаблоны курса',
     icon: 'pi pi-clone',
-    routeName: 'teacher-courses',
+    routeName: 'mentor-courses',
   },
 
-  [NAV_KEYS.TEACHER_WORKLOAD]: {
-    key: NAV_KEYS.TEACHER_WORKLOAD,
+  [NAV_KEYS.MENTOR_WORKLOAD]: {
+    key: NAV_KEYS.MENTOR_WORKLOAD,
     label: 'Моя нагрузка',
     icon: 'pi pi-calendar',
-    routeName: 'teacher-workload',
+    routeName: 'mentor-workload',
   },
 
-  [NAV_KEYS.TEACHER_REVIEW]: {
-    key: NAV_KEYS.TEACHER_REVIEW,
+  [NAV_KEYS.MENTOR_REVIEW]: {
+    key: NAV_KEYS.MENTOR_REVIEW,
     label: 'Проверка ответов',
     icon: 'pi pi-check-square',
-    routeName: 'teacher-review',
+    routeName: 'mentor-review',
   },
 
   [NAV_KEYS.ADMIN_USERS]: {
@@ -117,46 +117,46 @@ export const NAVIGATION_DESTINATIONS = Object.freeze({
     routeName: 'admin-roles',
   },
 
-  [NAV_KEYS.ADMIN_FACULTIES]: {
-    key: NAV_KEYS.ADMIN_FACULTIES,
-    label: 'Факультеты',
+  [NAV_KEYS.ADMIN_DEPARTMENTS]: {
+    key: NAV_KEYS.ADMIN_DEPARTMENTS,
+    label: 'Департаменты',
     icon: 'pi pi-building',
-    routeName: 'admin-faculties',
+    routeName: 'admin-departments',
   },
 
-  [NAV_KEYS.ADMIN_GROUPS]: {
-    key: NAV_KEYS.ADMIN_GROUPS,
-    label: 'Группы',
+  [NAV_KEYS.ADMIN_TEAMS]: {
+    key: NAV_KEYS.ADMIN_TEAMS,
+    label: 'Команды',
     icon: 'pi pi-users',
-    routeName: 'admin-groups',
+    routeName: 'admin-teams',
   },
 
-  [NAV_KEYS.ADMIN_SUBJECTS]: {
-    key: NAV_KEYS.ADMIN_SUBJECTS,
-    label: 'Справочник предметов',
+  [NAV_KEYS.ADMIN_SKILLS]: {
+    key: NAV_KEYS.ADMIN_SKILLS,
+    label: 'Справочник навыков',
     icon: 'pi pi-book',
-    routeName: 'admin-subjects',
+    routeName: 'admin-skills',
   },
 
-  [NAV_KEYS.ADMIN_FACULTY_SUBJECTS]: {
-    key: NAV_KEYS.ADMIN_FACULTY_SUBJECTS,
-    label: 'Предметы факультетов',
+  [NAV_KEYS.ADMIN_DEPARTMENT_SKILLS]: {
+    key: NAV_KEYS.ADMIN_DEPARTMENT_SKILLS,
+    label: 'Навыки департаментов',
     icon: 'pi pi-sitemap',
-    routeName: 'admin-faculty-subjects',
+    routeName: 'admin-department-skills',
   },
 
-  [NAV_KEYS.ADMIN_TEACHER_SUBJECTS]: {
-    key: NAV_KEYS.ADMIN_TEACHER_SUBJECTS,
-    label: 'Преподаватели и предметы',
+  [NAV_KEYS.ADMIN_MENTOR_SKILLS]: {
+    key: NAV_KEYS.ADMIN_MENTOR_SKILLS,
+    label: 'Наставники и навыки',
     icon: 'pi pi-id-card',
-    routeName: 'admin-teacher-subjects',
+    routeName: 'admin-mentor-skills',
   },
 
-  [NAV_KEYS.ADMIN_TEACHING]: {
-    key: NAV_KEYS.ADMIN_TEACHING,
-    label: 'Учебная нагрузка',
+  [NAV_KEYS.ADMIN_MENTORING]: {
+    key: NAV_KEYS.ADMIN_MENTORING,
+    label: 'Нагрузка наставников',
     icon: 'pi pi-calendar',
-    routeName: 'admin-teaching',
+    routeName: 'admin-mentoring',
   },
 
   [NAV_KEYS.ADMIN_DATABASE_BACKUPS]: {
@@ -188,13 +188,13 @@ export const NAVIGATION_DESTINATIONS = Object.freeze({
  * не меняя каноническое название destination/breadcrumb.
  */
 export const WORKSPACE_NAVIGATION = Object.freeze({
-  STUDENT: [
+  EMPLOYEE: [
     {
       key: 'learning',
       label: 'Обучение',
       items: [
         NAV_KEYS.HOME,
-        NAV_KEYS.SUBJECTS,
+        NAV_KEYS.SKILLS,
         NAV_KEYS.RESULTS,
       ],
     },
@@ -207,35 +207,35 @@ export const WORKSPACE_NAVIGATION = Object.freeze({
     },
   ],
 
-  TEACHER: [
+  MENTOR: [
     {
       key: 'learning',
       label: 'Обучение',
       items: [
         NAV_KEYS.HOME,
         {
-          key: NAV_KEYS.SUBJECTS,
-          label: 'Мои предметы',
+          key: NAV_KEYS.SKILLS,
+          label: 'Мои навыки',
         },
         NAV_KEYS.RESULTS,
-        NAV_KEYS.TEACHER_REVIEW,
+        NAV_KEYS.MENTOR_REVIEW,
       ],
     },
     {
       key: 'content',
       label: 'Учебный контент',
       items: [
-        NAV_KEYS.TEACHER_TOPICS,
-        NAV_KEYS.TEACHER_QUESTIONS,
-        NAV_KEYS.TEACHER_LECTURES,
-        NAV_KEYS.TEACHER_COURSES,
+        NAV_KEYS.MENTOR_TOPICS,
+        NAV_KEYS.MENTOR_QUESTIONS,
+        NAV_KEYS.MENTOR_ARTICLES,
+        NAV_KEYS.MENTOR_COURSES,
       ],
     },
     {
       key: 'workload',
       label: 'Нагрузка',
       items: [
-        NAV_KEYS.TEACHER_WORKLOAD,
+        NAV_KEYS.MENTOR_WORKLOAD,
       ],
     },
     {
@@ -254,25 +254,25 @@ export const WORKSPACE_NAVIGATION = Object.freeze({
       items: [
         NAV_KEYS.HOME,
         NAV_KEYS.RESULTS,
-        NAV_KEYS.TEACHER_REVIEW,
+        NAV_KEYS.MENTOR_REVIEW,
       ],
     },
     {
-      key: 'academic',
-      label: 'Академическая структура',
+      key: 'org',
+      label: 'Корпоративная структура',
       items: [
-        NAV_KEYS.ADMIN_FACULTIES,
-        NAV_KEYS.ADMIN_GROUPS,
-        NAV_KEYS.ADMIN_SUBJECTS,
+        NAV_KEYS.ADMIN_DEPARTMENTS,
+        NAV_KEYS.ADMIN_TEAMS,
+        NAV_KEYS.ADMIN_SKILLS,
       ],
     },
     {
       key: 'assignments',
       label: 'Назначения и нагрузка',
       items: [
-        NAV_KEYS.ADMIN_FACULTY_SUBJECTS,
-        NAV_KEYS.ADMIN_TEACHER_SUBJECTS,
-        NAV_KEYS.ADMIN_TEACHING,
+        NAV_KEYS.ADMIN_DEPARTMENT_SKILLS,
+        NAV_KEYS.ADMIN_MENTOR_SKILLS,
+        NAV_KEYS.ADMIN_MENTORING,
       ],
     },
     {
@@ -280,13 +280,13 @@ export const WORKSPACE_NAVIGATION = Object.freeze({
       label: 'Учебный контент',
       items: [
         {
-          key: NAV_KEYS.SUBJECTS,
-          label: 'Доступные предметы',
+          key: NAV_KEYS.SKILLS,
+          label: 'Доступные навыки',
         },
-        NAV_KEYS.TEACHER_TOPICS,
-        NAV_KEYS.TEACHER_QUESTIONS,
-        NAV_KEYS.TEACHER_LECTURES,
-        NAV_KEYS.TEACHER_COURSES,
+        NAV_KEYS.MENTOR_TOPICS,
+        NAV_KEYS.MENTOR_QUESTIONS,
+        NAV_KEYS.MENTOR_ARTICLES,
+        NAV_KEYS.MENTOR_COURSES,
       ],
     },
     {
@@ -322,37 +322,37 @@ export const WORKSPACE_NAVIGATION = Object.freeze({
  * человекочитаемое имя, но resolver умеет работать и без него.
  */
 export const BREADCRUMB_ENTITIES = Object.freeze({
-  subject: {
-    key: 'subject',
-    contextLabel: 'subjectName',
-    contextId: 'subjectId',
-    routeParam: 'subjectId',
-    routeQuery: 'subjectId',
-    fallbackLabel: 'Предмет',
-    routeName: 'subject-details',
-    routeParamName: 'subjectId',
+  skill: {
+    key: 'skill',
+    contextLabel: 'skillName',
+    contextId: 'skillId',
+    routeParam: 'skillId',
+    routeQuery: 'skillId',
+    fallbackLabel: 'Навык',
+    routeName: 'skill-details',
+    routeParamName: 'skillId',
   },
 
-  lecture: {
-    key: 'lecture',
-    contextLabel: 'lectureTitle',
-    contextId: 'lectureId',
-    routeParam: 'lectureId',
-    routeQuery: 'lectureId',
-    fallbackLabel: 'Лекция',
-    routeName: 'lecture-details',
-    routeParamName: 'lectureId',
+  article: {
+    key: 'article',
+    contextLabel: 'articleTitle',
+    contextId: 'articleId',
+    routeParam: 'articleId',
+    routeQuery: 'articleId',
+    fallbackLabel: 'Статья',
+    routeName: 'article-details',
+    routeParamName: 'articleId',
   },
 
-  test: {
-    key: 'test',
-    contextLabel: 'testTitle',
-    contextId: 'testId',
-    routeParam: 'testId',
-    routeQuery: 'testId',
-    fallbackLabel: 'Тест',
-    routeName: 'test',
-    routeParamName: 'testId',
+  assessment: {
+    key: 'assessment',
+    contextLabel: 'assessmentTitle',
+    contextId: 'assessmentId',
+    routeParam: 'assessmentId',
+    routeQuery: 'assessmentId',
+    fallbackLabel: 'Ассессмент',
+    routeName: 'assessment',
+    routeParamName: 'assessmentId',
   },
 })
 
@@ -369,89 +369,89 @@ export const BREADCRUMB_CONFIG = Object.freeze({
     { destination: NAV_KEYS.PROFILE },
   ],
 
-  subjects: [
-    { destination: NAV_KEYS.SUBJECTS },
+  skills: [
+    { destination: NAV_KEYS.SKILLS },
   ],
 
-  'subject-details': [
+  'skill-details': [
     {
-      destination: NAV_KEYS.SUBJECTS,
-      preserveQuery: ['facultyId'],
+      destination: NAV_KEYS.SKILLS,
+      preserveQuery: ['departmentId'],
     },
     {
-      entity: 'subject',
-      preserveQuery: ['facultyId'],
-    },
-  ],
-
-  'subject-lectures': [
-    {
-      destination: NAV_KEYS.SUBJECTS,
-      preserveQuery: ['facultyId'],
-    },
-    {
-      entity: 'subject',
-      preserveQuery: ['facultyId'],
-    },
-    {
-      key: 'lectures',
-      label: 'Лекции',
-      routeName: 'subject-lectures',
-      paramsFrom: ['subjectId'],
-      requires: ['subjectId'],
-      preserveQuery: ['facultyId'],
+      entity: 'skill',
+      preserveQuery: ['departmentId'],
     },
   ],
 
-  'lecture-details': [
+  'skill-articles': [
     {
-      destination: NAV_KEYS.SUBJECTS,
-      preserveQuery: ['facultyId'],
+      destination: NAV_KEYS.SKILLS,
+      preserveQuery: ['departmentId'],
     },
     {
-      entity: 'subject',
-      optional: true,
-      preserveQuery: ['facultyId'],
+      entity: 'skill',
+      preserveQuery: ['departmentId'],
     },
     {
-      key: 'lectures',
-      label: 'Лекции',
-      routeName: 'subject-lectures',
-      paramsFrom: ['subjectId'],
-      requires: ['subjectId'],
-      optional: true,
-      preserveQuery: ['facultyId'],
-    },
-    {
-      entity: 'lecture',
+      key: 'articles',
+      label: 'Статьи',
+      routeName: 'skill-articles',
+      paramsFrom: ['skillId'],
+      requires: ['skillId'],
+      preserveQuery: ['departmentId'],
     },
   ],
 
-  test: [
+  'article-details': [
     {
-      destination: NAV_KEYS.SUBJECTS,
-      preserveQuery: ['facultyId'],
+      destination: NAV_KEYS.SKILLS,
+      preserveQuery: ['departmentId'],
     },
     {
-      entity: 'subject',
+      entity: 'skill',
       optional: true,
-      preserveQuery: ['facultyId'],
+      preserveQuery: ['departmentId'],
     },
     {
-      key: 'lectures',
-      label: 'Лекции',
-      routeName: 'subject-lectures',
-      paramsFrom: ['subjectId'],
-      requires: ['subjectId'],
+      key: 'articles',
+      label: 'Статьи',
+      routeName: 'skill-articles',
+      paramsFrom: ['skillId'],
+      requires: ['skillId'],
       optional: true,
-      preserveQuery: ['facultyId'],
+      preserveQuery: ['departmentId'],
     },
     {
-      entity: 'lecture',
+      entity: 'article',
+    },
+  ],
+
+  assessment: [
+    {
+      destination: NAV_KEYS.SKILLS,
+      preserveQuery: ['departmentId'],
+    },
+    {
+      entity: 'skill',
+      optional: true,
+      preserveQuery: ['departmentId'],
+    },
+    {
+      key: 'articles',
+      label: 'Статьи',
+      routeName: 'skill-articles',
+      paramsFrom: ['skillId'],
+      requires: ['skillId'],
+      optional: true,
+      preserveQuery: ['departmentId'],
+    },
+    {
+      entity: 'article',
       optional: true,
     },
     {
-      entity: 'test',
+      entity: 'assessment',
     },
   ],
 
@@ -459,44 +459,44 @@ export const BREADCRUMB_CONFIG = Object.freeze({
     { destination: NAV_KEYS.RESULTS },
   ],
 
-  'teacher-questions': [
-    { destination: NAV_KEYS.TEACHER_QUESTIONS },
+  'mentor-questions': [
+    { destination: NAV_KEYS.MENTOR_QUESTIONS },
   ],
 
-  'teacher-test-create': [
-    { destination: NAV_KEYS.TEACHER_QUESTIONS },
-    { destination: NAV_KEYS.TEACHER_TEST_CREATE },
+  'mentor-assessment-create': [
+    { destination: NAV_KEYS.MENTOR_QUESTIONS },
+    { destination: NAV_KEYS.MENTOR_ASSESSMENT_CREATE },
   ],
 
-  'teacher-lectures': [
-    { destination: NAV_KEYS.TEACHER_LECTURES },
+  'mentor-articles': [
+    { destination: NAV_KEYS.MENTOR_ARTICLES },
   ],
 
-  'teacher-lecture-presentation': [
-    { destination: NAV_KEYS.TEACHER_LECTURES },
+  'mentor-article-presentation': [
+    { destination: NAV_KEYS.MENTOR_ARTICLES },
     {
       key: 'presentation',
       label: 'Презентация',
-      routeName: 'teacher-lecture-presentation',
-      paramsFrom: ['lectureId'],
-      requires: ['lectureId'],
+      routeName: 'mentor-article-presentation',
+      paramsFrom: ['articleId'],
+      requires: ['articleId'],
     },
   ],
 
-  'teacher-topics': [
-    { destination: NAV_KEYS.TEACHER_TOPICS },
+  'mentor-topics': [
+    { destination: NAV_KEYS.MENTOR_TOPICS },
   ],
 
-  'teacher-courses': [
-    { destination: NAV_KEYS.TEACHER_COURSES },
+  'mentor-courses': [
+    { destination: NAV_KEYS.MENTOR_COURSES },
   ],
 
-  'teacher-workload': [
-    { destination: NAV_KEYS.TEACHER_WORKLOAD },
+  'mentor-workload': [
+    { destination: NAV_KEYS.MENTOR_WORKLOAD },
   ],
 
-  'teacher-review': [
-    { destination: NAV_KEYS.TEACHER_REVIEW },
+  'mentor-review': [
+    { destination: NAV_KEYS.MENTOR_REVIEW },
   ],
 
   'admin-users': [
@@ -507,28 +507,28 @@ export const BREADCRUMB_CONFIG = Object.freeze({
     { destination: NAV_KEYS.ADMIN_ROLES },
   ],
 
-  'admin-faculties': [
-    { destination: NAV_KEYS.ADMIN_FACULTIES },
+  'admin-departments': [
+    { destination: NAV_KEYS.ADMIN_DEPARTMENTS },
   ],
 
-  'admin-groups': [
-    { destination: NAV_KEYS.ADMIN_GROUPS },
+  'admin-teams': [
+    { destination: NAV_KEYS.ADMIN_TEAMS },
   ],
 
-  'admin-subjects': [
-    { destination: NAV_KEYS.ADMIN_SUBJECTS },
+  'admin-skills': [
+    { destination: NAV_KEYS.ADMIN_SKILLS },
   ],
 
-  'admin-faculty-subjects': [
-    { destination: NAV_KEYS.ADMIN_FACULTY_SUBJECTS },
+  'admin-department-skills': [
+    { destination: NAV_KEYS.ADMIN_DEPARTMENT_SKILLS },
   ],
 
-  'admin-teacher-subjects': [
-    { destination: NAV_KEYS.ADMIN_TEACHER_SUBJECTS },
+  'admin-mentor-skills': [
+    { destination: NAV_KEYS.ADMIN_MENTOR_SKILLS },
   ],
 
-  'admin-teaching': [
-    { destination: NAV_KEYS.ADMIN_TEACHING },
+  'admin-mentoring': [
+    { destination: NAV_KEYS.ADMIN_MENTORING },
   ],
 
   'admin-database-backups': [

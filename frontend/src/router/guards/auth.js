@@ -17,7 +17,7 @@ function matchedMeta(to) {
   )
 }
 
-function requiredRoleGroups(to) {
+function requiredRoleTeams(to) {
   return matchedMeta(to)
     .map(
       (meta) =>
@@ -31,7 +31,7 @@ function requiredRoleGroups(to) {
     )
 }
 
-function requiredWorkspaceRoleGroups(to) {
+function requiredWorkspaceRoleTeams(to) {
   return matchedMeta(to)
     .map(
       (meta) =>
@@ -54,8 +54,8 @@ function routeRequiresAuth(to) {
       (item) =>
         item.requiresAuth === true
     ) ||
-    requiredRoleGroups(to).length > 0 ||
-    requiredWorkspaceRoleGroups(to).length > 0
+    requiredRoleTeams(to).length > 0 ||
+    requiredWorkspaceRoleTeams(to).length > 0
   )
 }
 
@@ -82,20 +82,20 @@ function routeIsPendingRoleOnly(to) {
 
 function hasRequiredRoles(
   authStore,
-  roleGroups
+  roleTeams
 ) {
   /*
-   * Каждая группа ролей относится к одному matched route.
+   * Каждая команда ролей относится к одному matched route.
    *
    * Например:
    * parent.roles = ['ADMIN']
-   * child.roles = ['ADMIN', 'TEACHER']
+   * child.roles = ['ADMIN', 'MENTOR']
    *
-   * Пользователь должен удовлетворять КАЖДОЙ группе.
+   * Пользователь должен удовлетворять КАЖДОЙ команде.
    * Так дочерний route не сможет случайно ослабить
    * ограничение родителя.
    */
-  return roleGroups.every(
+  return roleTeams.every(
     (roles) =>
       authStore.hasAnyRole(
         ...roles
@@ -105,9 +105,9 @@ function hasRequiredRoles(
 
 function hasRequiredWorkspaceRoles(
   authStore,
-  roleGroups
+  roleTeams
 ) {
-  return roleGroups.every(
+  return roleTeams.every(
     (roles) =>
       roles.includes(
         authStore.workspaceRole
@@ -143,11 +143,11 @@ export async function authGuard(to) {
   const pendingRoleOnly =
     routeIsPendingRoleOnly(to)
 
-  const roleGroups =
-    requiredRoleGroups(to)
+  const roleTeams =
+    requiredRoleTeams(to)
 
-  const workspaceRoleGroups =
-    requiredWorkspaceRoleGroups(to)
+  const workspaceRoleTeams =
+    requiredWorkspaceRoleTeams(to)
 
   if (
     requiresAuth &&
@@ -235,10 +235,10 @@ export async function authGuard(to) {
   }
 
   if (
-    roleGroups.length > 0 &&
+    roleTeams.length > 0 &&
     !hasRequiredRoles(
       authStore,
-      roleGroups
+      roleTeams
     )
   ) {
     return {
@@ -252,10 +252,10 @@ export async function authGuard(to) {
   }
 
   if (
-    workspaceRoleGroups.length > 0 &&
+    workspaceRoleTeams.length > 0 &&
     !hasRequiredWorkspaceRoles(
       authStore,
-      workspaceRoleGroups
+      workspaceRoleTeams
     )
   ) {
     return {

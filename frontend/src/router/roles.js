@@ -2,8 +2,8 @@
  * Реальные роли backend:
  *
  * USER    — базовый авторизованный пользователь без доступа к рабочим разделам
- * STUDENT — студент
- * TEACHER — преподаватель
+ * EMPLOYEE — сотрудник
+ * MENTOR — наставник
  * ADMIN   — администратор
  */
 /*
@@ -11,21 +11,21 @@
  * Одной роли недостаточно: frontend также требует привязанный personId.
  */
 export const WORKSPACE_ROLES = Object.freeze([
-  'STUDENT',
-  'TEACHER',
+  'EMPLOYEE',
+  'MENTOR',
   'ADMIN',
 ])
 
 /*
  * Общие учебные страницы с ролевой логикой внутри view.
  *
- * /subjects и /results умеют работать отдельно для
- * STUDENT / TEACHER / ADMIN и не являются прямым
- * student-only public-learning flow.
+ * /skills и /results умеют работать отдельно для
+ * EMPLOYEE / MENTOR / ADMIN и не являются прямым
+ * employee-only public-learning flow.
  */
 export const LEARNING_ROLES = Object.freeze([
-  'STUDENT',
-  'TEACHER',
+  'EMPLOYEE',
+  'MENTOR',
   'ADMIN',
 ])
 
@@ -33,24 +33,24 @@ export const LEARNING_ROLES = Object.freeze([
  * Маршруты, построенные исключительно на
  * /api/v1/public/learning/**.
  *
- * Backend формирует для них studentLearningContext,
- * поэтому одного lectures.read/tests.take недостаточно:
- * пользователь должен иметь студенческий контекст.
+ * Backend формирует для них employeeLearningContext,
+ * поэтому одного articles.read/assessments.take недостаточно:
+ * пользователь должен иметь корпоративный контекст.
  */
-export const STUDENT_LEARNING_ROLES = Object.freeze([
-  'STUDENT',
+export const EMPLOYEE_LEARNING_ROLES = Object.freeze([
+  'EMPLOYEE',
 ])
 
 /*
- * Непосредственное прохождение теста также является
- * частью student-only /public/learning/** flow.
+ * Непосредственное прохождение ассессмента также является
+ * частью employee-only /public/learning/** flow.
  */
-export const TEST_TAKER_ROLES = Object.freeze([
-  'STUDENT',
+export const ASSESSMENT_TAKER_ROLES = Object.freeze([
+  'EMPLOYEE',
 ])
 
-export const TEACHER_ROLES = Object.freeze([
-  'TEACHER',
+export const MENTOR_ROLES = Object.freeze([
+  'MENTOR',
   'ADMIN',
 ])
 

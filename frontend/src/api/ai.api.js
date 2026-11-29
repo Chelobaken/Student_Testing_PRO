@@ -24,30 +24,30 @@ export const aiApi = {
     })
   },
 
-  scanLecture(files, { lectureId = null, attachOriginals = false } = {}) {
+  scanArticle(files, { articleId = null, attachOriginals = false } = {}) {
     const formData = new FormData()
 
     Array.from(files ?? []).forEach((file) => {
       formData.append('files', file)
     })
 
-    if (lectureId) {
-      formData.append('lectureId', String(lectureId))
+    if (articleId) {
+      formData.append('articleId', String(articleId))
     }
 
     formData.append('attachOriginals', attachOriginals ? 'true' : 'false')
 
-    return http.post('/ai/lecture-scans', formData, {
+    return http.post('/ai/article-scans', formData, {
       timeout: API_TIMEOUTS.fileTransfer,
     })
   },
 
-  createPresentationOutline(lectureId, data) {
-    return http.post(`/ai/lectures/${lectureId}/presentation-outline`, data)
+  createPresentationOutline(articleId, data) {
+    return http.post(`/ai/articles/${articleId}/presentation-outline`, data)
   },
 
-  buildPresentation(lectureId, data) {
-    return http.post(`/ai/lectures/${lectureId}/presentation`, data)
+  buildPresentation(articleId, data) {
+    return http.post(`/ai/articles/${articleId}/presentation`, data)
   },
 
   searchImages(query, config = {}) {

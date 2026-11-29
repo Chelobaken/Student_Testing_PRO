@@ -4,7 +4,7 @@ Frontend использует **Vitest 4**, **Vue Test Utils 2** и окруже
 
 ## Структура
 
-| Раздел | Spec-файлов | `it/test` | `it/test.each` | Деклараций всего |
+| Раздел | Spec-файлов | `it/assessment` | `it/test.each` | Деклараций всего |
 |---|---:|---:|---:|---:|
 | `admin` | 38 | 162 | 0 | 162 |
 | `architecture` | 13 | 58 | 2 | 60 |
@@ -13,8 +13,8 @@ Frontend использует **Vitest 4**, **Vue Test Utils 2** и окруже
 | `navigation` | 8 | 49 | 0 | 49 |
 | `profile` | 2 | 8 | 0 | 8 |
 | `results` | 9 | 31 | 0 | 31 |
-| `student` | 14 | 51 | 4 | 55 |
-| `teacher` | 39 | 197 | 0 | 197 |
+| `employee` | 14 | 51 | 4 | 55 |
+| `mentor` | 39 | 197 | 0 | 197 |
 | `ui` | 27 | 112 | 1 | 113 |
 
 Всего: **166 spec-файлов** и **740 test declarations**. Параметризованные декларации могут создавать более одного runtime test case.
@@ -45,11 +45,11 @@ Mock HTTP/API modules проверяют точный route, method, payload, mu
 
 ### UI contracts
 
-Theme, responsive, touch targets, accessibility metadata и layout rules частично проверяются runtime, частично source-contract тестами.
+Theme, responsive, touch targets, accessibility metadata и layout rules частично проверяются runtime, частично source-contract ассессментами.
 
 ### Architecture contracts
 
-Тесты в `architecture/` защищают границы модулей, stale context, security assumptions и form lifecycle.
+Ассессменты в `architecture/` защищают границы модулей, stale context, security assumptions и form lifecycle.
 
 ## Что frontend tests не делают
 

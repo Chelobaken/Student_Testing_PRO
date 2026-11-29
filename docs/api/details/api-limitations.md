@@ -16,7 +16,7 @@
 
 Namespace называется `public`, но требует authentication. Название может вводить интегратора в заблуждение.
 
-## 5. Student DTO содержит устаревшие поля
+## 5. Employee DTO содержит устаревшие поля
 
 `PublicQuestionResponse.text` и `question` дублируют значение. `PublicSubmitDetailResponse.correctAnswer` существует в модели, хотя сервер возвращает `null`.
 
@@ -34,16 +34,16 @@ Frontend ожидает ряд domain-specific codes и 429 contract, котор
 
 ## 9. Management Test API шире UI
 
-Backend содержит низкоуровневые attempt/response routes, которых текущий frontend не использует для студента. Их необходимо сохранять закрытыми administrative authority и не смешивать с Student Learning API.
+Backend содержит низкоуровневые attempt/response routes, которых текущий frontend не использует для сотрудника. Их необходимо сохранять закрытыми administrative authority и не смешивать с Employee Learning API.
 
-## 10. Legacy lecture-test contract
+## 10. Legacy article-test contract
 
-`Lecture.linkedTestId` и множественная связь `/lectures/{id}/tests` сосуществуют. Это переходный API-контракт.
+`Article.linkedAssessmentId` и множественная связь `/articles/{id}/assessments` сосуществуют. Это переходный API-контракт.
 
 ## 11. Test duration model
 
-Management DTO использует `LocalTime`, а student DTO публикует duration как `String`. JSON выглядит совместимо, но OpenAPI type/schema различается.
+Management DTO использует `LocalTime`, а employee DTO публикует duration как `String`. JSON выглядит совместимо, но OpenAPI type/schema различается.
 
 ## Рекомендация по версии API
 
-Префикс `/api/v1` уже существует. Любое breaking изменение значения status/type, request shape или student security boundary следует проводить осознанно как изменение versioned contract, а не скрытую замену поведения в рамках того же API.
+Префикс `/api/v1` уже существует. Любое breaking изменение значения status/type, request shape или employee security boundary следует проводить осознанно как изменение versioned contract, а не скрытую замену поведения в рамках того же API.

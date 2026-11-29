@@ -8,12 +8,12 @@ import {
 } from './routes/public'
 
 import {
-  studentRoutes,
-} from './routes/student'
+  employeeRoutes,
+} from './routes/employee'
 
 import {
-  teacherRoutes,
-} from './routes/teacher'
+  mentorRoutes,
+} from './routes/mentor'
 
 import {
   adminRoutes,
@@ -35,8 +35,8 @@ const router = createRouter({
 
   routes: [
     ...publicRoutes,
-    ...studentRoutes,
-    ...teacherRoutes,
+    ...employeeRoutes,
+    ...mentorRoutes,
     ...adminRoutes,
     ...(import.meta.env.DEV
       ? devRoutes

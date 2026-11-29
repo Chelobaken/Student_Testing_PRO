@@ -5,8 +5,8 @@
 Images имеют теги:
 
 ```text
-student-test-backend:latest
-student-test-frontend:latest
+skill-check-backend:latest
+skill-check-frontend:latest
 ```
 
 Versioned image registry/rollback policy не настроены.
@@ -38,7 +38,7 @@ previous application revision
 +
 DB backup
 +
-lecture-files backup
+article-files backup
 ```
 
 ## Рекомендуемая последовательность
@@ -48,7 +48,7 @@ lecture-files backup
 2. сохранить текущее аварийное состояние для анализа
 3. вернуть предыдущий revision
 4. восстановить DB snapshot при необходимости
-5. восстановить соответствующий lecture-files snapshot
+5. восстановить соответствующий article-files snapshot
 6. rebuild/restart
 7. health checks
 8. regression checks

@@ -42,9 +42,9 @@ Auth store persist'ит refresh token. Это делает долгоживущ�
 
 Более защищённая модель — HttpOnly + Secure + SameSite cookie с соответствующим backend-контрактом и CSRF-моделью. Реализация требует согласованного изменения frontend/backend и не может быть сделана только UI-слоем.
 
-### Backup БД не охватывает lecture files
+### Backup БД не охватывает article files
 
-`pg_dump` сохраняет PostgreSQL, но `lecture-uploads` находится в отдельном volume. Для disaster recovery нужен составной backup.
+`pg_dump` сохраняет PostgreSQL, но `article-uploads` находится в отдельном volume. Для disaster recovery нужен составной backup.
 
 ### Нет authoritative deadline тестовой попытки
 
@@ -54,12 +54,12 @@ Auth store persist'ит refresh token. Это делает долгоживущ�
 
 ## Средний приоритет
 
-### Переходная связь Lecture ↔ Test
+### Переходная связь Article ↔ Test
 
 Одновременно используются:
 
-- `Lecture.LinkedTestId`;
-- `LectureTestLinks`.
+- `Article.LinkedAssessmentId`;
+- `ArticleAssessmentLinks`.
 
 До удаления legacy-поля нужно чётко определить единственный source of truth и выполнить миграцию старых данных.
 
@@ -85,7 +85,7 @@ Local profile включает `DataLoader`. Это удобно для разр
 
 ## Архитектурные компромиссы
 
-### Frontend saga для создания теста
+### Frontend saga для создания ассессмента
 
 Создание Test и нескольких Assignment не атомарно на сервере. Frontend выполняет компенсационное удаление Test при частичном сбое.
 
@@ -101,6 +101,6 @@ Local profile включает `DataLoader`. Это удобно для разр
 
 ## Что не является ошибкой
 
-- `/api/v1/public/learning/**` требует authentication: `public` означает student-facing API, а не anonymous access.
+- `/api/v1/public/learning/**` требует authentication: `public` означает employee-facing API, а не anonymous access.
 - `User` без `Person` допустим как промежуточное состояние аккаунта.
 - отсутствие удаления некоторых membership/assignment через UI связано с сохранением жизненного цикла и не обязательно означает отсутствие backend-функции.

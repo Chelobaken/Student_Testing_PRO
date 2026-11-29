@@ -1,6 +1,6 @@
 # Пользователи, Person, роли и permissions
 
-API разделяет учётную запись `User` и академический профиль `Person`. Роли/permissions хранятся у User, а имя, дата рождения, email и телефон — у Person.
+API разделяет учётную запись `User` и корпоративный профиль `Person`. Роли/permissions хранятся у User, а имя, дата рождения, email и телефон — у Person.
 
 ## Endpoint'ы
 
@@ -9,10 +9,10 @@ API разделяет учётную запись `User` и академиче�
 | `GET` | `/api/v1/users` | Получить пользователей | ADMIN / users.read | `200` | `users.api.js` |
 | `GET` | `/api/v1/users/{id}` | Получить пользователя | ADMIN / users.read | `200` | — |
 | `GET` | `/api/v1/users/me` | Получить сведения о текущем пользователе | Authenticated | `200` | `users.api.js` |
-| `GET` | `/api/v1/users/people` | Получить профили Person | ADMIN/TEACHER or people/users permission | `200` | `users.api.js` |
-| `GET` | `/api/v1/users/people/{personId}` | Получить профиль Person | ADMIN/TEACHER or people/users permission | `200` | `users.api.js` |
-| `POST` | `/api/v1/users/people` | Создать профиль Person | ADMIN/TEACHER or people/users permission | `200` | `users.api.js` |
-| `PUT` | `/api/v1/users/people/{personId}` | Изменить профиль Person | ADMIN/TEACHER or people/users permission | `200` | `users.api.js` |
+| `GET` | `/api/v1/users/people` | Получить профили Person | ADMIN/MENTOR or people/users permission | `200` | `users.api.js` |
+| `GET` | `/api/v1/users/people/{personId}` | Получить профиль Person | ADMIN/MENTOR or people/users permission | `200` | `users.api.js` |
+| `POST` | `/api/v1/users/people` | Создать профиль Person | ADMIN/MENTOR or people/users permission | `200` | `users.api.js` |
+| `PUT` | `/api/v1/users/people/{personId}` | Изменить профиль Person | ADMIN/MENTOR or people/users permission | `200` | `users.api.js` |
 | `PUT` | `/api/v1/users/{id}/active` | Изменить активность ресурса | ADMIN / users.write | `200` | `users.api.js` |
 | `PUT` | `/api/v1/users/{id}/person` | Привязать User к Person | ADMIN / roles.manage | `204` | `users.api.js` |
 | `PUT` | `/api/v1/users/{id}/roles` | Заменить роли пользователя | ADMIN / roles.manage | `200` | `users.api.js` |

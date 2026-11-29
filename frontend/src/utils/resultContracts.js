@@ -12,7 +12,7 @@ function safeStats(stats) {
 
 const PENDING_REVIEW_STATUSES = new Set([
   'ai_pending',
-  'needs_teacher',
+  'needs_mentor',
 ])
 
 function optionalText(value) {
@@ -20,41 +20,41 @@ function optionalText(value) {
   return text || undefined
 }
 
-function safeStudentResultItem(item) {
+function safeEmployeeResultItem(item) {
   return {
     questionText:
       item?.questionText ?? '',
     givenAnswer:
       item?.givenAnswer ?? '',
-    // Ответ ещё проверяют ИИ или преподаватель — баллы могут измениться.
+    // Ответ ещё проверяют ИИ или наставник — баллы могут измениться.
     reviewPending:
       PENDING_REVIEW_STATUSES.has(item?.reviewStatus) || undefined,
-    // Комментарии к ответу самого студента: что упущено. Правильный ответ не раскрывают.
+    // Комментарии к ответу самого сотрудника: что упущено. Правильный ответ не раскрывают.
     aiFeedback:
       optionalText(item?.aiFeedback),
-    teacherComment:
-      optionalText(item?.teacherComment),
+    mentorComment:
+      optionalText(item?.mentorComment),
   }
 }
 
-export function sanitizeStudentAttempt(attempt) {
+export function sanitizeEmployeeAttempt(attempt) {
   const source = attempt ?? {}
   const score = attemptScoreSummary(source)
 
   return {
     attemptId:
       source.attemptId ?? null,
-    testId:
-      source.testId ?? null,
-    testName:
-      source.testName ?? '',
+    assessmentId:
+      source.assessmentId ?? null,
+    assessmentName:
+      source.assessmentName ?? '',
     attemptOrdinal:
       source.attemptOrdinal ?? null,
     completedAt:
       source.completedAt ?? null,
     stats: safeStats(source.stats),
 
-    // T3-FE needs weighted scoring, but student components do not need
+    // T3-FE needs weighted scoring, but employee components do not need
     // per-question correctness/points. Calculate the aggregate once at
     // the boundary and then discard the sensitive detail fields.
     score: score.score,
@@ -63,19 +63,19 @@ export function sanitizeStudentAttempt(attempt) {
 
     results: Array.isArray(source.results)
       ? source.results.map(
-          safeStudentResultItem
+          safeEmployeeResultItem
         )
       : [],
   }
 }
 
-export function sanitizeStudentResultData(data) {
+export function sanitizeEmployeeResultData(data) {
   const source = data ?? {}
 
   return {
     stats: safeStats(source.stats),
-    selectedTestName:
-      source.selectedTestName ?? null,
+    selectedAssessmentName:
+      source.selectedAssessmentName ?? null,
     attemptCount:
       source.attemptCount ??
       (Array.isArray(source.attempts)
@@ -85,13 +85,13 @@ export function sanitizeStudentResultData(data) {
       source.attempts
     )
       ? source.attempts.map(
-          sanitizeStudentAttempt
+          sanitizeEmployeeAttempt
         )
       : [],
   }
 }
 
-function safeStudentSubmitDetail(detail) {
+function safeEmployeeSubmitDetail(detail) {
   return {
     questionText:
       detail?.questionText ?? '',
@@ -102,7 +102,7 @@ function safeStudentSubmitDetail(detail) {
   }
 }
 
-export function sanitizeStudentSubmitResult(data) {
+export function sanitizeEmployeeSubmitResult(data) {
   const source = data ?? {}
 
   return {
@@ -120,7 +120,7 @@ export function sanitizeStudentSubmitResult(data) {
       source.details
     )
       ? source.details.map(
-          safeStudentSubmitDetail
+          safeEmployeeSubmitDetail
         )
       : [],
   }

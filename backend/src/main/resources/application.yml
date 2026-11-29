@@ -19,7 +19,7 @@ spring:
     hibernate:
         ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
         naming:
-          physical-strategy: org.santayn.testing.config.QuotedIdentifierNamingStrategy
+          physical-strategy: org.santayn.skillcheck.config.QuotedIdentifierNamingStrategy
     show-sql: ${SPRING_JPA_SHOW_SQL:false}
 server:
   port: ${SERVER_PORT:8080}
@@ -34,7 +34,7 @@ app:
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:[*],http://127.0.0.1:[*]}
   storage:
-    lecture-materials-dir: ${APP_STORAGE_LECTURE_MATERIALS_DIR:uploads/lecture-materials}
+    article-materials-dir: ${APP_STORAGE_ARTICLE_MATERIALS_DIR:uploads/article-materials}
   database-backup:
     pg-dump-path: ${APP_DATABASE_BACKUP_PG_DUMP_PATH:pg_dump}
     psql-path: ${APP_DATABASE_BACKUP_PSQL_PATH:psql}
@@ -50,7 +50,7 @@ app:
     monthly-token-limit: ${APP_AI_MONTHLY_TOKEN_LIMIT:20000000}
     models:
       grading: ${APP_AI_MODEL_GRADING:aliceai-llm-flash}
-      lecture: ${APP_AI_MODEL_LECTURE:aliceai-llm-flash}
+      article: ${APP_AI_MODEL_ARTICLE:aliceai-llm-flash}
       presentation: ${APP_AI_MODEL_PRESENTATION:aliceai-llm}
       image: ${APP_AI_MODEL_IMAGE:aliceai-image-art-3.0}
     grading:
@@ -73,7 +73,7 @@ app:
     engines:
       grading: ${APP_AI_ENGINE_GRADING:api}
       criteria: ${APP_AI_ENGINE_CRITERIA:api}
-      lecture-scan: ${APP_AI_ENGINE_LECTURE_SCAN:api}
+      article-scan: ${APP_AI_ENGINE_ARTICLE_SCAN:api}
     storage:
       dir: ${APP_AI_STORAGE_DIR:uploads/ai}
 springdoc:
@@ -83,7 +83,7 @@ springdoc:
     tags-sorter: alpha
   api-docs:
     path: /v3/api-docs
-  packages-to-scan: org.santayn.testing.web.controller.rest
+  packages-to-scan: org.santayn.skillcheck.web.controller.rest
   paths-to-match:
     - /api/v1/**
 logging:

@@ -1,4 +1,4 @@
-rootProject.name = "StudentTestingMobile"
+rootProject.name = "SkillCheckMobile"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

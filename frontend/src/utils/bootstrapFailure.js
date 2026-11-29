@@ -1,4 +1,4 @@
-const ERROR_TITLE = 'Ошибка запуска — Student Testing'
+const ERROR_TITLE = 'Ошибка запуска — Skill Check PRO'
 
 function applyContainerStyles(container) {
   Object.assign(container.style, {

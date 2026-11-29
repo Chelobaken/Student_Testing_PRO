@@ -28,17 +28,17 @@ ERRORS
 9. Добавить вызов в `frontend/src/api/`.
 10. Обновить `docs/api/`.
 
-## Минимальные тесты
+## Минимальные ассессменты
 
 - happy path;
 - validation;
 - forbidden/ownership;
 - domain conflict, если он возможен.
 
-## Student/public endpoint
+## Employee/public endpoint
 
 Отдельно проверить, что response не содержит management-only данных и правильных ответов.
 
 ## Definition of Done
 
-Endpoint без security/test/client-contract проверки не считается завершённым.
+Endpoint без security/assessment/client-contract проверки не считается завершённым.

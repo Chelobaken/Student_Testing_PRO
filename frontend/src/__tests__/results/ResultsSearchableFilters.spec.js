@@ -12,11 +12,11 @@ import {
 
 const state = vi.hoisted(() => ({
   auth: {
-    isStudent: true,
-    isTeacher: true,
+    isEmployee: true,
+    isMentor: true,
     isAdmin: false,
-    isStudentMode: false,
-    isTeacherMode: true,
+    isEmployeeMode: false,
+    isMentorMode: true,
     isAdminMode: false,
   },
 }))
@@ -27,22 +27,22 @@ vi.mock('@/stores/auth', () => ({
 
 vi.mock('@/api', () => ({
   getApiErrorMessage: (_error, fallback) => fallback,
-  lecturesApi: {
+  articlesApi: {
     getAll: vi.fn(),
-    getTests: vi.fn(),
+    getAssessments: vi.fn(),
   },
-  subjectsApi: {
+  skillsApi: {
     getAll: vi.fn(),
   },
   resultsApi: {
-    getStudentSubjects: vi.fn(),
-    getStudentData: vi.fn(),
-    getTeacherSubjects: vi.fn(),
-    getTeacherLectures: vi.fn(),
-    getTeacherTests: vi.fn(),
-    getTeacherGroups: vi.fn(),
-    getTeacherStudents: vi.fn(),
-    getTeacherData: vi.fn(),
+    getEmployeeSkills: vi.fn(),
+    getEmployeeData: vi.fn(),
+    getMentorSkills: vi.fn(),
+    getMentorArticles: vi.fn(),
+    getMentorAssessments: vi.fn(),
+    getMentorTeams: vi.fn(),
+    getMentorEmployees: vi.fn(),
+    getMentorData: vi.fn(),
   },
 }))
 
@@ -105,112 +105,112 @@ describe('ResultsView searchable catalogs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     Object.assign(state.auth, {
-      isStudent: true,
-      isTeacher: true,
+      isEmployee: true,
+      isMentor: true,
       isAdmin: false,
-      isStudentMode: false,
-      isTeacherMode: true,
+      isEmployeeMode: false,
+      isMentorMode: true,
       isAdminMode: false,
     })
 
-    resultsApi.getTeacherSubjects.mockResolvedValue({
+    resultsApi.getMentorSkills.mockResolvedValue({
       data: [{ id: 17, name: 'Математика' }],
     })
-    resultsApi.getTeacherLectures.mockResolvedValue({
-      data: [{ id: 23, title: 'Лекция' }],
+    resultsApi.getMentorArticles.mockResolvedValue({
+      data: [{ id: 23, title: 'Статья' }],
     })
-    resultsApi.getTeacherTests.mockResolvedValue({
-      data: [{ id: 31, title: 'Тест' }],
+    resultsApi.getMentorAssessments.mockResolvedValue({
+      data: [{ id: 31, title: 'Ассессмент' }],
     })
-    resultsApi.getTeacherGroups.mockResolvedValue({
-      data: [{ id: 47, name: 'Группа А' }],
+    resultsApi.getMentorTeams.mockResolvedValue({
+      data: [{ id: 47, name: 'Команда А' }],
     })
-    resultsApi.getTeacherStudents.mockResolvedValue({
+    resultsApi.getMentorEmployees.mockResolvedValue({
       data: [{ id: 59, fullName: 'Анна Иванова' }],
     })
-    resultsApi.getStudentSubjects.mockResolvedValue({
+    resultsApi.getEmployeeSkills.mockResolvedValue({
       data: [{ id: 17, name: 'Математика' }],
     })
-    resultsApi.getStudentData.mockResolvedValue({
+    resultsApi.getEmployeeData.mockResolvedValue({
       data: { stats: { total: 0, right: 0, percent: 0 }, attempts: [] },
     })
   })
 
-  it('offers local search without changing the teacher filter cascade', async () => {
+  it('offers local search without changing the mentor filter cascade', async () => {
     const wrapper = mountResults()
     await flushPromises()
 
     for (const [label, placeholder] of [
-      ['Предмет', 'Поиск по предметам'],
-      ['Группа', 'Поиск по группам'],
-      ['Студент', 'Поиск по студентам'],
+      ['Навык', 'Поиск по навыкам'],
+      ['Команда', 'Поиск по командам'],
+      ['Сотрудник', 'Поиск по сотрудникам'],
     ]) {
       const select = selectFor(wrapper, label)
       expect(select.props('filter')).toBe(true)
       expect(select.props('filterPlaceholder')).toBe(placeholder)
     }
 
-    expect(selectFor(wrapper, 'Группа').props('disabled')).toBe(true)
-    expect(selectFor(wrapper, 'Студент').props('disabled')).toBe(true)
-    expect(resultsApi.getTeacherLectures).not.toHaveBeenCalled()
+    expect(selectFor(wrapper, 'Команда').props('disabled')).toBe(true)
+    expect(selectFor(wrapper, 'Сотрудник').props('disabled')).toBe(true)
+    expect(resultsApi.getMentorArticles).not.toHaveBeenCalled()
 
-    await selectValue(wrapper, 'Предмет', 17)
-    expect(resultsApi.getTeacherLectures).toHaveBeenCalledWith(
+    await selectValue(wrapper, 'Навык', 17)
+    expect(resultsApi.getMentorArticles).toHaveBeenCalledWith(
       17,
       expect.objectContaining({ signal: expect.any(Object) })
     )
-    expect(selectFor(wrapper, 'Лекция').props('options')).toEqual([
-      { id: 23, title: 'Лекция' },
+    expect(selectFor(wrapper, 'Статья').props('options')).toEqual([
+      { id: 23, title: 'Статья' },
     ])
 
-    await selectValue(wrapper, 'Лекция', 23)
-    expect(resultsApi.getTeacherTests).toHaveBeenCalledWith(
+    await selectValue(wrapper, 'Статья', 23)
+    expect(resultsApi.getMentorAssessments).toHaveBeenCalledWith(
       23,
       expect.objectContaining({ signal: expect.any(Object) })
     )
 
-    await selectValue(wrapper, 'Тест', 31)
-    expect(resultsApi.getTeacherGroups).toHaveBeenCalledWith(
+    await selectValue(wrapper, 'Ассессмент', 31)
+    expect(resultsApi.getMentorTeams).toHaveBeenCalledWith(
       31,
       expect.objectContaining({ signal: expect.any(Object) })
     )
-    expect(selectFor(wrapper, 'Группа').props('options')).toEqual([
-      { id: 47, name: 'Группа А' },
+    expect(selectFor(wrapper, 'Команда').props('options')).toEqual([
+      { id: 47, name: 'Команда А' },
     ])
 
-    await selectValue(wrapper, 'Группа', 47)
-    expect(resultsApi.getTeacherStudents).toHaveBeenCalledWith(
+    await selectValue(wrapper, 'Команда', 47)
+    expect(resultsApi.getMentorEmployees).toHaveBeenCalledWith(
       47,
       expect.objectContaining({ signal: expect.any(Object) })
     )
-    expect(selectFor(wrapper, 'Студент').props('options')).toEqual([
+    expect(selectFor(wrapper, 'Сотрудник').props('options')).toEqual([
       { id: 59, fullName: 'Анна Иванова' },
     ])
-    expect(resultsApi.getTeacherData).not.toHaveBeenCalled()
+    expect(resultsApi.getMentorData).not.toHaveBeenCalled()
 
     wrapper.unmount()
   })
 
-  it('keeps the student subject filter searchable without exposing teacher filters', async () => {
+  it('keeps the employee skill filter searchable without exposing mentor filters', async () => {
     Object.assign(state.auth, {
-      isStudentMode: true,
-      isTeacherMode: false,
+      isEmployeeMode: true,
+      isMentorMode: false,
     })
     const wrapper = mountResults()
     await flushPromises()
 
-    const subject = selectFor(wrapper, 'Предмет')
-    expect(subject.props('filter')).toBe(true)
-    expect(subject.props('filterPlaceholder')).toBe('Поиск по предметам')
+    const skill = selectFor(wrapper, 'Навык')
+    expect(skill.props('filter')).toBe(true)
+    expect(skill.props('filterPlaceholder')).toBe('Поиск по навыкам')
     expect(wrapper.findAllComponents(UiSelectStub)).toHaveLength(2)
-    expect(resultsApi.getTeacherSubjects).not.toHaveBeenCalled()
+    expect(resultsApi.getMentorSkills).not.toHaveBeenCalled()
 
-    await selectValue(wrapper, 'Предмет', 17)
-    expect(resultsApi.getStudentData).toHaveBeenLastCalledWith(
-      { subjectId: 17 },
+    await selectValue(wrapper, 'Навык', 17)
+    expect(resultsApi.getEmployeeData).toHaveBeenLastCalledWith(
+      { skillId: 17 },
       expect.objectContaining({ signal: expect.any(Object) })
     )
-    expect(resultsApi.getTeacherData).not.toHaveBeenCalled()
+    expect(resultsApi.getMentorData).not.toHaveBeenCalled()
 
     wrapper.unmount()
   })

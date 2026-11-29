@@ -10,12 +10,12 @@
 - unauthenticated/auth scenarios;
 - login/current user;
 - roles/users lifecycle;
-- academic CRUD;
+- org CRUD;
 - memberships;
-- teaching;
+- mentoring;
 - tests/questions/raw attempts;
-- Student Learning;
-- teacher results.
+- Employee Learning;
+- mentor results.
 
 Базовый URL по умолчанию:
 
@@ -39,7 +39,7 @@ database
 
 ## Зависимость от demo data
 
-Сценарий логинится заранее известными demo accounts и поэтому предполагает DataLoader/demo environment. На production-like environment с отключённым demo seed тест не является самодостаточным.
+Сценарий логинится заранее известными demo accounts и поэтому предполагает DataLoader/demo environment. На production-like environment с отключённым demo seed ассессмент не является самодостаточным.
 
 ## Cleanup
 
@@ -51,29 +51,29 @@ Smoke создаёт сущности с уникальными suffix, но н�
 
 | Метод | Endpoint, отсутствующий в текущем smoke |
 |---|---|
-| `DELETE` | `/api/v1/faculties/{facultyId}/subjects/{subjectId}` |
-| `DELETE` | `/api/v1/lectures/{lectureId}/materials/{materialId}` |
-| `DELETE` | `/api/v1/tests/{id}` |
+| `DELETE` | `/api/v1/departments/{departmentId}/skills/{skillId}` |
+| `DELETE` | `/api/v1/articles/{articleId}/materials/{materialId}` |
+| `DELETE` | `/api/v1/assessments/{id}` |
 | `DELETE` | `/api/v1/topics/{id}` |
-| `GET` | `/api/v1/faculties/{id}/subjects` |
-| `GET` | `/api/v1/lectures/{id}/tests` |
-| `GET` | `/api/v1/lectures/{lectureId}/materials` |
-| `GET` | `/api/v1/lectures/{lectureId}/materials/{materialId}/download` |
-| `GET` | `/api/v1/public/learning/lectures/{lectureId}/materials` |
-| `GET` | `/api/v1/public/learning/lectures/{lectureId}/materials/{materialId}/download` |
-| `GET` | `/api/v1/results/student/data` |
-| `GET` | `/api/v1/results/student/subjects` |
-| `GET` | `/api/v1/subjects/{id}/faculties` |
+| `GET` | `/api/v1/departments/{id}/skills` |
+| `GET` | `/api/v1/articles/{id}/assessments` |
+| `GET` | `/api/v1/articles/{articleId}/materials` |
+| `GET` | `/api/v1/articles/{articleId}/materials/{materialId}/download` |
+| `GET` | `/api/v1/public/learning/articles/{articleId}/materials` |
+| `GET` | `/api/v1/public/learning/articles/{articleId}/materials/{materialId}/download` |
+| `GET` | `/api/v1/results/employee/data` |
+| `GET` | `/api/v1/results/employee/skills` |
+| `GET` | `/api/v1/skills/{id}/departments` |
 | `GET` | `/api/v1/topics` |
 | `GET` | `/api/v1/topics/{id}` |
 | `POST` | `/api/v1/admin/database-backups` |
 | `POST` | `/api/v1/admin/database-backups/restore` |
-| `POST` | `/api/v1/faculties/{facultyId}/subjects/{subjectId}` |
-| `POST` | `/api/v1/lectures/{lectureId}/materials` |
+| `POST` | `/api/v1/departments/{departmentId}/skills/{skillId}` |
+| `POST` | `/api/v1/articles/{articleId}/materials` |
 | `POST` | `/api/v1/questions/import` |
 | `POST` | `/api/v1/topics` |
-| `PUT` | `/api/v1/lectures/{id}/linked-test` |
-| `PUT` | `/api/v1/lectures/{id}/tests` |
+| `PUT` | `/api/v1/articles/{id}/linked-test` |
+| `PUT` | `/api/v1/articles/{id}/assessments` |
 | `PUT` | `/api/v1/topics/{id}` |
 | `PUT` | `/api/v1/users/{id}/person` |
 
@@ -83,6 +83,6 @@ Smoke создаёт сущности с уникальными suffix, но н�
 
 1. запускать smoke только на disposable environment;
 2. создавать test users/fixtures самим smoke bootstrap;
-3. удалять environment целиком после теста вместо частичного cleanup;
+3. удалять environment целиком после ассессмента вместо частичного cleanup;
 4. синхронизировать operations с актуальным OpenAPI;
 5. разделить обязательные critical-path checks и exhaustive API coverage, если полный охват становится слишком дорогим.

@@ -4,25 +4,25 @@ Attempt lifecycle является одной из наиболее критич
 
 ## Backend: attempt limit
 
-`TestServiceAttemptLimitTests` фиксирует правило:
+`AssessmentServiceAttemptLimitTests` фиксирует правило:
 
 ```text
 лимит попыток считается по Test + Person
 ```
 
-а не независимо для каждого `TestAssignment`.
+а не независимо для каждого `AssessmentAssignment`.
 
 Также test проверяет наличие `PESSIMISTIC_WRITE` на repository methods, используемых при создании попытки.
 
 ## Backend: concurrency
 
-`TestServiceConcurrencyIntegrationTests` запускает два конкурентных `startAttempt()` при разрешённой одной попытке.
+`AssessmentServiceConcurrencyIntegrationTests` запускает два конкурентных `startAttempt()` при разрешённой одной попытке.
 
 Ожидаемая инварианта:
 
 ```text
 Thread A ─┐
-          ├─ startAttempt → только 1 TestAttempt
+          ├─ startAttempt → только 1 AssessmentAttempt
 Thread B ─┘
 ```
 
@@ -44,6 +44,6 @@ Frontend дополнительно защищает:
 - route change;
 - submit behavior;
 - stale response/race cases;
-- student-result visibility.
+- employee-result visibility.
 
 Таким образом server attempt является источником истины, а frontend tests защищают UX lifecycle вокруг него.

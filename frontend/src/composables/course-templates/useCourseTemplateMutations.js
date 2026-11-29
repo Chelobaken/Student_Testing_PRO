@@ -8,7 +8,7 @@ import {
 import { listFromResponse } from '@/utils/apiData'
 
 export function useCourseTemplateMutations({
-  selectedSubjectId,
+  selectedSkillId,
   selectedTemplateId,
   versions,
   templateOverlay,
@@ -69,12 +69,12 @@ export function useCourseTemplateMutations({
       !templateOverlay.form.id &&
       !templateCreationAllowed.value
     ) {
-      templateFormError.value = 'Новый шаблон должен создать сам преподаватель.'
+      templateFormError.value = 'Новый шаблон должен создать сам наставник.'
       return
     }
 
     const payload = {
-      subjectId: Number(selectedSubjectId.value),
+      skillId: Number(selectedSkillId.value),
       name: String(templateOverlay.form.name).trim(),
       publicVisible: Boolean(templateOverlay.form.publicVisible),
     }
@@ -145,7 +145,7 @@ export function useCourseTemplateMutations({
       notice.value = {
         type: 'success',
         message: hadVersions
-          ? 'Шаблон скрыт: у него есть версии, они и их лекции сохранены.'
+          ? 'Шаблон скрыт: у него есть версии, они и их статьи сохранены.'
           : 'Шаблон удалён.',
       }
 

@@ -18,7 +18,7 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  teacher: {
+  mentor: {
     type: Boolean,
     default: false,
   },
@@ -27,7 +27,7 @@ const props = defineProps({
 const pairs = computed(() => (
   matchingResultPairs(
     props.givenAnswer,
-    props.teacher ? props.correctAnswer : null
+    props.mentor ? props.correctAnswer : null
   )
 ))
 </script>
@@ -36,7 +36,7 @@ const pairs = computed(() => (
   <div class="result-matching">
     <div class="result-matching__header">
       <strong>
-        {{ teacher ? 'Соответствия студента' : 'Ваши соответствия' }}
+        {{ mentor ? 'Соответствия сотрудника' : 'Ваши соответствия' }}
       </strong>
       <span>{{ pairs.length }} пар</span>
     </div>
@@ -46,7 +46,7 @@ const pairs = computed(() => (
         v-for="pair in pairs"
         :key="pair.ordinal"
         class="result-matching__pair"
-        :class="{ 'result-matching__pair--teacher': teacher }"
+        :class="{ 'result-matching__pair--mentor': mentor }"
       >
         <div class="result-matching__source">
           <span class="result-matching__number">{{ pair.ordinal }}</span>
@@ -59,11 +59,11 @@ const pairs = computed(() => (
         <i class="pi pi-arrow-right result-matching__arrow" aria-hidden="true" />
 
         <div class="result-matching__answer">
-          <small>{{ teacher ? 'Ответ студента' : 'Выбрано' }}</small>
+          <small>{{ mentor ? 'Ответ сотрудника' : 'Выбрано' }}</small>
           <strong>{{ pair.givenRight || 'Не выбрано' }}</strong>
         </div>
 
-        <template v-if="teacher">
+        <template v-if="mentor">
           <div class="result-matching__correct">
             <small>Правильное соответствие</small>
             <strong>{{ pair.correctRight || '—' }}</strong>
@@ -168,13 +168,13 @@ const pairs = computed(() => (
   color: var(--st-text-secondary);
 }
 
-.result-matching__pair--teacher {
+.result-matching__pair--mentor {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr) auto;
 }
 
 @media (max-width: 900px) {
   .result-matching__pair,
-  .result-matching__pair--teacher {
+  .result-matching__pair--mentor {
     grid-template-columns: 1fr;
     align-items: stretch;
   }

@@ -11,7 +11,7 @@
 - истёкших refresh tokens;
 - отозванных refresh tokens;
 - demo/smoke данных;
-- orphan lecture files.
+- orphan article files.
 
 ## RefreshTokens
 

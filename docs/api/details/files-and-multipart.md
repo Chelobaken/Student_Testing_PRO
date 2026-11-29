@@ -13,10 +13,10 @@ Content-Type: multipart/form-data
 
 Передаётся DOCX-файл и контекст импорта, определённый controller contract.
 
-### Материалы лекции
+### Материалы статьи
 
 ```http
-POST /api/v1/lectures/{lectureId}/materials
+POST /api/v1/articles/{articleId}/materials
 Content-Type: multipart/form-data
 ```
 
@@ -33,11 +33,11 @@ Field: `file`.
 
 ## Binary responses
 
-Lecture material download:
+Article material download:
 
 ```text
-GET /lectures/{lectureId}/materials/{materialId}/download
-GET /public/learning/lectures/{lectureId}/materials/{materialId}/download
+GET /articles/{articleId}/materials/{materialId}/download
+GET /public/learning/articles/{articleId}/materials/{materialId}/download
 ```
 
 Database backup:

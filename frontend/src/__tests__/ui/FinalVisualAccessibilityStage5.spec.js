@@ -21,7 +21,7 @@ const foundation = source('theme', 'foundation.css')
 const header = source('components', 'layout', 'AppHeader.vue')
 const breadcrumb = source('components', 'layout', 'AppBreadcrumb.vue')
 const footer = source('components', 'layout', 'AppFooter.vue')
-const testView = source('views', 'tests', 'TestView.vue')
+const assessmentView = source('views', 'assessments', 'AssessmentView.vue')
 
 describe('UI Stage 5 final visual and accessibility contracts', () => {
   it('respects reduced-motion preferences across global and high-motion UI', () => {
@@ -31,8 +31,8 @@ describe('UI Stage 5 final visual and accessibility contracts', () => {
     expect(foundation).toContain('.st-ui-dialog.p-dialog')
     expect(foundation).toContain('.st-ui-drawer.p-drawer')
     expect(header).toContain('@media (prefers-reduced-motion: reduce)')
-    expect(testView).toContain('.test-progress__track span')
-    expect(testView).toContain('transition: none')
+    expect(assessmentView).toContain('.assessment-progress__track span')
+    expect(assessmentView).toContain('transition: none')
   })
 
   it('keeps the mobile header account panel inside the dynamic viewport', () => {

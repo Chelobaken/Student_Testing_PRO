@@ -53,8 +53,8 @@ APP_PUBLIC_REGISTRATION_ENABLED=true
 Compose использует локальные tags:
 
 ```text
-student-test-backend:latest
-student-test-frontend:latest
+skill-check-backend:latest
+skill-check-frontend:latest
 ```
 
 Для полноценного production release process лучше использовать versioned immutable image tags, а не только `latest`.

@@ -16,7 +16,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system studenttest \
     && useradd --system --gid studenttest --home-dir /app --shell /usr/sbin/nologin studenttest \
-    && mkdir -p /app/uploads/lecture-materials /app/uploads/ai \
+    && mkdir -p /app/uploads/article-materials /app/uploads/ai \
     && chown -R studenttest:studenttest /app
 
 COPY --from=build /workspace/target/*.jar ./app.jar

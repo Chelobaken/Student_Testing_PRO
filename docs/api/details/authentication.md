@@ -19,7 +19,7 @@ POST /api/v1/auth/login
 
 ```json
 {
-  "login": "teacher",
+  "login": "mentor",
   "password": "********",
   "lifetimeKind": 1
 }

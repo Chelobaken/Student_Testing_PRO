@@ -6,7 +6,7 @@ Compose создаёт два named volume:
 
 ```text
 postgres-data
-lecture-uploads
+article-uploads
 ```
 
 ## PostgreSQL
@@ -18,11 +18,11 @@ postgres-data
 
 Там находится физическое состояние PostgreSQL cluster.
 
-## Материалы лекций
+## Материалы статей
 
 ```text
-lecture-uploads
-→ /app/uploads/lecture-materials
+article-uploads
+→ /app/uploads/article-materials
 ```
 
 В БД хранятся metadata файлов, а бинарное содержимое находится в этом volume.
@@ -41,7 +41,7 @@ docker compose down
 docker compose down -v
 ```
 
-удаляет named volumes вместе с PostgreSQL и файлами лекций.
+удаляет named volumes вместе с PostgreSQL и файлами статей.
 
 > Это разрушительная операция. Используйте её только если действительно требуется полностью чистая локальная среда.
 
@@ -58,7 +58,7 @@ docker compose up -d --build
 В production storage policy должна включать:
 
 - регулярный backup PostgreSQL;
-- отдельный backup lecture files;
+- отдельный backup article files;
 - мониторинг свободного места;
 - права файловой системы для backend service user;
 - проверку восстановления обоих наборов данных.

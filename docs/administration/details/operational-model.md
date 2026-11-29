@@ -5,9 +5,9 @@
 `docker-compose.yml` поднимает три сервиса:
 
 ```text
-student-test-postgres
-student-test-backend
-student-test-frontend
+skill-check-postgres
+skill-check-backend
+skill-check-frontend
 ```
 
 Для всех задано:
@@ -36,8 +36,8 @@ PostgreSQL проверяется через `pg_isready`, backend — чере�
 postgres-data
 → /var/lib/postgresql/data
 
-lecture-uploads
-→ /app/uploads/lecture-materials
+article-uploads
+→ /app/uploads/article-materials
 ```
 
 Контейнеры можно пересоздавать без потери этих данных, пока named volumes сохранены.

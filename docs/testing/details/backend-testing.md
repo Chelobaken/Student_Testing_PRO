@@ -4,7 +4,7 @@ Backend использует JUnit 5 через `spring-boot-starter-test`, Spri
 
 Текущий каталог содержит **12 test classes** и **44 `@Test` methods**.
 
-## Основные группы
+## Основные команды
 
 ### Алгоритмические unit tests
 
@@ -23,7 +23,7 @@ Backend использует JUnit 5 через `spring-boot-starter-test`, Spri
 
 - basic context startup;
 - DataLoader integration;
-- student-learning/security contracts;
+- employee-learning/security contracts;
 - security access regression;
 - concurrent attempt start.
 
@@ -34,7 +34,7 @@ Spring integration tests используют **H2 in PostgreSQL compatibility m
 ## Сильные backend области
 
 - security regression;
-- student public-learning contract;
+- employee public-learning contract;
 - text-answer grading;
 - password compatibility;
 - DataLoader consistency;
@@ -44,6 +44,6 @@ Spring integration tests используют **H2 in PostgreSQL compatibility m
 
 ## Слабее покрыты
 
-Большинство обычных CRUD/service domains не имеют собственных targeted unit/integration suites: faculties, groups, subjects, course service, lectures/materials, role/user CRUD и большая часть teaching service.
+Большинство обычных CRUD/service domains не имеют собственных targeted unit/integration suites: departments, teams, skills, course service, articles/materials, role/user CRUD и большая часть mentoring service.
 
 Полный каталог: [backend-test-catalog.md](./backend-test-catalog.md).

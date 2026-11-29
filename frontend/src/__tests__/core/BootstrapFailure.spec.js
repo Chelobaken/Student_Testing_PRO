@@ -18,7 +18,7 @@ describe('bootstrap fatal fallback', () => {
 
   beforeEach(() => {
     document.body.innerHTML = '<div id="app"></div>'
-    document.title = 'Student Testing'
+    document.title = 'Skill Check PRO'
     consoleError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => {})
@@ -47,7 +47,7 @@ describe('bootstrap fatal fallback', () => {
     )
     expect(root.textContent).not.toContain(secret)
     expect(document.title).toBe(
-      'Ошибка запуска — Student Testing'
+      'Ошибка запуска — Skill Check PRO'
     )
     expect(document.activeElement).toBe(heading)
     expect(consoleError).toHaveBeenCalled()

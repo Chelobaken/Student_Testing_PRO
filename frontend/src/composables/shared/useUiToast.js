@@ -18,7 +18,7 @@ export function useUiToast() {
     title = '',
     message = '',
     life = 3200,
-    group,
+    team,
     sticky = false,
   } = {}) {
     toast.add({
@@ -26,7 +26,7 @@ export function useUiToast() {
       summary: title || undefined,
       detail: message || undefined,
       life: sticky ? undefined : life,
-      group,
+      team,
     })
   }
 

@@ -5,11 +5,11 @@ import {
 } from 'vue'
 
 import {
-  facultiesApi,
-  groupsApi,
+  departmentsApi,
+  teamsApi,
   membershipsApi,
-  subjectsApi,
-  teachingApi,
+  skillsApi,
+  mentoringApi,
 } from '@/api'
 
 import {
@@ -30,26 +30,26 @@ import {
 } from '@/utils/learningContextCache'
 
 import {
-  loadTeacherSubjectContext,
-} from '@/utils/teacherSubjectContext'
+  loadMentorSkillContext,
+} from '@/utils/mentorSkillContext'
 
 import {
-  loadStudentLearningContext,
-} from '@/utils/studentLearningContext'
+  loadEmployeeLearningContext,
+} from '@/utils/employeeLearningContext'
 
-function emptyStudentInfo() {
+function emptyEmployeeInfo() {
   return {
     memberships: [],
-    groups: [],
-    faculties: [],
-    subjects: [],
+    teams: [],
+    departments: [],
+    skills: [],
   }
 }
 
-function emptyTeacherInfo() {
+function emptyMentorInfo() {
   return {
-    subjects: [],
-    groups: [],
+    skills: [],
+    teams: [],
   }
 }
 
@@ -75,108 +75,108 @@ export function useProfileContext({
   const profileRequest = createLatestRequestGuard()
 
   const identityLoading = ref(false)
-  const studentLoading = ref(false)
-  const teacherLoading = ref(false)
+  const employeeLoading = ref(false)
+  const mentorLoading = ref(false)
   const profileError = ref('')
-  const studentError = ref('')
-  const teacherError = ref('')
+  const employeeError = ref('')
+  const mentorError = ref('')
 
-  const studentInfo = ref(emptyStudentInfo())
-  const teacherInfo = ref(emptyTeacherInfo())
+  const employeeInfo = ref(emptyEmployeeInfo())
+  const mentorInfo = ref(emptyMentorInfo())
 
   const profileLoading = computed(() => {
     return (
       identityLoading.value ||
-      studentLoading.value ||
-      teacherLoading.value
+      employeeLoading.value ||
+      mentorLoading.value
     )
   })
 
   function resetProfileContext() {
-    studentInfo.value = emptyStudentInfo()
-    teacherInfo.value = emptyTeacherInfo()
-    studentError.value = ''
-    teacherError.value = ''
-    studentLoading.value = false
-    teacherLoading.value = false
+    employeeInfo.value = emptyEmployeeInfo()
+    mentorInfo.value = emptyMentorInfo()
+    employeeError.value = ''
+    mentorError.value = ''
+    employeeLoading.value = false
+    mentorLoading.value = false
   }
 
-  async function loadStudentContext() {
+  async function loadEmployeeContext() {
     if (!authStore.personId) {
-      return emptyStudentInfo()
+      return emptyEmployeeInfo()
     }
 
-    const context = await loadStudentLearningContext({
+    const context = await loadEmployeeLearningContext({
       personId: authStore.personId,
       membershipsApi,
-      groupsApi,
-      facultiesApi,
-      teachingApi,
-      subjectsApi,
+      teamsApi,
+      departmentsApi,
+      mentoringApi,
+      skillsApi,
       cache: getSharedLearningContextCache(authStore),
     })
 
     return {
       memberships: context.memberships,
-      groups: sortByLabel(context.groups, 'Группа без названия'),
-      faculties: sortByLabel(context.faculties, 'Факультет без названия'),
-      subjects: sortByLabel(context.subjects, 'Предмет без названия'),
+      teams: sortByLabel(context.teams, 'Команда без названия'),
+      departments: sortByLabel(context.departments, 'Департамент без названия'),
+      skills: sortByLabel(context.skills, 'Навык без названия'),
     }
   }
 
-  async function loadTeacherContext() {
+  async function loadMentorContext() {
     if (!authStore.personId) {
-      return emptyTeacherInfo()
+      return emptyMentorInfo()
     }
 
     const cache = getSharedLearningContextCache(authStore)
-    const { memberships: teacherMemberships, subjects } =
-      await loadTeacherSubjectContext({
+    const { memberships: mentorMemberships, skills } =
+      await loadMentorSkillContext({
         authStore,
         membershipsApi,
-        subjectsApi,
+        skillsApi,
         cache,
       })
 
-    if (!teacherMemberships.length) {
-      return emptyTeacherInfo()
+    if (!mentorMemberships.length) {
+      return emptyMentorInfo()
     }
 
     /*
      * Assignment queries remain scoped by membership as required by the
-     * backend. Subject references come from the shared teacher catalog.
+     * backend. Skill references come from the shared mentor catalog.
      */
     const assignmentResponses = await Promise.all(
-      teacherMemberships.map((membership) =>
-        teachingApi.getAssignments({
-          subjectMembershipId: membership.id,
+      mentorMemberships.map((membership) =>
+        mentoringApi.getAssignments({
+          skillMembershipId: membership.id,
         })
       )
     )
 
     const assignments = assignmentResponses.flatMap(listFromResponse)
-    const groupIds = new Set(
-      uniqueNumbers(assignments.map((item) => item.groupId))
+    const teamIds = new Set(
+      uniqueNumbers(assignments.map((item) => item.teamId))
     )
 
-    let groups = []
+    let teams = []
 
-    if (groupIds.size) {
-      const fetchGroups = async () =>
-        listFromResponse(await groupsApi.getAll())
-      const allGroups = cache
-        ? await cache.load('groups:catalog', fetchGroups, {
+    if (teamIds.size) {
+      const fetchTeams = async () =>
+        listFromResponse(await teamsApi.getAll())
+      const allTeams = cache
+        ? await cache.load('teams:catalog', fetchTeams, {
             ttlMs: 60_000,
           })
-        : await fetchGroups()
+        : await fetchTeams()
 
-      groups = allGroups
-        .filter((group) => groupIds.has(Number(group.id)))
+      teams = allTeams
+        .filter((team) => teamIds.has(Number(team.id)))
     }
 
     return {
-      subjects: sortByLabel(subjects, 'Предмет без названия'),
-      groups: sortByLabel(groups, 'Группа без названия'),
+      skills: sortByLabel(skills, 'Навык без названия'),
+      teams: sortByLabel(teams, 'Команда без названия'),
     }
   }
 
@@ -251,51 +251,51 @@ export function useProfileContext({
 
     const jobs = []
 
-    if (authStore.isStudent) {
-      studentLoading.value = true
+    if (authStore.isEmployee) {
+      employeeLoading.value = true
 
       jobs.push(
-        loadStudentContext()
+        loadEmployeeContext()
           .then((context) => {
             if (profileRequest.isCurrent(requestId)) {
-              studentInfo.value = context
+              employeeInfo.value = context
             }
           })
           .catch(() => {
             if (profileRequest.isCurrent(requestId)) {
-              studentInfo.value = emptyStudentInfo()
-              studentError.value =
-                'Не удалось загрузить учебный контекст студента.'
+              employeeInfo.value = emptyEmployeeInfo()
+              employeeError.value =
+                'Не удалось загрузить учебный контекст сотрудника.'
             }
           })
           .finally(() => {
             if (profileRequest.isCurrent(requestId)) {
-              studentLoading.value = false
+              employeeLoading.value = false
             }
           })
       )
     }
 
-    if (authStore.isTeacher) {
-      teacherLoading.value = true
+    if (authStore.isMentor) {
+      mentorLoading.value = true
 
       jobs.push(
-        loadTeacherContext()
+        loadMentorContext()
           .then((context) => {
             if (profileRequest.isCurrent(requestId)) {
-              teacherInfo.value = context
+              mentorInfo.value = context
             }
           })
           .catch(() => {
             if (profileRequest.isCurrent(requestId)) {
-              teacherInfo.value = emptyTeacherInfo()
-              teacherError.value =
-                'Не удалось загрузить учебный контекст преподавателя.'
+              mentorInfo.value = emptyMentorInfo()
+              mentorError.value =
+                'Не удалось загрузить учебный контекст наставника.'
             }
           })
           .finally(() => {
             if (profileRequest.isCurrent(requestId)) {
-              teacherLoading.value = false
+              mentorLoading.value = false
             }
           })
       )
@@ -310,13 +310,13 @@ export function useProfileContext({
 
   return {
     profileLoading,
-    studentLoading,
-    teacherLoading,
+    employeeLoading,
+    mentorLoading,
     profileError,
-    studentError,
-    teacherError,
-    studentInfo,
-    teacherInfo,
+    employeeError,
+    mentorError,
+    employeeInfo,
+    mentorInfo,
     loadProfile,
   }
 }

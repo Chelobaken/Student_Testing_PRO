@@ -6,7 +6,7 @@ const currentYear = new Date().getFullYear()
   <footer class="app-footer">
     <div class="app-footer__inner">
       <span class="app-footer__copyright">
-        © {{ currentYear }} Student Testing
+        © {{ currentYear }} Skill Check PRO
       </span>
 
       <nav

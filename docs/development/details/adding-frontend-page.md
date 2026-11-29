@@ -2,7 +2,7 @@
 
 ## 1. Workspace
 
-Определить: public, STUDENT, TEACHER, ADMIN или dev-only.
+Определить: public, EMPLOYEE, MENTOR, ADMIN или dev-only.
 
 ## 2. View
 
@@ -22,8 +22,8 @@
 
 ```text
 router/routes/public.js
-router/routes/student.js
-router/routes/teacher.js
+router/routes/employee.js
+router/routes/mentor.js
 router/routes/admin.js
 router/routes/dev.js
 ```

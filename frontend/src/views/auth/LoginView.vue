@@ -151,7 +151,7 @@ async function submit() {
 <template>
   <section class="auth-page" aria-labelledby="login-title">
     <div class="auth-page__brand" aria-hidden="true">
-      Student Testing
+      Skill Check PRO
     </div>
 
     <UiCard class="auth-card">

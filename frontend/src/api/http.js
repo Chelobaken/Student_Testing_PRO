@@ -420,7 +420,7 @@ rawHttp.interceptors.response.use((response) => {
 
   if (
     ['post', 'put', 'patch', 'delete'].includes(method) &&
-    /^\/(?:subjects|groups|faculties|memberships\/(?:groups|subjects)|teaching\/(?:assignments|enrollments|subject-memberships|lecture-assignments))(?:\/|$)/.test(url) &&
+    /^\/(?:skills|teams|departments|memberships\/(?:teams|skills)|mentoring\/(?:assignments|enrollments|skill-memberships|article-assignments))(?:\/|$)/.test(url) &&
     !epochChanged(response.config)
   ) {
     invalidateAllLearningContextCaches()

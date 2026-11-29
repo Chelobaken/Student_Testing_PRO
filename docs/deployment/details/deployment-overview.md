@@ -2,7 +2,7 @@
 
 ## Назначение
 
-Student Testing поставляется как клиент-серверное приложение из трёх основных runtime-компонентов: PostgreSQL, Spring Boot backend и Vue frontend, обслуживаемый Nginx.
+Skill Check PRO поставляется как клиент-серверное приложение из трёх основных runtime-компонентов: PostgreSQL, Spring Boot backend и Vue frontend, обслуживаемый Nginx.
 
 ## Канонический локальный сценарий
 
@@ -45,7 +45,7 @@ flowchart LR
     U[Browser] -->|http://localhost| N[Nginx / frontend]
     N -->|/api/**| B[Spring Boot backend]
     B --> DB[(PostgreSQL)]
-    B --> FS[(lecture-uploads volume)]
+    B --> FS[(article-uploads volume)]
 ```
 
 Backend также публикуется на `127.0.0.1` для диагностики и Swagger, но браузер frontend в штатном сценарии обращается к API через Nginx same-origin proxy.

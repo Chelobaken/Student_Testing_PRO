@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 os.environ["MSYS_NO_PATHCONV"] = "1"  # Git Bash не должен превращать /sdcard в путь Windows
-PACKAGE = os.environ.get("ST_APP_PACKAGE", "org.santayn.testing.mobile.debug")
+PACKAGE = os.environ.get("ST_APP_PACKAGE", "org.santayn.skillcheck.mobile.debug")
 
 
 def adb(*args: str, binary: bool = False, check: bool = False):

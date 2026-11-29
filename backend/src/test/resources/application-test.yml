@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: "jdbc:h2:mem:student_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;INIT=CREATE DOMAIN IF NOT EXISTS CITEXT AS VARCHAR"
+    url: "jdbc:h2:mem:skill_check;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;INIT=CREATE DOMAIN IF NOT EXISTS CITEXT AS VARCHAR"
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
@@ -23,18 +23,18 @@ app:
     public-enabled: false
   security:
     jwt:
-      secret: test-secret-that-is-at-least-32-characters-long
+      secret: assessment-secret-that-is-at-least-32-characters-long
   storage:
-    lecture-materials-dir: target/test-lecture-materials
+    article-materials-dir: target/assessment-article-materials
   ai:
     provider: none
     storage:
-      dir: target/test-ai
+      dir: target/assessment-ai
     images:
-      # Тесты не ходят в настоящие банки изображений.
+      # Ассессменты не ходят в настоящие банки изображений.
       search-enabled: false
     worker:
-      # Тесты запускают очередь явно через AiJobWorker.runReadyJobsNow().
+      # Ассессменты запускают очередь явно через AiJobWorker.runReadyJobsNow().
       enabled: false
     ocr:
       provider: none

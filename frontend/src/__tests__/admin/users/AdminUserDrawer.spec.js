@@ -136,7 +136,7 @@ function baseProps(overrides = {}) {
     modelValue: true,
     userForm: reactive({
       id: 10,
-      login: 'teacher',
+      login: 'mentor',
       active: true,
       personId: 5,
       roleIds: [2],
@@ -149,8 +149,8 @@ function baseProps(overrides = {}) {
       },
     }),
     roles: [
-      { id: 2, name: 'TEACHER', description: 'Преподаватель' },
-      { id: 3, name: 'STUDENT', description: 'Студент' },
+      { id: 2, name: 'MENTOR', description: 'Наставник' },
+      { id: 3, name: 'EMPLOYEE', description: 'Сотрудник' },
     ],
     selectedUserName: 'Иванов Иван',
     selectedPerson: {
@@ -165,8 +165,8 @@ function baseProps(overrides = {}) {
       { label: 'Иванов Иван', value: 5 },
       { label: 'Петров Пётр', value: 6 },
     ],
-    selectedRolePermissionNames: ['TEST_EDIT'],
-    selectedUserPermissionNames: ['TEST_EDIT'],
+    selectedRolePermissionNames: ['ASSESSMENT_EDIT'],
+    selectedUserPermissionNames: ['ASSESSMENT_EDIT'],
     personEditDraft: reactive({
       firstName: 'Иван',
       lastName: 'Иванов',
@@ -187,12 +187,12 @@ describe('AdminUserDrawer', () => {
     const active = checkboxes.find(
       (entry) => entry.props('label') === 'Учётная запись активна'
     )
-    const studentRole = checkboxes.find(
-      (entry) => entry.props('label') === 'STUDENT'
+    const employeeRole = checkboxes.find(
+      (entry) => entry.props('label') === 'EMPLOYEE'
     )
 
     active.vm.$emit('update:modelValue', false)
-    studentRole.vm.$emit('update:modelValue', [2, 3])
+    employeeRole.vm.$emit('update:modelValue', [2, 3])
 
     const personSelect = wrapper.findComponent(UiSelectStub)
     personSelect.vm.$emit('update:modelValue', 6)

@@ -12,9 +12,9 @@
 ## Периодически
 
 - [ ] Проверить свободное место на host.
-- [ ] Проверить размер PostgreSQL/lecture uploads.
+- [ ] Проверить размер PostgreSQL/article uploads.
 - [ ] Проверить свежесть внешнего DB backup.
-- [ ] Проверить свежесть backup `lecture-uploads`.
+- [ ] Проверить свежесть backup `article-uploads`.
 - [ ] Просмотреть повторяющиеся backend/PostgreSQL errors.
 - [ ] Убедиться, что существует минимум два контролируемых ADMIN перед рискованными изменениями ролей.
 - [ ] Периодически проверить restore backup в отдельной среде.
@@ -23,7 +23,7 @@
 
 - [ ] Зафиксировать текущий commit/release.
 - [ ] Создать DB backup.
-- [ ] Сохранить `lecture-uploads`.
+- [ ] Сохранить `article-uploads`.
 - [ ] Сохранить `.env` безопасно.
 - [ ] Проверить место на диске.
 - [ ] Понять изменения schema/configuration.
@@ -33,9 +33,9 @@
 - [ ] Проверить контейнеры.
 - [ ] Проверить readiness/health.
 - [ ] Проверить ADMIN login.
-- [ ] Проверить STUDENT базовый flow.
-- [ ] Проверить TEACHER workspace.
-- [ ] Проверить lecture material download.
+- [ ] Проверить EMPLOYEE базовый flow.
+- [ ] Проверить MENTOR workspace.
+- [ ] Проверить article material download.
 - [ ] При изменении тестового домена выполнить attempt flow.
 
 ## Перед restore
@@ -53,7 +53,7 @@
 - [ ] Проверить readiness.
 - [ ] Проверить роли ADMIN.
 - [ ] Проверить refresh/session strategy.
-- [ ] Проверить lecture materials.
+- [ ] Проверить article materials.
 - [ ] Выполнить smoke/regression checks.
 
 ## Перед destructive Docker operations
@@ -64,4 +64,4 @@
 docker compose down -v
 ```
 
-должны существовать **проверенные** DB и lecture-files backups.
+должны существовать **проверенные** DB и article-files backups.

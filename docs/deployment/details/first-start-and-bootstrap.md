@@ -10,12 +10,12 @@
 System bootstrap
 ├── roles
 ├── permissions
-└── teaching load types
+└── mentoring load types
 
 Demo seed
 ├── demo users
 ├── people
-├── academic data
+├── org data
 └── учебный контент
 ```
 
@@ -24,8 +24,8 @@ Demo seed
 Текущий DataLoader содержит известные demo credentials, включая:
 
 ```text
-student / student1
-teacher / teacher1
+employee / employee1
+mentor / mentor1
 admin / admin123
 ```
 
@@ -56,7 +56,7 @@ SPRING_SQL_INIT_MODE=never
 
 ## Публичная регистрация не создаёт администратора
 
-Регистрация создаёт обычную учётную запись без полного рабочего академического контекста. Она не является механизмом initial administrator provisioning.
+Регистрация создаёт обычную учётную запись без полного рабочего корпоративного контекста. Она не является механизмом initial administrator provisioning.
 
 ## Рекомендуемое направление
 

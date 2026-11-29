@@ -22,4 +22,4 @@ Stage 27 не меняет backend contracts, auth, cache, mutations или rout
 
 - authoritative attempt timer требует server-provided deadline;
 - HttpOnly refresh-session contract требует backend changes;
-- полный elimination student-context fan-out требует aggregated backend endpoint.
+- полный elimination employee-context fan-out требует aggregated backend endpoint.

@@ -1,36 +1,36 @@
 # Хранение файлов и импорт
 
-## Материалы лекций
+## Материалы статей
 
-Бинарные материалы не хранятся в PostgreSQL. БД содержит `LectureMaterial` с метаданными, а физический файл находится в директории, определяемой:
+Бинарные материалы не хранятся в PostgreSQL. БД содержит `ArticleMaterial` с метаданными, а физический файл находится в директории, определяемой:
 
 ```text
-APP_STORAGE_LECTURE_MATERIALS_DIR
+APP_STORAGE_ARTICLE_MATERIALS_DIR
 ```
 
 Значение по умолчанию:
 
 ```text
-uploads/lecture-materials
+uploads/article-materials
 ```
 
 В Docker используется:
 
 ```text
-/app/uploads/lecture-materials
+/app/uploads/article-materials
 ```
 
-и отдельный volume `lecture-uploads`.
+и отдельный volume `article-uploads`.
 
 ## Организация хранения
 
-Файлы группируются по лекции, а фактическое имя формируется безопасным способом с UUID/служебным ключом вместо слепого использования оригинального пользовательского имени.
+Файлы группируются по статье, а фактическое имя формируется безопасным способом с UUID/служебным ключом вместо слепого использования оригинального пользовательского имени.
 
 Оригинальное имя сохраняется как метаданные для отображения/скачивания.
 
 ## Безопасность путей
 
-`LectureMaterialService` нормализует путь и не должен позволять пользовательскому имени файла выйти за пределы configured storage directory. Это защищает от path traversal (`../...`).
+`ArticleMaterialService` нормализует путь и не должен позволять пользовательскому имени файла выйти за пределы configured storage directory. Это защищает от path traversal (`../...`).
 
 ## Ограничения multipart
 
@@ -45,14 +45,14 @@ Nginx также допускает request body до `200m`.
 
 ## Backup
 
-Lecture files не входят в SQL dump PostgreSQL. Поэтому резервное копирование БД само по себе не является полным backup системы.
+Article files не входят в SQL dump PostgreSQL. Поэтому резервное копирование БД само по себе не является полным backup системы.
 
 Полный backup:
 
 ```text
 PostgreSQL dump
 +
-lecture-uploads volume
+article-uploads volume
 ```
 
 ## DOCX import вопросов

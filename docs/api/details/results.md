@@ -1,41 +1,41 @@
 # API результатов
 
-Results API имеет отдельную read-модель для teacher/admin и для student.
+Results API имеет отдельную read-модель для mentor/admin и для employee.
 
 ## Endpoint'ы
 
 | Метод | Маршрут | Назначение | Доступ | HTTP | Frontend |
 |---|---|---|---|---:|---|
-| `GET` | `/api/v1/results/teacher/subjects` | Получить предметы для просмотра результатов преподавателем | TEACHER / ADMIN + tests.manage/object access | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/student/subjects` | Получить предметы с результатами студента | Authenticated + own data | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/teacher/lectures` | Получить лекции для фильтра результатов | TEACHER / ADMIN + tests.manage/object access | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/teacher/tests` | Получить тесты для фильтра результатов | TEACHER / ADMIN + tests.manage/object access | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/teacher/groups` | Получить группы для фильтра результатов | TEACHER / ADMIN + tests.manage/object access | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/teacher/students` | Получить студентов для фильтра результатов | TEACHER / ADMIN + tests.manage/object access | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/teacher/data` | Получить результаты преподавателя/администратора | TEACHER / ADMIN + tests.manage/object access | `200` | `results.api.js` |
-| `GET` | `/api/v1/results/student/data` | Получить собственные результаты студента | Authenticated + own data | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/mentor/skills` | Получить навыки для просмотра результатов наставником | MENTOR / ADMIN + tests.manage/object access | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/employee/skills` | Получить навыки с результатами сотрудника | Authenticated + own data | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/mentor/articles` | Получить статьи для фильтра результатов | MENTOR / ADMIN + tests.manage/object access | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/mentor/assessments` | Получить тесты для фильтра результатов | MENTOR / ADMIN + tests.manage/object access | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/mentor/teams` | Получить команды для фильтра результатов | MENTOR / ADMIN + tests.manage/object access | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/mentor/employees` | Получить сотрудников для фильтра результатов | MENTOR / ADMIN + tests.manage/object access | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/mentor/data` | Получить результаты наставника/администратора | MENTOR / ADMIN + tests.manage/object access | `200` | `results.api.js` |
+| `GET` | `/api/v1/results/employee/data` | Получить собственные результаты сотрудника | Authenticated + own data | `200` | `results.api.js` |
 
-## Teacher/Admin flow
+## Mentor/Admin flow
 
 Frontend строит каскад фильтров:
 
 ```text
-subjects → lectures → tests → groups → students → data
+skills → articles → tests → teams → employees → data
 ```
 
 Соответствующие GET endpoints принимают context query parameters и object-level access checks.
 
-## Student flow
+## Employee flow
 
-Student получает список доступных ему предметов и `student/data`. Backend сам связывает запрос с текущим Person; произвольный просмотр результатов другого студента через student namespace не предусмотрен.
+Employee получает список доступных ему навыков и `employee/data`. Backend сам связывает запрос с текущим Person; произвольный просмотр результатов другого сотрудника через employee namespace не предусмотрен.
 
 ## ResultDataResponse
 
 ```text
 stats
-selectedTestName
-selectedGroupName
-selectedStudentName
+selectedAssessmentName
+selectedTeamName
+selectedEmployeeName
 attemptCount
 attempts[]
 ```
@@ -44,4 +44,4 @@ Attempt содержит stats и `results[]` по вопросам.
 
 ## Correct answer
 
-`ResultItemResponse.correctAnswer` условно сериализуется и для student-mode удаляется/не раскрывается. Это принципиальное отличие student result contract от teacher/admin read model.
+`ResultItemResponse.correctAnswer` условно сериализуется и для employee-mode удаляется/не раскрывается. Это принципиальное отличие employee result contract от mentor/admin read model.

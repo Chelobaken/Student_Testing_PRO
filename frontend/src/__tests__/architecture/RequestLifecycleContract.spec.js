@@ -54,9 +54,9 @@ describe('request lifecycle contract', () => {
     }
   })
 
-  it('keeps TestEditor context transport abortable while shared group references remain single-flight', () => {
+  it('keeps AssessmentEditor context transport abortable while shared team references remain single-flight', () => {
     const editor = source(
-      'views/teacher/TestEditorView.vue'
+      'views/mentor/AssessmentEditorView.vue'
     )
 
     expect(editor).toContain(
@@ -66,7 +66,7 @@ describe('request lifecycle contract', () => {
       'topicsApi.getAll('
     )
     expect(editor).toContain(
-      'teachingApi.getAssignments('
+      'mentoringApi.getAssignments('
     )
     expect(editor).toContain(
       '{ signal }'
@@ -75,7 +75,7 @@ describe('request lifecycle contract', () => {
       'getSharedLearningContextCache'
     )
     expect(editor).toContain(
-      '`group:${groupId}`'
+      '`team:${teamId}`'
     )
 
     /*
@@ -84,25 +84,25 @@ describe('request lifecycle contract', () => {
      * single-flight reference request.
      */
     expect(editor).not.toContain(
-      'groupsApi.getById(groupId, { signal })'
+      'teamsApi.getById(teamId, { signal })'
     )
   })
 
   it('aborts superseded route-owned detail reads', () => {
-    const subject = source(
-      'views/subjects/SubjectDetailsView.vue'
+    const skill = source(
+      'views/skills/SkillDetailsView.vue'
     )
-    const lecture = source(
-      'views/lectures/LectureDetailsView.vue'
+    const article = source(
+      'views/articles/ArticleDetailsView.vue'
     )
-    const subjectLectures = source(
-      'views/lectures/SubjectLecturesView.vue'
+    const skillArticles = source(
+      'views/articles/SkillArticlesView.vue'
     )
 
     for (const view of [
-      subject,
-      lecture,
-      subjectLectures,
+      skill,
+      article,
+      skillArticles,
     ]) {
       expect(view).toContain(
         'createAbortableRequestGuard'
@@ -122,44 +122,44 @@ describe('request lifecycle contract', () => {
     )
 
     expect(learning).toContain(
-      'getSubject(subjectId, config = {})'
+      'getSkill(skillId, config = {})'
     )
     expect(learning).toContain(
-      'getSubjectLectures(subjectId, config = {})'
+      'getSkillArticles(skillId, config = {})'
     )
     expect(learning).toContain(
-      'getLecture(lectureId, config = {})'
+      'getArticle(articleId, config = {})'
     )
     expect(learning).toContain(
-      'getLectureMaterials(lectureId, config = {})'
+      'getArticleMaterials(articleId, config = {})'
     )
     expect(learning).toContain(
-      'getLectureTests(lectureId, config = {})'
+      'getArticleAssessments(articleId, config = {})'
     )
   })
 
-  it('reuses security-scoped references in workload and student context', () => {
+  it('reuses security-scoped references in workload and employee context', () => {
     const workload = source(
-      'composables/teacher/useTeacherWorkloadData.js'
+      'composables/mentor/useMentorWorkloadData.js'
     )
-    const student = source(
-      'utils/studentLearningContext.js'
+    const employee = source(
+      'utils/employeeLearningContext.js'
     )
 
     expect(workload).toContain(
       'getSharedLearningContextCache'
     )
     expect(workload).toContain(
-      '`group:${groupId}`'
+      '`team:${teamId}`'
     )
     expect(workload).not.toContain(
-      'groupsApi.getById(groupId, { signal })'
+      'teamsApi.getById(teamId, { signal })'
     )
 
-    expect(student).toContain(
-      '`subject-membership:${membershipId}`'
+    expect(employee).toContain(
+      '`skill-membership:${membershipId}`'
     )
-    expect(student).toContain(
+    expect(employee).toContain(
       'REFERENCE_TTL_MS'
     )
   })
@@ -178,32 +178,32 @@ describe('request lifecycle contract', () => {
   })
 
   it('keeps read API methods ready to forward request config', () => {
-    const subjects = source(
-      'api/subjects.api.js'
+    const skills = source(
+      'api/skills.api.js'
     )
-    const faculties = source(
-      'api/faculties.api.js'
+    const departments = source(
+      'api/departments.api.js'
     )
     const memberships = source(
       'api/memberships.api.js'
     )
-    const teaching = source(
-      'api/teaching.api.js'
+    const mentoring = source(
+      'api/mentoring.api.js'
     )
     const questions = source(
       'api/questions.api.js'
     )
 
-    expect(subjects).toContain(
-      'getById(subjectId, config = {})'
+    expect(skills).toContain(
+      'getById(skillId, config = {})'
     )
-    expect(faculties).toContain(
-      'getById(facultyId, config = {})'
+    expect(departments).toContain(
+      'getById(departmentId, config = {})'
     )
     expect(memberships).toContain(
-      'getSubjectMembership(membershipId, config = {})'
+      'getSkillMembership(membershipId, config = {})'
     )
-    expect(teaching).toContain(
+    expect(mentoring).toContain(
       'getEnrollments(params = {}, config = {})'
     )
     expect(questions).toContain(

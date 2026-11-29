@@ -77,7 +77,7 @@ function user(prefix, id = 1) {
     id,
     login: prefix,
     personId: id,
-    roles: ['STUDENT'],
+    roles: ['EMPLOYEE'],
     permissions: [],
   }
 }

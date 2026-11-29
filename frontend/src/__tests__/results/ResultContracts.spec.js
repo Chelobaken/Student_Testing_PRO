@@ -5,18 +5,18 @@ import {
 } from 'vitest'
 
 import {
-  sanitizeStudentAttempt,
-  sanitizeStudentResultData,
-  sanitizeStudentSubmitResult,
+  sanitizeEmployeeAttempt,
+  sanitizeEmployeeResultData,
+  sanitizeEmployeeSubmitResult,
 } from '@/utils/resultContracts'
 
 function rawAttempt() {
   return {
     attemptId: 101,
-    testId: 7,
-    testName: 'Контрольная',
-    studentId: 55,
-    studentName: 'Иван Иванов',
+    assessmentId: 7,
+    assessmentName: 'Контрольная',
+    employeeId: 55,
+    employeeName: 'Иван Иванов',
     attemptOrdinal: 1,
     completedAt:
       '2026-09-20T12:00:00Z',
@@ -50,17 +50,17 @@ function rawAttempt() {
   }
 }
 
-describe('student result contracts', () => {
+describe('employee result contracts', () => {
   it('converts per-question grading data into an aggregate score before stripping restricted fields', () => {
     const sanitized =
-      sanitizeStudentAttempt(
+      sanitizeEmployeeAttempt(
         rawAttempt()
       )
 
     expect(sanitized).toMatchObject({
       attemptId: 101,
-      testId: 7,
-      testName: 'Контрольная',
+      assessmentId: 7,
+      assessmentName: 'Контрольная',
       attemptOrdinal: 1,
       score: 10,
       maxScore: 20,
@@ -68,10 +68,10 @@ describe('student result contracts', () => {
     })
 
     expect(sanitized).not.toHaveProperty(
-      'studentId'
+      'employeeId'
     )
     expect(sanitized).not.toHaveProperty(
-      'studentName'
+      'employeeName'
     )
 
     expect(sanitized.results).toEqual([
@@ -86,32 +86,32 @@ describe('student result contracts', () => {
     ])
   })
 
-  it('whitelists the student result payload instead of forwarding teacher-only metadata', () => {
+  it('whitelists the employee result payload instead of forwarding mentor-only metadata', () => {
     const sanitized =
-      sanitizeStudentResultData({
+      sanitizeEmployeeResultData({
         stats: {
           total: 2,
           right: 0,
           percent: 0,
           hiddenMetric: 123,
         },
-        selectedTestName: 'Контрольная',
-        selectedGroupName: 'Группа 1',
-        selectedStudentName: 'Другой студент',
+        selectedAssessmentName: 'Контрольная',
+        selectedTeamName: 'Команда 1',
+        selectedEmployeeName: 'Другой сотрудник',
         attemptCount: 1,
         internalFlag: true,
         attempts: [rawAttempt()],
       })
 
     expect(sanitized).toHaveProperty(
-      'selectedTestName',
+      'selectedAssessmentName',
       'Контрольная'
     )
     expect(sanitized).not.toHaveProperty(
-      'selectedGroupName'
+      'selectedTeamName'
     )
     expect(sanitized).not.toHaveProperty(
-      'selectedStudentName'
+      'selectedEmployeeName'
     )
     expect(sanitized).not.toHaveProperty(
       'internalFlag'
@@ -123,7 +123,7 @@ describe('student result contracts', () => {
 
   it('strips correctness from the immediate submit response', () => {
     const sanitized =
-      sanitizeStudentSubmitResult({
+      sanitizeEmployeeSubmitResult({
         attemptId: 77,
         score: 5,
         correctCount: 1,

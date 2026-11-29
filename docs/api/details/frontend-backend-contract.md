@@ -13,7 +13,7 @@
 
 ## API-модули frontend
 
-Frontend централизует HTTP-доступ в `src/api/`: `auth`, `users`, `roles`, `faculties`, `groups`, `subjects`, `memberships`, `courses`, `lectures`, `teaching`, `topics`, `questions`, `tests`, `learning`, `results`, `databaseBackups`.
+Frontend централизует HTTP-доступ в `src/api/`: `auth`, `users`, `roles`, `departments`, `teams`, `skills`, `memberships`, `courses`, `articles`, `mentoring`, `topics`, `questions`, `tests`, `learning`, `results`, `databaseBackups`.
 
 `http.js` отвечает за base URL, Bearer token, preflight refresh, response retry и нормализацию ошибок.
 
@@ -21,47 +21,47 @@ Frontend централизует HTTP-доступ в `src/api/`: `auth`, `user
 
 - `GET /api/v1/courses/templates/{templateId}` — Получить шаблон курса
 - `GET /api/v1/courses/versions/{versionId}` — Получить версию курса
-- `GET /api/v1/lectures/{id}` — Получить ресурс по идентификатору
-- `PUT /api/v1/lectures/{id}/linked-test` — Изменить legacy-связь лекции с тестом
+- `GET /api/v1/articles/{id}` — Получить ресурс по идентификатору
+- `PUT /api/v1/articles/{id}/linked-test` — Изменить legacy-связь статьи с ассессментом
 - `GET /api/v1/status` — Проверить состояние backend
 - `GET /api/v1/status/readiness` — Проверить готовность backend и БД
-- `GET /api/v1/memberships/faculties` — Получить membership факультетов
-- `GET /api/v1/memberships/faculties/{facultyId}` — Получить участников факультета
-- `GET /api/v1/memberships/faculties/memberships/{membershipId}` — Получить membership факультета
-- `POST /api/v1/memberships/faculties/{facultyId}` — Добавить человека на факультет
-- `PUT /api/v1/memberships/faculties/memberships/{membershipId}/status` — Изменить статус membership факультета
-- `PUT /api/v1/memberships/faculties/memberships/{membershipId}` — Изменить membership факультета
-- `GET /api/v1/memberships/groups/{groupId}` — Получить membership учебных групп
-- `GET /api/v1/memberships/groups/memberships/{membershipId}` — Получить membership группы
-- `PUT /api/v1/memberships/groups/memberships/{membershipId}` — Изменить membership группы
-- `GET /api/v1/memberships/subjects/{subjectId}` — Получить участников предмета
-- `GET /api/v1/public/learning/tests/{testId}` — Получить публичные метаданные теста без старта попытки
+- `GET /api/v1/memberships/departments` — Получить membership департаментов
+- `GET /api/v1/memberships/departments/{departmentId}` — Получить участников департамента
+- `GET /api/v1/memberships/departments/memberships/{membershipId}` — Получить membership департамента
+- `POST /api/v1/memberships/departments/{departmentId}` — Добавить человека на департамент
+- `PUT /api/v1/memberships/departments/memberships/{membershipId}/status` — Изменить статус membership департамента
+- `PUT /api/v1/memberships/departments/memberships/{membershipId}` — Изменить membership департамента
+- `GET /api/v1/memberships/teams/{teamId}` — Получить membership учебных команд
+- `GET /api/v1/memberships/teams/memberships/{membershipId}` — Получить membership команды
+- `PUT /api/v1/memberships/teams/memberships/{membershipId}` — Изменить membership команды
+- `GET /api/v1/memberships/skills/{skillId}` — Получить участников навыка
+- `GET /api/v1/public/learning/assessments/{assessmentId}` — Получить публичные метаданные ассессмента без старта попытки
 - `GET /api/v1/questions/{questionId}` — Получить ресурс по идентификатору
-- `GET /api/v1/subjects/{id}/faculties` — Получить связанные факультеты
-- `GET /api/v1/teaching/load-types/{loadTypeId}` — Получить тип нагрузки
-- `PUT /api/v1/teaching/subject-load-types/{subjectLoadTypeId}/status` — Изменить статус типа нагрузки membership
-- `PUT /api/v1/teaching/subject-load-types/{subjectLoadTypeId}` — Изменить связь типа нагрузки
-- `PUT /api/v1/teaching/assignments/{assignmentId}/status` — Изменить статус назначения
-- `POST /api/v1/teaching/assignments/{assignmentId}/enrollments` — Добавить enrollment
-- `PUT /api/v1/teaching/enrollments/{enrollmentId}/status` — Изменить статус enrollment
-- `PUT /api/v1/teaching/lecture-assignments/{lectureAssignmentId}` — Изменить назначение лекции
-- `GET /api/v1/teaching/lecture-progress` — Получить прогресс лекций
-- `POST /api/v1/teaching/lecture-assignments/{lectureAssignmentId}/progress` — Обновить прогресс лекции
-- `GET /api/v1/tests/{id}` — Получить ресурс по идентификатору
-- `PUT /api/v1/tests/{id}` — Изменить ресурс
-- `GET /api/v1/tests/{testId}/selection-rules` — Получить правила отбора вопросов
-- `PUT /api/v1/tests/{testId}/selection-rules` — Заменить правила отбора вопросов
-- `GET /api/v1/tests/assignments` — Получить учебные/тестовые назначения
-- `GET /api/v1/tests/assignments/{assignmentId}` — Получить назначение
-- `PUT /api/v1/tests/assignments/{assignmentId}` — Изменить назначение
-- `PUT /api/v1/tests/assignments/{assignmentId}/status` — Изменить статус назначения
-- `GET /api/v1/tests/attempts` — Получить попытки тестов
-- `GET /api/v1/tests/attempts/{attemptId}` — Получить попытку
-- `POST /api/v1/tests/assignments/{assignmentId}/attempts` — Начать или продолжить попытку теста
-- `GET /api/v1/tests/attempts/{attemptId}/responses` — Получить ответы попытки
-- `POST /api/v1/tests/attempts/{attemptId}/responses` — Сохранить ответ попытки
-- `GET /api/v1/tests/responses/{responseId}/selected-options` — Получить выбранные варианты ответа
-- `POST /api/v1/tests/attempts/{attemptId}/complete` — Завершить попытку
+- `GET /api/v1/skills/{id}/departments` — Получить связанные департаменты
+- `GET /api/v1/mentoring/load-types/{loadTypeId}` — Получить тип нагрузки
+- `PUT /api/v1/mentoring/skill-load-types/{skillLoadTypeId}/status` — Изменить статус типа нагрузки membership
+- `PUT /api/v1/mentoring/skill-load-types/{skillLoadTypeId}` — Изменить связь типа нагрузки
+- `PUT /api/v1/mentoring/assignments/{assignmentId}/status` — Изменить статус назначения
+- `POST /api/v1/mentoring/assignments/{assignmentId}/enrollments` — Добавить enrollment
+- `PUT /api/v1/mentoring/enrollments/{enrollmentId}/status` — Изменить статус enrollment
+- `PUT /api/v1/mentoring/article-assignments/{articleAssignmentId}` — Изменить назначение статьи
+- `GET /api/v1/mentoring/article-progress` — Получить прогресс статей
+- `POST /api/v1/mentoring/article-assignments/{articleAssignmentId}/progress` — Обновить прогресс статьи
+- `GET /api/v1/assessments/{id}` — Получить ресурс по идентификатору
+- `PUT /api/v1/assessments/{id}` — Изменить ресурс
+- `GET /api/v1/assessments/{assessmentId}/selection-rules` — Получить правила отбора вопросов
+- `PUT /api/v1/assessments/{assessmentId}/selection-rules` — Заменить правила отбора вопросов
+- `GET /api/v1/assessments/assignments` — Получить учебные/тестовые назначения
+- `GET /api/v1/assessments/assignments/{assignmentId}` — Получить назначение
+- `PUT /api/v1/assessments/assignments/{assignmentId}` — Изменить назначение
+- `PUT /api/v1/assessments/assignments/{assignmentId}/status` — Изменить статус назначения
+- `GET /api/v1/assessments/attempts` — Получить попытки ассессментов
+- `GET /api/v1/assessments/attempts/{attemptId}` — Получить попытку
+- `POST /api/v1/assessments/assignments/{assignmentId}/attempts` — Начать или продолжить попытку ассессмента
+- `GET /api/v1/assessments/attempts/{attemptId}/responses` — Получить ответы попытки
+- `POST /api/v1/assessments/attempts/{attemptId}/responses` — Сохранить ответ попытки
+- `GET /api/v1/assessments/responses/{responseId}/selected-options` — Получить выбранные варианты ответа
+- `POST /api/v1/assessments/attempts/{attemptId}/complete` — Завершить попытку
 - `GET /api/v1/users/{id}` — Получить пользователя
 - `PUT /api/v1/users/{id}/permissions` — Заменить прямые permissions пользователя
 

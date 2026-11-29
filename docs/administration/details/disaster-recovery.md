@@ -8,7 +8,7 @@
 - повреждение PostgreSQL volume;
 - ошибочное `docker compose down -v`;
 - критически некорректный restore;
-- потеря `lecture-uploads`;
+- потеря `article-uploads`;
 - компрометация security secrets.
 
 ## Необходимые артефакты
@@ -19,7 +19,7 @@
 исходники или versioned images
 .env/configuration
 PostgreSQL backup
-lecture-uploads backup
+article-uploads backup
 ```
 
 Желательно также иметь manifest версии.
@@ -33,11 +33,11 @@ lecture-uploads backup
 4. поднять базовый stack
 5. остановить пользовательский traffic
 6. восстановить PostgreSQL
-7. восстановить lecture-uploads
+7. восстановить article-uploads
 8. перезапустить backend/frontend
 9. проверить health
-10. проверить ADMIN/TEACHER/STUDENT flows
-11. проверить материалы лекций
+10. проверить ADMIN/MENTOR/EMPLOYEE flows
+11. проверить материалы статей
 12. только затем открыть систему пользователям
 ```
 

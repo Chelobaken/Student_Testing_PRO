@@ -46,8 +46,8 @@ async function mountWithRouter(page = EditorPage) {
 describe('unsaved changes on navigation', () => {
   it('asks before leaving the page with an edited overlay form', async () => {
     const { router } = await mountWithRouter()
-    overlay.openEdit({ title: 'Лекция' })
-    overlay.form.title = 'Лекция 2'
+    overlay.openEdit({ title: 'Статья' })
+    overlay.form.title = 'Статья 2'
 
     router.push('/other')
     await flushPromises()
@@ -57,7 +57,7 @@ describe('unsaved changes on navigation', () => {
     overlay.continueEditing()
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/editor')
-    expect(overlay.form.title).toBe('Лекция 2')
+    expect(overlay.form.title).toBe('Статья 2')
 
     router.push('/other')
     await flushPromises()
@@ -68,7 +68,7 @@ describe('unsaved changes on navigation', () => {
 
   it('leaves freely when the form is unchanged or closed', async () => {
     const { router } = await mountWithRouter()
-    overlay.openEdit({ title: 'Лекция' })
+    overlay.openEdit({ title: 'Статья' })
 
     await router.push('/other')
     expect(router.currentRoute.value.path).toBe('/other')

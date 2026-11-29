@@ -38,9 +38,9 @@ const selectOptions = [
   { label: 'Операционные системы', value: 'os' },
 ]
 
-const selectedSubject = ref('databases')
+const selectedSkill = ref('databases')
 const checkboxValue = ref(true)
-const radioValue = ref('teacher')
+const radioValue = ref('mentor')
 const switchValue = ref(true)
 const dialogVisible = ref(false)
 const menu = ref(null)
@@ -69,25 +69,25 @@ const rows = [
     id: 1,
     name: 'Алгоритмы и структуры данных',
     status: 'Активен',
-    students: 28,
+    employees: 28,
   },
   {
     id: 2,
     name: 'Базы данных',
     status: 'Черновик',
-    students: 21,
+    employees: 21,
   },
   {
     id: 3,
     name: 'Компьютерные сети',
     status: 'Активен',
-    students: 31,
+    employees: 31,
   },
   {
     id: 4,
     name: 'Операционные системы',
     status: 'Архив',
-    students: 19,
+    employees: 19,
   },
 ]
 
@@ -123,7 +123,7 @@ function showToast(severity) {
     <header class="prime-preview__header">
       <div>
         <p class="prime-preview__eyebrow">
-          Student Testing · PrimeVue laboratory
+          Skill Check PRO · PrimeVue laboratory
         </p>
         <h1>PrimeVue Preview</h1>
         <p class="prime-preview__lead">
@@ -217,11 +217,11 @@ function showToast(severity) {
         <label class="control-sample control-sample--wide">
           <span>Select + popup</span>
           <Select
-            v-model="selectedSubject"
+            v-model="selectedSkill"
             :options="selectOptions"
             option-label="label"
             option-value="value"
-            placeholder="Выберите предмет"
+            placeholder="Выберите навык"
             filter
             show-clear
           />
@@ -255,13 +255,13 @@ function showToast(severity) {
         </div>
 
         <div class="choice-sample">
-          <RadioButton v-model="radioValue" input-id="preview-radio-student" value="student" />
-          <label for="preview-radio-student">Студент</label>
+          <RadioButton v-model="radioValue" input-id="preview-radio-employee" value="employee" />
+          <label for="preview-radio-employee">Сотрудник</label>
         </div>
 
         <div class="choice-sample">
-          <RadioButton v-model="radioValue" input-id="preview-radio-teacher" value="teacher" />
-          <label for="preview-radio-teacher">Преподаватель</label>
+          <RadioButton v-model="radioValue" input-id="preview-radio-mentor" value="mentor" />
+          <label for="preview-radio-mentor">Наставник</label>
         </div>
 
         <div class="choice-sample">
@@ -312,8 +312,8 @@ function showToast(severity) {
 
       <div class="card-grid">
         <Card>
-          <template #title>Карточка предмета</template>
-          <template #subtitle>Базы данных · 21 студент</template>
+          <template #title>Карточка навыка</template>
+          <template #subtitle>Базы данных · 21 сотрудник</template>
           <template #content>
             <p class="card-copy">
               Карточка показывает стандартный PrimeVue Card без наших UI-обёрток.
@@ -350,9 +350,9 @@ function showToast(severity) {
       </div>
 
       <DataTable :value="rows" striped-rows show-gridlines>
-        <Column field="name" header="Предмет" />
+        <Column field="name" header="Навык" />
         <Column field="status" header="Статус" />
-        <Column field="students" header="Студентов" />
+        <Column field="employees" header="Сотрудников" />
       </DataTable>
 
       <div class="paginator-wrap">

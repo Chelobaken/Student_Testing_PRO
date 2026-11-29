@@ -17,8 +17,8 @@ import {
 describe('form error lifecycle', () => {
   it('clears only the edited backend field aliases', () => {
     const fieldErrors = ref({
-      facultyId: ['Выберите факультет.'],
-      faculty: ['Факультет недоступен.'],
+      departmentId: ['Выберите департамент.'],
+      department: ['Департамент недоступен.'],
       name: ['Введите название.'],
     })
     const formError = ref(
@@ -28,8 +28,8 @@ describe('form error lifecycle', () => {
     clearFormFieldError(
       fieldErrors,
       formError,
-      'facultyId',
-      'faculty'
+      'departmentId',
+      'department'
     )
 
     expect(fieldErrors.value).toEqual({

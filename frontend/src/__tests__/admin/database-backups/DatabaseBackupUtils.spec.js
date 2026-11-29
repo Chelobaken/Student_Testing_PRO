@@ -46,7 +46,7 @@ describe('database backup utilities', () => {
     )
 
     expect(name).toBe(
-      'student-test-database-backup-2026-10-05T10-20-30-000Z.sql'
+      'skill-check-database-backup-2026-10-05T10-20-30-000Z.sql'
     )
   })
 
@@ -188,7 +188,7 @@ describe('database backup utilities', () => {
     }
     const urlApi = {
       createObjectURL: vi.fn(
-        () => 'blob:test'
+        () => 'blob:assessment'
       ),
       revokeObjectURL: vi.fn(),
     }
@@ -206,7 +206,7 @@ describe('database backup utilities', () => {
       )
     ).toBe(true)
 
-    expect(link.href).toBe('blob:test')
+    expect(link.href).toBe('blob:assessment')
     expect(link.download).toBe(
       'backup.sql'
     )
@@ -217,6 +217,6 @@ describe('database backup utilities', () => {
     expect(remove).toHaveBeenCalledTimes(1)
     expect(
       urlApi.revokeObjectURL
-    ).toHaveBeenCalledWith('blob:test')
+    ).toHaveBeenCalledWith('blob:assessment')
   })
 })

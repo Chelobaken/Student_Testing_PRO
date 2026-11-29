@@ -1,6 +1,6 @@
-# REST API Student Testing
+# REST API Skill Check PRO
 
-Этот раздел описывает **контракт между frontend и backend Student Testing**: маршруты REST API, форматы запросов и ответов, правила аутентификации и авторизации, числовые контрактные значения, загрузку файлов, ошибки и текущее состояние OpenAPI/Swagger.
+Этот раздел описывает **контракт между frontend и backend Skill Check PRO**: маршруты REST API, форматы запросов и ответов, правила аутентификации и авторизации, числовые контрактные значения, загрузку файлов, ошибки и текущее состояние OpenAPI/Swagger.
 
 Все прикладные маршруты backend находятся под префиксом `/api/v1`. Полный машинно-генерируемый список доступен через OpenAPI, а этот раздел объясняет семантику контрактов и ограничения, которые из одной схемы OpenAPI неочевидны.
 
@@ -8,7 +8,7 @@
 
 ### [Обзор API](./details/api-overview.md)
 
-Границы REST API, статистика маршрутов и принципы разделения management API и student learning API.
+Границы REST API, статистика маршрутов и принципы разделения management API и employee learning API.
 
 ### [Полный индекс endpoint'ов](./details/endpoint-index.md)
 
@@ -42,25 +42,25 @@ Status и readiness endpoints.
 
 User, Person, роли, permissions, активность аккаунта и привязка профиля.
 
-### [Академическая структура](./details/academic-structure.md)
+### [Корпоративная структура](./details/org-structure.md)
 
-Факультеты, группы, предметы и связи факультет–предмет.
+Департаменты, команды, навыки и связи департамент–навык.
 
 ### [Memberships](./details/memberships.md)
 
-Membership факультетов, групп и предметов, их статусы и ограничения доступа.
+Membership департаментов, команд и навыков, их статусы и ограничения доступа.
 
 ### [Курсы](./details/courses.md)
 
 Шаблоны и версии курсов, публикация и ownership.
 
-### [Лекции и материалы](./details/lectures-and-materials.md)
+### [Статьи и материалы](./details/articles-and-materials.md)
 
-CRUD лекций, связи с тестами, upload/download учебных материалов.
+CRUD статей, связи с ассессментами, upload/download учебных материалов.
 
-### [Учебная нагрузка](./details/teaching.md)
+### [Нагрузка наставников](./details/mentoring.md)
 
-Load types, teaching assignments, enrollments, lecture assignments и прогресс.
+Load types, mentoring assignments, enrollments, article assignments и прогресс.
 
 ### [Темы и вопросы](./details/topics-and-questions.md)
 
@@ -68,15 +68,15 @@ Load types, teaching assignments, enrollments, lecture assignments и прогр
 
 ### [Тесты и назначения](./details/tests-and-assignments.md)
 
-Тесты, правила отбора вопросов, назначения и низкоуровневый administrative attempt API.
+Ассессменты, правила отбора вопросов, назначения и низкоуровневый administrative attempt API.
 
-### [Student Learning API](./details/student-learning.md)
+### [Employee Learning API](./details/employee-learning.md)
 
-Безопасный контракт студента для предметов, лекций, тестов, попыток и отправки ответов.
+Безопасный контракт сотрудника для навыков, статей, ассессментов, попыток и отправки ответов.
 
 ### [Результаты](./details/results.md)
 
-Read API результатов для преподавателя/администратора и студента.
+Read API результатов для наставника/администратора и сотрудника.
 
 ### [Резервные копии](./details/database-backups.md)
 

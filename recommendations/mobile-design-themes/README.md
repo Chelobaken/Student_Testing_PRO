@@ -7,9 +7,9 @@
 
 | Тема | Идея | Статус | Документ |
 |---|---|---|---|
-| **A «Политех»** | фирменный стиль kubstu.ru: электрический синий, Unbounded + Onest, «пилюли», плитки-бенто | **DONE** — реализована, по умолчанию | этот файл (как образец) |
-| **B «Кафедра»** | спокойно, по-академически: Golos Text, много воздуха, сгруппированные списки, тонкие линии | **DONE** — реализована | [THEME_B_KAFEDRA.md](THEME_B_KAFEDRA.md) |
-| **C «Зачёт»** | тёмная и игровая: Rubik, «объёмные» кнопки, кольца прогресса, серия дней | **DONE** — реализована | [THEME_C_ZACHET.md](THEME_C_ZACHET.md) |
+| **A «Бизнес»** | фирменный стиль Skill Check PRO: электрический синий, Unbounded + Onest, «пилюли», плитки-бенто | **DONE** — реализована, по умолчанию | этот файл (как образец) |
+| **B «Студия»** | спокойно, по-корпоративно: Golos Text, много воздуха, сгруппированные списки, тонкие линии | **DONE** — реализована | [THEME_B_STUDIO.md](THEME_B_STUDIO.md) |
+| **C «Спринт»** | тёмная и игровая: Rubik, «объёмные» кнопки, кольца прогресса, серия дней | **DONE** — реализована | [THEME_C_SPRINT.md](THEME_C_SPRINT.md) |
 
 Каждая тема B и C — отдельная задача для одной сессии Claude Code. Их можно делать параллельно в разных ветках:
 пересекаются они только в нескольких строках `when` (см. «Точки расширения»), конфликты тривиальные.
@@ -25,7 +25,7 @@
 2. **Токены** (`DesignTokens`): шрифты, форма и высота кнопок, «объёмность», форма карточек/чипов/полей/плиток,
    рамка у карточек, вид верхней панели, вид заголовков разделов, вид нижней навигации, вид вариантов ответа.
 3. **Общие компоненты** (`core/ui/Components.kt`, `navigation/MainShell.kt`) читают токены — поэтому ~40 экранов
-   преподавателя и администратора перекрашиваются сами, их трогать не нужно.
+   наставника и администратора перекрашиваются сами, их трогать не нужно.
    Стандартные Material-компоненты тоже следуют теме: `MaterialTheme.shapes` собирается из токенов
    (`appShapes()` в `Theme.kt`):
 
@@ -41,7 +41,7 @@
    В экранах **не** берите `MaterialTheme.shapes.small/large` для своих элементов: при `chipShape = pill` строка
    или окно станут «пилюлей»/кругом. Берите нужный токен напрямую (`Design.tokens.tileShape`, `fieldShape`, …).
 4. **«Фирменные» экраны** — три места, где у темы своя компоновка, а не только стиль:
-   главная студента, шапка лекции, шапка итога теста. Для них у каждой темы свой Composable.
+   главная сотрудника, шапка статьи, шапка итога ассессмента. Для них у каждой темы свой Composable.
 
 Поверх темы всегда работают пользовательские настройки (их **не** трогать):
 - «Светлая или тёмная»: как в системе / светлая / тёмная — тема обязана иметь и светлую, и тёмную палитру;
@@ -51,10 +51,10 @@
 ### Файлы
 
 ```
-mobile/shared/src/commonMain/kotlin/org/santayn/testing/mobile/
+mobile/shared/src/commonMain/kotlin/org/santayn/skillcheck/mobile/
   core/ui/design/DesignTheme.kt   — enum DesignTheme, DesignTokens, BrandColors, ThemePalette,
                                     SectionTitleStyle, NavBarStyle, AnswerStyle, LocalDesign, Design.tokens/brand
-  core/ui/design/PolytechTheme.kt — ОБРАЗЕЦ: палитры, шрифты и токены темы A
+  core/ui/design/BusinessTheme.kt — ОБРАЗЕЦ: палитры, шрифты и токены темы A
   core/ui/Theme.kt                — сборка темы, общий «Высокий контраст», реестры palette()/tokens()
   core/ui/Components.kt           — общие компоненты на токенах: AppScreen, AppIconButton, AppCard, NavCard,
                                     SectionTitle, StatusChip, Banner, StatTile, поля, BusyButton(accent), Modifier.depth,
@@ -62,14 +62,14 @@ mobile/shared/src/commonMain/kotlin/org/santayn/testing/mobile/
                                     AppButton / AppOutlinedButton (кнопки в форме темы), AppFab (плавающая кнопка с подписью)
   core/ui/Controls.kt             — свои контролы вместо Material: AppTextField, PickerField + PickerSheet (выбор снизу),
                                     индикаторы переключателя/флажка/радио, AppFilterChip, AppSlider — на токенах темы
-  feature/tests/MatchingBoard.kt  — сопоставление перетаскиванием (общее для всех тем)
+  feature/assessments/MatchingBoard.kt  — сопоставление перетаскиванием (общее для всех тем)
   navigation/MainShell.kt         — AppNavigationBar: CLASSIC и FLOATING_PILL
   feature/home/HomeData.kt        — HomeViewModel: данные главной (общие для всех тем)
-  feature/home/PolytechHome.kt    — главная темы A
+  feature/home/BusinessHome.kt    — главная темы A
   feature/home/HomeScreens.kt     — HomeScreen: выбор компоновки главной по теме
-  feature/learning/LectureHero.kt — шапка лекции по теме
-  feature/tests/ResultHero.kt     — шапка итога теста по теме
-  feature/tests/TestScreen.kt     — тест по одному вопросу (общий), QuestionCard по AnswerStyle
+  feature/learning/ArticleHero.kt — шапка статьи по теме
+  feature/assessments/ResultHero.kt     — шапка итога ассессмента по теме
+  feature/assessments/AssessmentScreen.kt     — ассессмент по одному вопросу (общий), QuestionCard по AnswerStyle
   feature/profile/DisplaySettings.kt — «Стиль оформления»: появляется сам, когда тем > 1
   core/platform/SystemBars.kt     — LightStatusBarIcons(): белые значки статус-бара над цветной панелью
 mobile/shared/src/commonMain/composeResources/font/ — шрифты (лицензии: mobile/FONTS.md)
@@ -84,23 +84,23 @@ mobile/shared/src/androidDeviceTest/.../a11y/AccessibilityUiTests.kt — UI-те
 
 | Где | Что добавить |
 |---|---|
-| `Theme.kt` → `DesignTheme.palette()` | `DesignTheme.KAFEDRA -> KafedraPalette` |
-| `Theme.kt` → `DesignTheme.tokens()` | `DesignTheme.KAFEDRA -> kafedraTokens()` |
-| `HomeScreens.kt` → `HomeScreen` | `DesignTheme.KAFEDRA -> KafedraHome(...)` |
-| `LectureHero.kt` → `LectureHero` | `DesignTheme.KAFEDRA -> KafedraLectureHero(...)` |
-| `ResultHero.kt` → `ResultHero` | `DesignTheme.KAFEDRA -> KafedraResultHero(...)` |
+| `Theme.kt` → `DesignTheme.palette()` | `DesignTheme.STUDIO -> StudioPalette` |
+| `Theme.kt` → `DesignTheme.tokens()` | `DesignTheme.STUDIO -> studioTokens()` |
+| `HomeScreens.kt` → `HomeScreen` | `DesignTheme.STUDIO -> StudioHome(...)` |
+| `ArticleHero.kt` → `ArticleHero` | `DesignTheme.STUDIO -> StudioArticleHero(...)` |
+| `ResultHero.kt` → `ResultHero` | `DesignTheme.STUDIO -> StudioResultHero(...)` |
 
 Если теме нужен новый **вид** компонента (например, C нужна панель навигации `FLOATING_ICONS`, а B — заголовок
 экрана «крупным заголовком»), добавляется значение в соответствующий enum токенов (`NavBarStyle`, …) и ветка в
-компоненте. Новые **поля** `DesignTokens` добавлять можно, но тогда задайте их и в `polytechTokens()` так, чтобы
+компоненте. Новые **поля** `DesignTokens` добавлять можно, но тогда задайте их и в `businessTokens()` так, чтобы
 тема A выглядела как раньше.
 
 ---
 
 ## 2. Порядок добавления темы (по шагам)
 
-1. **Ветка.** От `feature/mobile-app` (или `master`, если PR уже влит): `feature/mobile-theme-kafedra` /
-   `feature/mobile-theme-zachet`.
+1. **Ветка.** От `feature/mobile-app` (или `master`, если PR уже влит): `feature/mobile-theme-studio` /
+   `feature/mobile-theme-sprint`.
 2. **Шрифт.** Скачайте вариативный TTF из Google Fonts (OFL) в `composeResources/font/` строчными латинскими
    буквами, без скобок, и допишите строку в `mobile/FONTS.md`:
    ```
@@ -108,13 +108,13 @@ mobile/shared/src/androidDeviceTest/.../a11y/AccessibilityUiTests.kt — UI-те
    ```
    Проверьте, что это TTF (первые байты `00 01 00 00`), а не HTML-страница. Ресурс станет `Res.font.golos_text`.
 3. **Enum.** В `DesignTheme` добавьте значение с `title` (в настройках показывается только название, без описания).
-4. **Тема.** Создайте `core/ui/design/<Name>Theme.kt` по образцу `PolytechTheme.kt`: `lightColorScheme`,
+4. **Тема.** Создайте `core/ui/design/<Name>Theme.kt` по образцу `BusinessTheme.kt`: `lightColorScheme`,
    `darkColorScheme`, два `StatusColors`, два `BrandColors`, `<Name>Palette`, `<name>Tokens()`.
-   Шрифт — через `variableFont(Res.font.xxx, listOf(...весов))` из `PolytechTheme.kt`.
+   Шрифт — через `variableFont(Res.font.xxx, listOf(...весов))` из `BusinessTheme.kt`.
 5. **Реестры.** Ветки в `palette()` и `tokens()` в `Theme.kt`.
 6. **Новые виды компонентов**, если нужны (см. документ темы): значения enum + ветки в компонентах.
-7. **Фирменные экраны.** `feature/home/<Name>Home.kt`, ветки в `LectureHero.kt` и `ResultHero.kt`.
-   Данные — только из `HomeViewModel`, `LectureViewModel`, `SubmitAttemptResponse`; если для элемента макета данных
+7. **Фирменные экраны.** `feature/home/<Name>Home.kt`, ветки в `ArticleHero.kt` и `ResultHero.kt`.
+   Данные — только из `HomeViewModel`, `ArticleViewModel`, `SubmitAttemptResponse`; если для элемента макета данных
    нет — **не выдумывайте** его (см. «Правила»).
 8. **Сборка и тесты** (раздел 4). `ContrastTests` и `AccessibilityUiTests` проверят новую тему автоматически.
 9. **Ручная проверка** на эмуляторе: светлая, тёмная, высокий контраст, «Очень крупный» текст (раздел 4).
@@ -128,7 +128,7 @@ mobile/shared/src/androidDeviceTest/.../a11y/AccessibilityUiTests.kt — UI-те
 - **Бэкенд не меняется.** Нужны данные, которых нет в API, — элемент не делается или делается из имеющихся
   данных честно; запишите это в раздел «Требует backend» документа темы.
 - **Не выдумывать данные.** В макетах есть условные элементы (срок «до 15 октября», «осталась 1 попытка»,
-  «время 6:18»). Срока теста, времени прохождения и прогресса по предмету в API нет: такие элементы опускаются
+  «время 6:18»). Срока ассессмента, времени прохождения и прогресса по навыку в API нет: такие элементы опускаются
   или заменяются реальными (что именно — расписано в документах тем).
 - **Тема A не должна измениться.** После работы сравните скриншоты A до/после (раздел 4) — они должны совпадать.
 - **Доступность — не хуже A** (ориентир WCAG 2.1 AA / ГОСТ Р 52872-2019):
@@ -160,18 +160,18 @@ mobile/shared/src/androidDeviceTest/.../a11y/AccessibilityUiTests.kt — UI-те
 
 ---
 
-## 4. Сборка, тесты, проверка
+## 4. Сборка, ассессменты, проверка
 
 ### Окружение (Windows, путь проекта с кириллицей)
 
 - JDK 21: `JAVA_HOME="C:\Program Files\Java\jdk-21"`; Android SDK с Platform 37.
-- Каталоги сборки вынесены в `%USERPROFILE%\.student-testing-build` (иначе тесты не находят классы из-за кириллицы).
+- Каталоги сборки вынесены в `%USERPROFILE%\.skill-check-build` (иначе ассессменты не находят классы из-за кириллицы).
 - Инкрементальная компиляция Kotlin выключена (`kotlin.incremental=false`) — полная пересборка `shared` ~30–40 с, это нормально.
 - Если сборка падает с «Storage … is already registered» — это и есть баг IC; не включайте инкрементальную компиляцию.
 - Бэкенд: из корня репозитория `docker compose up -d`; эмулятор ходит на `http://10.0.2.2:8080/api/v1`.
-- Тестовые пользователи: `student/student1`, `teacher/teacher1`, `admin/admin123`.
-- **Не отправляйте попытки теста** под `student` без нужды: у тестового теста 2 попытки, они кончатся.
-  Итог теста проверяйте UI-тестом со снимком (ниже).
+- Тестовые пользователи: `employee/employee1`, `mentor/mentor1`, `admin/admin123`.
+- **Не отправляйте попытки ассессмента** под `employee` без нужды: у тестового ассессмента 2 попытки, они кончатся.
+  Итог ассессмента проверяйте UI-тестом со снимком (ниже).
 
 ### Команды (из `mobile/`)
 
@@ -183,8 +183,8 @@ mobile/shared/src/androidDeviceTest/.../a11y/AccessibilityUiTests.kt — UI-те
 ./gradlew :shared:connectedAndroidDeviceTest         # UI-тесты доступности (каждая тема × каждый тест)
 ```
 
-Отчёты: `%USERPROFILE%\.student-testing-build\shared\test-results\testAndroidHostTest\*.xml`,
-`%USERPROFILE%\.student-testing-build\shared\outputs\androidTest-results\connected\androidMain\*.xml`.
+Отчёты: `%USERPROFILE%\.skill-check-build\shared\test-results\testAndroidHostTest\*.xml`,
+`%USERPROFILE%\.skill-check-build\shared\outputs\androidTest-results\connected\androidMain\*.xml`.
 
 ### Снимки экранов из UI-тестов
 
@@ -193,23 +193,23 @@ mobile/shared/src/androidDeviceTest/.../a11y/AccessibilityUiTests.kt — UI-те
 
 ```
 ./gradlew :shared:installAndroidDeviceTest
-adb shell am instrument -w -e class org.santayn.testing.mobile.a11y.AccessibilityUiTests \
-  org.santayn.testing.mobile.shared.test/androidx.test.runner.AndroidJUnitRunner
-adb pull /sdcard/Android/data/org.santayn.testing.mobile.shared.test/files/screens ./screens
+adb shell am instrument -w -e class org.santayn.skillcheck.mobile.a11y.AccessibilityUiTests \
+  org.santayn.skillcheck.mobile.shared.test/androidx.test.runner.AndroidJUnitRunner
+adb pull /sdcard/Android/data/org.santayn.skillcheck.mobile.shared.test/files/screens ./screens
 ```
 
-Добавьте в тест снимки своей главной/шапки лекции, если делаете их в превью-обёртке (без ViewModel).
+Добавьте в ассессмент снимки своей главной/шапки статьи, если делаете их в превью-обёртке (без ViewModel).
 
 ### Ручная проверка на эмуляторе (обязательно)
 
-- Профиль → «Стиль оформления» → своя тема. Пройти: главная → предмет → лекции → лекция → «Продолжить тест»
+- Профиль → «Стиль оформления» → своя тема. Пройти: главная → навык → статьи → статья → «Продолжить ассессмент»
   (переключать вопросы сегментами, не отправлять) → «Результаты» → «Профиль».
-- То же под `teacher`: главная, «Предметы», «Контент» → «Темы», «Вопросы», «Создать тест», «Лекции», «Шаблоны курса»,
+- То же под `mentor`: главная, «Навыки», «Контент» → «Темы», «Вопросы», «Создать ассессмент», «Статьи», «Шаблоны курса»,
   «Моя нагрузка», «Результаты», «Профиль».
-- То же под `admin`: **каждый** пункт «Структуры» (Факультеты, Группы → «Состав группы», Справочник предметов,
-  Предметы факультетов, Преподаватели и предметы, Учебная нагрузка) и «Доступа» (Пользователи → карточка
+- То же под `admin`: **каждый** пункт «Структуры» (Департаменты, Команды → «Состав команды», Справочник навыков,
+  Навыки департаментов, Наставники и навыки, Нагрузка наставников) и «Доступа» (Пользователи → карточка
   пользователя, Роли и права, Резервные копии), «Главная» → «Результаты».
-  Откройте хотя бы по одному: редактор («Добавить»), окно выбора (поле «Преподаватель»), подтверждение удаления
+  Откройте хотя бы по одному: редактор («Добавить»), окно выбора (поле «Наставник»), подтверждение удаления
   (нажмите «Удалить», затем «Отмена») — так видны формы диалогов, полей и чипов.
 - Сценарием через `adb` переходите осторожно: «Назад» на корневой вкладке закрывает приложение, и следующий
   скриншот снимет рабочий стол. Перед снимком проверяйте, что приложение впереди:
@@ -226,8 +226,8 @@ adb pull /sdcard/Android/data/org.santayn.testing.mobile.shared.test/files/scree
 - [ ] Тема выбирается в профиле и на экране входа (кнопка ♿), выбор сохраняется после перезапуска.
 - [ ] Палитры светлая и тёмная; `ContrastTests` зелёные (включая добавленные пары).
 - [ ] `AccessibilityUiTests` зелёные на эмуляторе для **всех** тем.
-- [ ] Главная, шапка лекции, итог теста — по макету темы; остальные экраны выглядят цельно (общие компоненты).
-- [ ] Пройдены все экраны преподавателя и администратора (список в «Ручной проверке»), включая диалоги:
+- [ ] Главная, шапка статьи, итог ассессмента — по макету темы; остальные экраны выглядят цельно (общие компоненты).
+- [ ] Пройдены все экраны наставника и администратора (список в «Ручной проверке»), включая диалоги:
       ничего не «выпадает» из темы (чужие формы кнопок, круглые окна, поля-«пилюли»), падений нет.
 - [ ] «Очень крупный» текст, высокий контраст, тёмная — без поломок вёрстки.
 - [ ] Тема A не изменилась (сравнение снимков).
@@ -238,15 +238,15 @@ adb pull /sdcard/Android/data/org.santayn.testing.mobile.shared.test/files/scree
 
 ## 5. Промпт для запуска сессии Claude Code
 
-Откройте Claude Code в корне репозитория и вставьте (замените `THEME_B_KAFEDRA.md` на `THEME_C_ZACHET.md` для темы C):
+Откройте Claude Code в корне репозитория и вставьте (замените `THEME_B_STUDIO.md` на `THEME_C_SPRINT.md` для темы C):
 
 ```
 Задача: добавить в мобильное приложение (папка mobile/, Kotlin Multiplatform + Compose) новую тему оформления.
-Прочитай целиком recommendations/mobile-design-themes/README.md и recommendations/mobile-design-themes/THEME_B_KAFEDRA.md
+Прочитай целиком recommendations/mobile-design-themes/README.md и recommendations/mobile-design-themes/THEME_B_STUDIO.md
 и сделай всё, что там описано, строго по шагам раздела 2 README.
-Перед кодом изучи образец темы A: mobile/shared/src/commonMain/kotlin/org/santayn/testing/mobile/core/ui/design/PolytechTheme.kt,
-feature/home/PolytechHome.kt, feature/learning/LectureHero.kt, feature/tests/ResultHero.kt.
+Перед кодом изучи образец темы A: mobile/shared/src/commonMain/kotlin/org/santayn/skillcheck/mobile/core/ui/design/BusinessTheme.kt,
+feature/home/BusinessHome.kt, feature/learning/ArticleHero.kt, feature/assessments/ResultHero.kt.
 Макеты — recommendations/mobile-design-themes/mockups/varianty-dizaina.html (нужный ряд).
 Бэкенд не меняй, данные не выдумывай, тему A не ломай. Работай в отдельной ветке.
-В конце: все тесты из раздела 4, ручная проверка на эмуляторе, снимки экранов, отчёт что сделано и что нет.
+В конце: все ассессменты из раздела 4, ручная проверка на эмуляторе, снимки экранов, отчёт что сделано и что нет.
 ```

@@ -26,7 +26,7 @@ class CriteriaParsingTests(unittest.TestCase):
 class AssembleTests(unittest.TestCase):
     def test_blocks_lists_and_margins(self):
         markdown = assemble([
-            (line("Курс лекций", 10), "MARGIN"),
+            (line("Курс статей", 10), "MARGIN"),
             (line("Индексы", 60, height=30), "H1"),
             (line("Индекс ускоряет поиск строк в таб-", 120), "P_START"),
             (line("лице и занимает место.", 150), "P_CONT"),
@@ -80,7 +80,7 @@ if __name__ == "__main__":
 
 
 class FakeGrader:
-    """Grader без модели: вероятности задаются тестом."""
+    """Grader без модели: вероятности задаются ассессментом."""
 
     def __init__(self, criteria_probs, reference_prob):
         from app.grader import Grader

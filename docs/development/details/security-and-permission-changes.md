@@ -30,11 +30,11 @@ Admin UI получает permissions динамически, поэтому fro
 
 ## Новая workspace role
 
-Это гораздо более крупное изменение. Frontend жёстко знает `STUDENT`, `TEACHER`, `ADMIN` через route meta, workspace labels/priority, navigation, guards, role switcher и tests.
+Это гораздо более крупное изменение. Frontend жёстко знает `EMPLOYEE`, `MENTOR`, `ADMIN` через route meta, workspace labels/priority, navigation, guards, role switcher и tests.
 
-## Student contract
+## Employee contract
 
-Student response не должен раскрывать:
+Employee response не должен раскрывать:
 
 - `correctAnswer`;
 - `option.correct`;

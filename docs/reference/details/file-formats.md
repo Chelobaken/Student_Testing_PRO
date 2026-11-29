@@ -10,7 +10,7 @@
 
 Парсинг выполняется backend через Apache POI. Формат документа должен соответствовать ожидаемой структуре вопросов проекта.
 
-## Материалы лекций
+## Материалы статей
 
 Специального allowlist расширений в текущем backend нет. Ограничения определяются multipart limits и проверками непустого файла.
 
@@ -22,10 +22,10 @@
 
 ```text
 application/sql
-student-test-database-backup-<timestamp>.sql
+skill-check-database-backup-<timestamp>.sql
 ```
 
-Backup создаётся через `pg_dump` и не включает volume `lecture-uploads`.
+Backup создаётся через `pg_dump` и не включает volume `article-uploads`.
 
 ## Database restore
 
@@ -35,4 +35,4 @@ Web UI ориентирован на `.sql` и принимает SQL-файл �
 
 ## Binary download
 
-Материалы лекций и SQL backup возвращаются бинарным response с `Content-Disposition: attachment`; frontend использует `responseType: blob`.
+Материалы статей и SQL backup возвращаются бинарным response с `Content-Disposition: attachment`; frontend использует `responseType: blob`.

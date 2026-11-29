@@ -46,36 +46,36 @@ const authStore =
 const error = ref('')
 
 const {
-  subjects,
-  lectures,
-  tests,
-  groups,
-  students,
-  subjectId,
-  lectureId,
-  testId,
-  groupId,
-  studentId,
-  subjectLabel,
-  lectureLabel,
-  testLabel,
-  groupLabel,
-  studentLabel,
-  resetAfterSubject,
-  resetAfterLecture,
-  resetAfterTest,
-  resetAfterGroup,
-  resetStudentSubject,
-  resetInvalidStudentTest,
-  setStudentTestOptions,
-  selectedStudentTestIsValid,
-  teacherParams,
-  studentParams,
+  skills,
+  articles,
+  assessments,
+  teams,
+  employees,
+  skillId,
+  articleId,
+  assessmentId,
+  teamId,
+  employeeId,
+  skillLabel,
+  articleLabel,
+  assessmentLabel,
+  teamLabel,
+  employeeLabel,
+  resetAfterSkill,
+  resetAfterArticle,
+  resetAfterAssessment,
+  resetAfterTeam,
+  resetEmployeeSkill,
+  resetInvalidEmployeeAssessment,
+  setEmployeeAssessmentOptions,
+  selectedEmployeeAssessmentIsValid,
+  mentorParams,
+  employeeParams,
 } = useResultsFilters()
 
-const teacherMode = computed(() => {
+const mentorMode = computed(() => {
   return (
-    authStore.isTeacherMode ||
+    authStore.isMentorMode ||
     authStore.isAdminMode
   )
 })
@@ -84,19 +84,19 @@ const {
   loadingResults,
   resultData,
   invalidateResults,
-  loadStudentContextResults,
+  loadEmployeeContextResults,
   loadResults,
-  onStudentTestChange,
+  onEmployeeAssessmentChange,
   disposeResultsData,
 } = useResultsData({
-  teacherMode,
-  subjectId,
-  testId,
-  teacherParams,
-  studentParams,
-  setStudentTestOptions,
-  selectedStudentTestIsValid,
-  resetInvalidStudentTest,
+  mentorMode,
+  skillId,
+  assessmentId,
+  mentorParams,
+  employeeParams,
+  setEmployeeAssessmentOptions,
+  selectedEmployeeAssessmentIsValid,
+  resetInvalidEmployeeAssessment,
   error,
 })
 
@@ -104,50 +104,50 @@ const {
   loadingInitial,
   loadingOptions,
   init,
-  onSubjectChange,
-  onLectureChange,
-  onTestChange,
-  onGroupChange,
+  onSkillChange,
+  onArticleChange,
+  onAssessmentChange,
+  onTeamChange,
 } = useResultsContextOptions({
   authStore,
-  teacherMode,
-  subjects,
-  lectures,
-  tests,
-  groups,
-  students,
-  subjectId,
-  lectureId,
-  testId,
-  groupId,
-  resetAfterSubject,
-  resetAfterLecture,
-  resetAfterTest,
-  resetAfterGroup,
-  resetStudentSubject,
+  mentorMode,
+  skills,
+  articles,
+  assessments,
+  teams,
+  employees,
+  skillId,
+  articleId,
+  assessmentId,
+  teamId,
+  resetAfterSkill,
+  resetAfterArticle,
+  resetAfterAssessment,
+  resetAfterTeam,
+  resetEmployeeSkill,
   invalidateResults,
-  loadStudentContextResults,
+  loadEmployeeContextResults,
   disposeResultsData,
   error,
 })
 
 const resultMode = computed(() => {
-  return teacherMode.value
-    ? 'teacher'
-    : 'student'
+  return mentorMode.value
+    ? 'mentor'
+    : 'employee'
 })
 
 const pageSubtitle = computed(() => {
-  if (teacherMode.value) {
+  if (mentorMode.value) {
     return (
       authStore.isAdminMode
-        ? 'Администратор может выбрать любой предмет, лекцию, тест, группу и студента.'
-        : 'Выберите предмет, лекцию, тест, группу и студента, чтобы получить результаты в виде раскрывающихся попыток.'
+        ? 'Администратор может выбрать любой навык, статью, ассессмент, команду и сотрудника.'
+        : 'Выберите навык, статью, ассессмент, команду и сотрудника, чтобы получить результаты в виде раскрывающихся попыток.'
     )
   }
 
   return (
-    'Ваши завершённые попытки и лучший результат по выбранному тесту.'
+    'Ваши завершённые попытки и лучший результат по выбранному ассессменту.'
   )
 })
 
@@ -160,26 +160,26 @@ const attempts = computed(() => {
     : []
 })
 
-const studentComparableAttempts = computed(() => {
-  if (teacherMode.value) {
+const employeeComparableAttempts = computed(() => {
+  if (mentorMode.value) {
     return []
   }
 
-  if (testId.value) {
+  if (assessmentId.value) {
     return attempts.value.filter(
       (attempt) =>
-        String(attempt.testId) ===
-        String(testId.value)
+        String(attempt.assessmentId) ===
+        String(assessmentId.value)
     )
   }
 
-  const testIds =
+  const assessmentIds =
     new Set(
       attempts.value
         .map(
           (attempt) =>
             Number(
-              attempt.testId
+              attempt.assessmentId
             )
         )
         .filter(
@@ -190,29 +190,29 @@ const studentComparableAttempts = computed(() => {
     )
 
   /*
-   * Не сравниваем результаты разных тестов. Без выбранного testId
+   * Не сравниваем результаты разных ассессментов. Без выбранного assessmentId
    * лучшая попытка определяется только если backend вернул попытки
-   * одного теста.
+   * одного ассессмента.
    */
-  return testIds.size <= 1
+  return assessmentIds.size <= 1
     ? attempts.value
     : []
 })
 
-const studentBestAttempt = computed(() => {
+const employeeBestAttempt = computed(() => {
   return bestAttempt(
-    studentComparableAttempts.value
+    employeeComparableAttempts.value
   )
 })
 
-const studentBestScore = computed(() => {
+const employeeBestScore = computed(() => {
   return attemptScoreSummary(
-    studentBestAttempt.value
+    employeeBestAttempt.value
   )
 })
 
 const stats = computed(() => {
-  if (teacherMode.value) {
+  if (mentorMode.value) {
     return (
       resultData.value?.stats ?? {
         total: 0,
@@ -223,7 +223,7 @@ const stats = computed(() => {
   }
 
   return (
-    studentBestAttempt.value
+    employeeBestAttempt.value
       ?.stats ?? {
       total: 0,
       right: 0,
@@ -241,39 +241,39 @@ const attemptCount = computed(() => {
 })
 
 const displayedAttemptCount = computed(() => {
-  if (teacherMode.value) {
+  if (mentorMode.value) {
     return attemptCount.value
   }
 
-  return studentBestAttempt.value
-    ? studentComparableAttempts.value.length
+  return employeeBestAttempt.value
+    ? employeeComparableAttempts.value.length
     : attemptCount.value
 })
 
 const displayedPercent = computed(() => {
-  return teacherMode.value
+  return mentorMode.value
     ? Number(stats.value.percent) || 0
-    : studentBestScore.value.percent
+    : employeeBestScore.value.percent
 })
 
 const breadcrumbs = computed(() => {
   const parts = []
 
   if (
-    !teacherMode.value &&
-    subjectId.value
+    !mentorMode.value &&
+    skillId.value
   ) {
-    const subject =
-      subjects.value.find(
+    const skill =
+      skills.value.find(
         (item) =>
           String(item.id) ===
-          String(subjectId.value)
+          String(skillId.value)
       )
 
-    if (subject) {
+    if (skill) {
       parts.push(
-        `Предмет: ${
-          subject.name ||
+        `Навык: ${
+          skill.name ||
           'без названия'
         }`
       )
@@ -282,44 +282,44 @@ const breadcrumbs = computed(() => {
 
   if (
     resultData.value
-      ?.selectedTestName
+      ?.selectedAssessmentName
   ) {
     parts.push(
-      `Тест: ${
+      `Ассессмент: ${
         resultData.value
-          .selectedTestName
+          .selectedAssessmentName
       }`
     )
   }
 
   if (
     resultData.value
-      ?.selectedGroupName
+      ?.selectedTeamName
   ) {
     parts.push(
-      `Группа: ${
+      `Команда: ${
         resultData.value
-          .selectedGroupName
+          .selectedTeamName
       }`
     )
   }
 
   if (
-    teacherMode.value &&
+    mentorMode.value &&
     resultData.value
-      ?.selectedStudentName
+      ?.selectedEmployeeName
   ) {
     parts.push(
-      `Студент: ${
+      `Сотрудник: ${
         resultData.value
-          .selectedStudentName
+          .selectedEmployeeName
       }`
     )
   }
 
-  if (!teacherMode.value) {
+  if (!mentorMode.value) {
     parts.push(
-      'Режим студента: только ваши результаты'
+      'Режим сотрудника: только ваши результаты'
     )
   }
 
@@ -328,12 +328,12 @@ const breadcrumbs = computed(() => {
 
 const statsMessage = computed(() => {
   if (!resultData.value) {
-    return teacherMode.value
+    return mentorMode.value
       ? 'Выберите фильтры и нажмите «Показать результаты».'
       : 'Загрузка ваших результатов...'
   }
 
-  if (teacherMode.value) {
+  if (mentorMode.value) {
     return (
       `Найдено попыток: ${displayedAttemptCount.value}. ` +
       `Правильных ответов: ${stats.value.right ?? 0} ` +
@@ -346,24 +346,24 @@ const statsMessage = computed(() => {
     return 'Завершённых попыток по выбранным фильтрам нет.'
   }
 
-  if (!studentBestAttempt.value) {
+  if (!employeeBestAttempt.value) {
     return (
       `Найдено попыток: ${attemptCount.value}. ` +
-      'Выберите конкретный тест — итог будет показан по его лучшей попытке, ' +
-      'а не как сумма результатов разных попыток и тестов.'
+      'Выберите конкретный ассессмент — итог будет показан по его лучшей попытке, ' +
+      'а не как сумма результатов разных попыток и ассессментов.'
     )
   }
 
   return (
     `Лучшая попытка: №${
-      studentBestAttempt.value.attemptOrdinal ?? '—'
+      employeeBestAttempt.value.attemptOrdinal ?? '—'
     }. ` +
-    `Баллы: ${formatScoreNumber(studentBestScore.value.score)} ` +
-    `из ${formatScoreNumber(studentBestScore.value.maxScore)} ` +
-    `(${formatScoreNumber(studentBestScore.value.percent)}%). ` +
+    `Баллы: ${formatScoreNumber(employeeBestScore.value.score)} ` +
+    `из ${formatScoreNumber(employeeBestScore.value.maxScore)} ` +
+    `(${formatScoreNumber(employeeBestScore.value.percent)}%). ` +
     `Полностью верных ответов: ${stats.value.right ?? 0} ` +
     `из ${stats.value.total ?? 0}. ` +
-    `Всего завершённых попыток по тесту: ${displayedAttemptCount.value}.`
+    `Всего завершённых попыток по ассессменту: ${displayedAttemptCount.value}.`
   )
 })
 
@@ -387,7 +387,7 @@ onMounted(init)
 
 <template>
   <ResultsPageShell
-    title="Результаты тестов"
+    title="Результаты ассессментов"
     :subtitle="pageSubtitle"
   >
     <template #actions>
@@ -410,68 +410,68 @@ onMounted(init)
     />
 
     <UiCard
-      :title="teacherMode ? 'Фильтры' : 'Фильтр результатов'"
+      :title="mentorMode ? 'Фильтры' : 'Фильтр результатов'"
       :description="
-        teacherMode
-          ? 'Фильтры преподавателя применяются последовательно.'
-          : 'Необязательно: сузьте список до предмета или конкретного теста.'
+        mentorMode
+          ? 'Фильтры наставника применяются последовательно.'
+          : 'Необязательно: сузьте список до навыка или конкретного ассессмента.'
       "
-      :class="{ 'results-filter-card--student': !teacherMode }"
+      :class="{ 'results-filter-card--employee': !mentorMode }"
     >
       <div
         class="results-filters"
         :class="{
-          'results-filters--student':
-            !teacherMode,
+          'results-filters--employee':
+            !mentorMode,
         }"
       >
         <UiSelect
-          v-model="subjectId"
-          label="Предмет"
+          v-model="skillId"
+          label="Навык"
           :placeholder="
-            teacherMode
-              ? '-- выберите предмет --'
-              : '-- все предметы --'
+            mentorMode
+              ? '-- выберите навык --'
+              : '-- все навыки --'
           "
-          :options="subjects"
-          :option-label="subjectLabel"
+          :options="skills"
+          :option-label="skillLabel"
           option-value="id"
           :filter="true"
-          filter-placeholder="Поиск по предметам"
+          filter-placeholder="Поиск по навыкам"
           :disabled="loadingInitial"
-          @change="onSubjectChange"
+          @change="onSkillChange"
         />
 
         <UiSelect
-          v-if="!teacherMode"
-          v-model="testId"
-          label="Тест"
-          placeholder="-- все тесты --"
-          :options="tests"
-          :option-label="testLabel"
+          v-if="!mentorMode"
+          v-model="assessmentId"
+          label="Ассессмент"
+          placeholder="-- все ассессменты --"
+          :options="assessments"
+          :option-label="assessmentLabel"
           option-value="id"
           :disabled="
             loadingInitial ||
             loadingOptions ||
             loadingResults ||
-            !tests.length
+            !assessments.length
           "
-          @change="onStudentTestChange"
+          @change="onEmployeeAssessmentChange"
         />
 
-        <template v-if="teacherMode">
-          <div class="results-filter-group">
-            <h3 class="results-filter-group__title">1. Контекст теста</h3>
-            <div class="results-filter-group__controls">
-              <UiSelect v-model="lectureId" label="Лекция" placeholder="-- выберите лекцию --" :options="lectures" :option-label="lectureLabel" option-value="id" :disabled="!subjectId || loadingOptions" @change="onLectureChange" />
-              <UiSelect v-model="testId" label="Тест" placeholder="-- выберите тест --" :options="tests" :option-label="testLabel" option-value="id" :disabled="!lectureId || loadingOptions" @change="onTestChange" />
+        <template v-if="mentorMode">
+          <div class="results-filter-team">
+            <h3 class="results-filter-team__title">1. Контекст ассессмента</h3>
+            <div class="results-filter-team__controls">
+              <UiSelect v-model="articleId" label="Статья" placeholder="-- выберите статью --" :options="articles" :option-label="articleLabel" option-value="id" :disabled="!skillId || loadingOptions" @change="onArticleChange" />
+              <UiSelect v-model="assessmentId" label="Ассессмент" placeholder="-- выберите ассессмент --" :options="assessments" :option-label="assessmentLabel" option-value="id" :disabled="!articleId || loadingOptions" @change="onAssessmentChange" />
             </div>
           </div>
-          <div class="results-filter-group">
-            <h3 class="results-filter-group__title">2. Аудитория</h3>
-            <div class="results-filter-group__controls">
-              <UiSelect v-model="groupId" label="Группа" placeholder="-- выберите группу --" :options="groups" :option-label="groupLabel" option-value="id" :filter="true" filter-placeholder="Поиск по группам" :disabled="!testId || loadingOptions" @change="onGroupChange" />
-              <UiSelect v-model="studentId" label="Студент" placeholder="-- выберите студента --" :options="students" :option-label="studentLabel" option-value="id" :filter="true" filter-placeholder="Поиск по студентам" :disabled="!groupId || loadingOptions" />
+          <div class="results-filter-team">
+            <h3 class="results-filter-team__title">2. Аудитория</h3>
+            <div class="results-filter-team__controls">
+              <UiSelect v-model="teamId" label="Команда" placeholder="-- выберите команду --" :options="teams" :option-label="teamLabel" option-value="id" :filter="true" filter-placeholder="Поиск по командам" :disabled="!assessmentId || loadingOptions" @change="onTeamChange" />
+              <UiSelect v-model="employeeId" label="Сотрудник" placeholder="-- выберите сотрудника --" :options="employees" :option-label="employeeLabel" option-value="id" :filter="true" filter-placeholder="Поиск по сотрудникам" :disabled="!teamId || loadingOptions" />
             </div>
           </div>
         </template>
@@ -482,14 +482,14 @@ onMounted(init)
           size="lg"
           :loading="loadingResults"
           :loading-text="
-            teacherMode
+            mentorMode
               ? 'Загрузка результатов...'
               : 'Загрузка...'
           "
           @click="loadResults"
         >
           {{
-            teacherMode
+            mentorMode
               ? 'Показать результаты'
               : 'Показать мои результаты'
           }}
@@ -498,7 +498,7 @@ onMounted(init)
     </UiCard>
 
     <UiCard
-      v-if="!teacherMode || resultData"
+      v-if="!mentorMode || resultData"
       title="Сводка"
     >
       <div
@@ -516,15 +516,15 @@ onMounted(init)
       <UiStatGrid
         v-if="
           resultData &&
-          (teacherMode || studentBestAttempt)
+          (mentorMode || employeeBestAttempt)
         "
       >
         <UiStat>
           <template #label>
             {{
-              teacherMode
+              mentorMode
                 ? 'Попыток'
-                : 'Попыток по тесту'
+                : 'Попыток по ассессменту'
             }}
           </template>
 
@@ -534,7 +534,7 @@ onMounted(init)
         <UiStat>
           <template #label>Правильных</template>
 
-          <template v-if="teacherMode">
+          <template v-if="mentorMode">
             {{ stats.right ?? 0 }}
           </template>
           <template v-else>
@@ -547,19 +547,19 @@ onMounted(init)
         <UiStat>
           <template #label>
             {{
-              teacherMode
+              mentorMode
                 ? 'Всего ответов'
                 : 'Баллы'
             }}
           </template>
 
-          <template v-if="teacherMode">
+          <template v-if="mentorMode">
             {{ stats.total ?? 0 }}
           </template>
           <template v-else>
-            {{ formatScoreNumber(studentBestScore.score) }}
+            {{ formatScoreNumber(employeeBestScore.score) }}
             из
-            {{ formatScoreNumber(studentBestScore.maxScore) }}
+            {{ formatScoreNumber(employeeBestScore.maxScore) }}
           </template>
         </UiStat>
 
@@ -572,9 +572,9 @@ onMounted(init)
     <UiCard
       title="Попытки"
       :description="
-        teacherMode
+        mentorMode
           ? 'Каждую попытку можно раскрыть и посмотреть ответы.'
-          : 'Показаны все ваши завершённые попытки; лучшая попытка выбранного теста отмечена отдельно.'
+          : 'Показаны все ваши завершённые попытки; лучшая попытка выбранного ассессмента отмечена отдельно.'
       "
     >
       <UiLoadingState
@@ -596,7 +596,7 @@ onMounted(init)
           !attempts.length
         "
         :description="
-          teacherMode
+          mentorMode
             ? 'По выбранным фильтрам данных не найдено.'
             : 'У вас пока нет завершённых попыток тестирования.'
         "
@@ -610,15 +610,15 @@ onMounted(init)
           v-for="(attempt, index) in attempts"
           :key="
             attempt.attemptId ??
-            `${attempt.testId}-${attempt.studentId}-${index}`
+            `${attempt.assessmentId}-${attempt.employeeId}-${index}`
           "
           :attempt="attempt"
           :mode="resultMode"
           :best="
-            !teacherMode &&
-            studentBestAttempt &&
+            !mentorMode &&
+            employeeBestAttempt &&
             String(attempt.attemptId) ===
-              String(studentBestAttempt.attemptId)
+              String(employeeBestAttempt.attemptId)
           "
           :open="
             attempts.length === 1 &&
@@ -644,12 +644,12 @@ onMounted(init)
   align-items: end;
 }
 
-.results-filters--student {
+.results-filters--employee {
   grid-template-columns:
     repeat(2, minmax(0, 1fr));
 }
 
-.results-filters--student .results-filters__submit {
+.results-filters--employee .results-filters__submit {
   grid-column: 1 / -1;
   justify-self: start;
 }
@@ -681,12 +681,12 @@ onMounted(init)
 
 @media (max-width: 720px) {
   .results-filters,
-  .results-filters--student {
+  .results-filters--employee {
     grid-template-columns: 1fr;
   }
 
   .results-filters__submit,
-  .results-filters--student .results-filters__submit {
+  .results-filters--employee .results-filters__submit {
     width: 100%;
     grid-column: auto;
     justify-self: stretch;
@@ -699,9 +699,9 @@ onMounted(init)
   }
 }
 
-.results-filter-group { min-width: 0; padding: 12px; display: grid; gap: 10px; background: var(--st-surface-muted); border: 1px solid var(--st-border); border-radius: var(--st-radius-md); }
-.results-filter-group__title { margin: 0; color: var(--st-text-secondary); font-size: var(--st-font-sm); line-height: var(--st-line-normal); }
-.results-filter-group__controls { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 720px) { .results-filter-group__controls { grid-template-columns: 1fr; } }
+.results-filter-team { min-width: 0; padding: 12px; display: grid; gap: 10px; background: var(--st-surface-muted); border: 1px solid var(--st-border); border-radius: var(--st-radius-md); }
+.results-filter-team__title { margin: 0; color: var(--st-text-secondary); font-size: var(--st-font-sm); line-height: var(--st-line-normal); }
+.results-filter-team__controls { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .results-filter-team__controls { grid-template-columns: 1fr; } }
 
 </style>

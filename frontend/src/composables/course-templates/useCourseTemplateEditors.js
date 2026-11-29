@@ -82,7 +82,7 @@ export function useCourseTemplateEditors({
     if (!canWorkWithTemplates.value) {
       notice.value = {
         type: 'danger',
-        message: 'Выберите предмет преподавателя.',
+        message: 'Выберите навык наставника.',
       }
       return
     }
@@ -90,7 +90,7 @@ export function useCourseTemplateEditors({
     if (!templateCreationAllowed.value) {
       notice.value = {
         type: 'info',
-        message: 'Новый шаблон должен создать сам преподаватель.',
+        message: 'Новый шаблон должен создать сам наставник.',
       }
       return
     }
@@ -161,7 +161,7 @@ export function useCourseTemplateEditors({
 
   function templateValidationMessage() {
     if (!canWorkWithTemplates.value) {
-      return 'Выберите предмет преподавателя.'
+      return 'Выберите навык наставника.'
     }
 
     const name = String(templateOverlay.form.name ?? '').trim()

@@ -20,7 +20,7 @@
 
 ### Полный backup состоит из двух источников
 
-SQL backup не включает `lecture-uploads`.
+SQL backup не включает `article-uploads`.
 
 ## Средний приоритет
 
@@ -66,7 +66,7 @@ Schema lifecycle зависит от Hibernate + `schema.sql`.
 - Docker `unhealthy` не равен автоматическому restart;
 - нет метрик/alerting;
 - нет cleanup expired refresh tokens;
-- нет orphan lecture-file cleanup;
+- нет orphan article-file cleanup;
 - нет maintenance mode;
 - нет HA/multi-host orchestration;
 - DataLoader выполняется только на startup.

@@ -277,12 +277,12 @@ export const useAuthStore = defineStore(
         return this.hasRole('ADMIN')
       },
 
-      isTeacher() {
-        return this.hasRole('TEACHER')
+      isMentor() {
+        return this.hasRole('MENTOR')
       },
 
-      isStudent() {
-        return this.hasRole('STUDENT')
+      isEmployee() {
+        return this.hasRole('EMPLOYEE')
       },
 
       workspaceRoles() {
@@ -306,12 +306,12 @@ export const useAuthStore = defineStore(
         return this.workspaceRole === 'ADMIN'
       },
 
-      isTeacherMode() {
-        return this.workspaceRole === 'TEACHER'
+      isMentorMode() {
+        return this.workspaceRole === 'MENTOR'
       },
 
-      isStudentMode() {
-        return this.workspaceRole === 'STUDENT'
+      isEmployeeMode() {
+        return this.workspaceRole === 'EMPLOYEE'
       },
 
       isAccessTokenExpired: (
@@ -787,7 +787,7 @@ export const useAuthStore = defineStore(
           this.sessionEpoch
 
         // A manual identity refresh must also pick up external changes to
-        // teaching/group assignments even when user/roles remain identical.
+        // mentoring/team assignments even when user/roles remain identical.
         invalidateLearningContextCache(this)
 
         this.syncingIdentity = true

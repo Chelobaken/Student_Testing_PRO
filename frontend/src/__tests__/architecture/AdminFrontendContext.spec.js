@@ -18,10 +18,10 @@ function source(relativePath) {
 }
 
 describe('admin frontend context', () => {
-  it('loads all active teacher memberships for admin teacher screens', () => {
-    const composable = source('composables/teacher/useTeacherSubjects.js')
+  it('loads all active mentor memberships for admin mentor screens', () => {
+    const composable = source('composables/mentor/useMentorSkills.js')
 
-    const loader = source('utils/teacherSubjectContext.js')
+    const loader = source('utils/mentorSkillContext.js')
 
     expect(loader)
       .toContain('authStore.isAdminMode')
@@ -30,7 +30,7 @@ describe('admin frontend context', () => {
       .toContain('activeOnly: true')
 
     expect(composable)
-      .toContain('преподаватель #')
+      .toContain('наставник #')
   })
 
   it('uses admin-capable APIs for the admin results context', () => {
@@ -41,36 +41,36 @@ describe('admin frontend context', () => {
       .toContain('useResultsContextOptions')
 
     expect(resultsContext)
-      .toContain('subjectsApi.getAll({ signal })')
+      .toContain('skillsApi.getAll({ signal })')
 
     expect(resultsContext)
-      .toContain('lecturesApi.getAll({')
+      .toContain('articlesApi.getAll({')
 
     expect(resultsContext)
-      .toContain('lecturesApi.getTests(')
+      .toContain('articlesApi.getAssessments(')
   })
 
-  it('shows all subjects to admin regardless of admin person binding', () => {
-    const subjectsView = source('views/subjects/SubjectsView.vue')
+  it('shows all skills to admin regardless of admin person binding', () => {
+    const skillsView = source('views/skills/SkillsView.vue')
 
-    expect(subjectsView)
+    expect(skillsView)
       .toContain('if (authStore.isAdminMode)')
 
-    expect(subjectsView)
-      .toContain('loadSubjectCatalog(subjectsApi, cache)')
+    expect(skillsView)
+      .toContain('loadSkillCatalog(skillsApi, cache)')
   })
 
-  it('keeps the personal teacher profile tab tied to the TEACHER role', () => {
+  it('keeps the personal mentor profile tab tied to the MENTOR role', () => {
     const profileView = source('views/ProfileView.vue')
     const profileContext = source('composables/profile/useProfileContext.js')
 
     expect(profileView)
-      .toContain('v-if="authStore.isTeacher"')
+      .toContain('v-if="authStore.isMentor"')
 
     expect(profileContext)
-      .toContain('if (authStore.isTeacher)')
+      .toContain('if (authStore.isMentor)')
 
     expect(profileContext)
-      .not.toContain('authStore.isTeacher || authStore.isAdmin')
+      .not.toContain('authStore.isMentor || authStore.isAdmin')
   })
 })

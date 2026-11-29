@@ -55,11 +55,11 @@ function metricsLine(feature) {
   const metrics = feature.localMetrics
   if (!metrics) return ''
   if (metrics.score_within_0_25 !== undefined) {
-    return `Тест модели: балл совпал с разметкой ±25% — ${percent(metrics.score_within_0_25)}, `
+    return `Ассессмент модели: балл совпал с разметкой ±25% — ${percent(metrics.score_within_0_25)}, `
       + `критерии верно — ${percent(metrics.criterion_accuracy)}`
   }
   if (metrics.line_accuracy !== undefined) {
-    return `Тест модели: строки размечены верно — ${percent(metrics.line_accuracy)}`
+    return `Ассессмент модели: строки размечены верно — ${percent(metrics.line_accuracy)}`
   }
   return ''
 }

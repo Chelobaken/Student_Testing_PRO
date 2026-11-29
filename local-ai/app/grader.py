@@ -62,7 +62,7 @@ class Grader:
             confidence = float(np.min(np.abs(2 * probs[:, 0] - 1)))
             if variants:
                 # Защита от уверенных ошибок: ответ сравнивается и с эталоном целиком. Если оценка
-                # по критериям с ней расходится, решает преподаватель.
+                # по критериям с ней расходится, решает наставник.
                 reference_score = float(np.max(all_probs[len(parsed):, 0]))
                 disagreement = abs(score - reference_score)
                 if disagreement > DISAGREEMENT_LIMIT:
@@ -79,7 +79,7 @@ class Grader:
             probs = self._probabilities([reference_pair(question, variant, answer) for variant in variants])
             best = int(np.argmax(probs[:, 0]))
             score = float(probs[best, 0])
-            # Без критериев балл непрерывный: уверены в крайних значениях, середина — к преподавателю.
+            # Без критериев балл непрерывный: уверены в крайних значениях, середина — к наставнику.
             confidence = float(abs(2 * score - 1))
             score = round(score * 20) / 20
             matched, missing, criteria_details = [], [], []

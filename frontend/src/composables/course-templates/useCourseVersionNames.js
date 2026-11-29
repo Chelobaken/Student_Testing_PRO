@@ -4,8 +4,8 @@ import { coursesApi } from '@/api'
 import { createLatestRequestGuard } from '@/utils/latestRequest'
 
 /**
- * Names of the course versions referenced by teaching assignments
- * (TeachingAssignment.courseVersionId): versionId → «vN · название».
+ * Names of the course versions referenced by mentoring assignments
+ * (MentoringAssignment.courseVersionId): versionId → «vN · название».
  * A version the user cannot read stays unnamed (shown by id).
  */
 export function useCourseVersionNames(assignments) {

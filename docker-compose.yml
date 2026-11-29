@@ -1,15 +1,15 @@
-name: student-test
+name: skill-check
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: student-test-postgres
+    container_name: skill-check-postgres
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-student_test}
-      POSTGRES_USER: ${POSTGRES_USER:-student_test}
+      POSTGRES_DB: ${POSTGRES_DB:-skill_check}
+      POSTGRES_USER: ${POSTGRES_USER:-skill_check}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-student_test} -d ${POSTGRES_DB:-student_test}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-skill_check} -d ${POSTGRES_DB:-skill_check}"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -22,12 +22,12 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: student-test-backend:latest
-    container_name: student-test-backend
+    image: skill-check-backend:latest
+    container_name: skill-check-backend
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-student_test}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-student_test}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-skill_check}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-skill_check}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
       SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
@@ -51,7 +51,7 @@ services:
       APP_AI_TIMEOUT_SECONDS: ${APP_AI_TIMEOUT_SECONDS:-90}
       APP_AI_MONTHLY_TOKEN_LIMIT: ${APP_AI_MONTHLY_TOKEN_LIMIT:-20000000}
       APP_AI_MODEL_GRADING: ${APP_AI_MODEL_GRADING:-aliceai-llm-flash}
-      APP_AI_MODEL_LECTURE: ${APP_AI_MODEL_LECTURE:-aliceai-llm-flash}
+      APP_AI_MODEL_ARTICLE: ${APP_AI_MODEL_ARTICLE:-aliceai-llm-flash}
       APP_AI_MODEL_PRESENTATION: ${APP_AI_MODEL_PRESENTATION:-aliceai-llm}
       APP_AI_MODEL_IMAGE: ${APP_AI_MODEL_IMAGE:-aliceai-image-art-3.0}
       APP_AI_GRADING_ENABLED: ${APP_AI_GRADING_ENABLED:-true}
@@ -66,17 +66,17 @@ services:
       APP_AI_LOCAL_CRITERIA_MODEL: ${APP_AI_LOCAL_CRITERIA_MODEL:-st-criteria}
       APP_AI_ENGINE_GRADING: ${APP_AI_ENGINE_GRADING:-api}
       APP_AI_ENGINE_CRITERIA: ${APP_AI_ENGINE_CRITERIA:-api}
-      APP_AI_ENGINE_LECTURE_SCAN: ${APP_AI_ENGINE_LECTURE_SCAN:-api}
+      APP_AI_ENGINE_ARTICLE_SCAN: ${APP_AI_ENGINE_ARTICLE_SCAN:-api}
       APP_AI_STORAGE_DIR: /app/uploads/ai
       SERVER_PORT: 8080
-      APP_STORAGE_LECTURE_MATERIALS_DIR: /app/uploads/lecture-materials
+      APP_STORAGE_ARTICLE_MATERIALS_DIR: /app/uploads/article-materials
     depends_on:
       postgres:
         condition: service_healthy
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     volumes:
-      - lecture-uploads:/app/uploads/lecture-materials
+      - article-uploads:/app/uploads/article-materials
       - ai-files:/app/uploads/ai
     restart: unless-stopped
 
@@ -85,8 +85,8 @@ services:
     build:
       context: ./local-ai
       dockerfile: Dockerfile
-    image: student-test-local-ai:latest
-    container_name: student-test-local-ai
+    image: skill-check-local-ai:latest
+    container_name: skill-check-local-ai
     environment:
       LOCAL_AI_THREADS: ${LOCAL_AI_THREADS:-2}
     volumes:
@@ -98,7 +98,7 @@ services:
   # и APP_AI_LOCAL_LLM_BASE_URL=http://ollama:11434 в .env.
   ollama:
     image: ollama/ollama:0.12.0
-    container_name: student-test-ollama
+    container_name: skill-check-ollama
     profiles: ["local-llm"]
     environment:
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
@@ -120,8 +120,8 @@ services:
         VITE_API_TIMEOUT_MS: ${VITE_API_TIMEOUT_MS:-15000}
         VITE_SUBMIT_TIMEOUT_MS: ${VITE_SUBMIT_TIMEOUT_MS:-180000}
         VITE_FILE_TRANSFER_TIMEOUT_MS: ${VITE_FILE_TRANSFER_TIMEOUT_MS:-0}
-    image: student-test-frontend:latest
-    container_name: student-test-frontend
+    image: skill-check-frontend:latest
+    container_name: skill-check-frontend
     environment:
       BACKEND_HOST: backend
       BACKEND_PORT: "8080"
@@ -135,7 +135,13 @@ services:
     restart: unless-stopped
 
 volumes:
+  # Имена томов закреплены за прежними (до ребрендинга), чтобы существующие установки
+  # после обновления видели свои данные: БД, загруженные файлы, файлы ИИ и модели Ollama.
   postgres-data:
-  lecture-uploads:
+    name: student-test_postgres-data
+  article-uploads:
+    name: student-test_lecture-uploads
   ai-files:
+    name: student-test_ai-files
   ollama-data:
+    name: student-test_ollama-data

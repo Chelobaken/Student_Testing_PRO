@@ -3,9 +3,9 @@
 Tests are grouped by the product/domain they protect, not by implementation type.
 
 - `admin/` — administrator workspaces and their composables/components.
-- `teacher/` — teacher workflows (`lectures`, `questions`, `tests`, `topics`, `workload`, etc.).
-- `student/` — student learning and attempt lifecycle.
-- `results/` — shared/student/teacher results behavior.
+- `mentor/` — mentor workflows (`articles`, `questions`, `tests`, `topics`, `workload`, etc.).
+- `employee/` — employee learning and attempt lifecycle.
+- `results/` — shared/employee/mentor results behavior.
 - `auth/`, `profile/` — authentication and profile flows.
 - `ui/` — UI foundation, accessibility, responsive and theme contracts.
 - `navigation/` — application navigation and route contracts.

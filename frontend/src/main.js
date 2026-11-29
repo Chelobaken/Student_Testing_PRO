@@ -4,7 +4,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
 
-import StudentTestingPreset from '@/theme/studentTestingPreset'
+import SkillCheckPreset from '@/theme/skillCheckPreset'
 
 import AppRoot from './AppRoot.vue'
 import '@/assets/tailwind.css'
@@ -12,7 +12,7 @@ import '@/theme/fonts.css'
 import '@/theme/tokens.css'
 import '@/theme/base.css'
 import '@/theme/foundation.css'
-import '@/theme/lecture-content.css'
+import '@/theme/article-content.css'
 import 'primeicons/primeicons.css'
 
 import router from './router'
@@ -49,7 +49,7 @@ async function bootstrap() {
 
     theme: {
       preset:
-        StudentTestingPreset,
+        SkillCheckPreset,
 
       options: {
         darkModeSelector:

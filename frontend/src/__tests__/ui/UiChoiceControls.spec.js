@@ -102,7 +102,7 @@ describe('Ui choice control contracts', () => {
       modelValue: [],
       mode: 'multiple',
       value: 17,
-      label: 'Предмет',
+      label: 'Навык',
     })
 
     const control = wrapper.findComponent(CheckboxContractStub)
@@ -118,10 +118,10 @@ describe('Ui choice control contracts', () => {
 
   it('keeps the entire radio row associated with one native input and forwards one change event', async () => {
     const wrapper = mountChoice(UiRadio, {
-      modelValue: 'student',
-      value: 'teacher',
+      modelValue: 'employee',
+      value: 'mentor',
       name: 'role',
-      label: 'Преподаватель',
+      label: 'Наставник',
       description: 'Описание роли',
     })
 
@@ -134,11 +134,11 @@ describe('Ui choice control contracts', () => {
     expect(wrapper.attributes('for')).toBe(control.props('inputId'))
     expect(control.props('name')).toBe('role')
 
-    control.vm.$emit('update:modelValue', 'teacher')
+    control.vm.$emit('update:modelValue', 'mentor')
     control.vm.$emit('change', event)
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.emitted('update:modelValue')).toEqual([['teacher']])
+    expect(wrapper.emitted('update:modelValue')).toEqual([['mentor']])
     expect(wrapper.emitted('change')).toHaveLength(1)
     expect(wrapper.emitted('change')[0][0]).toBe(event)
   })

@@ -4,24 +4,24 @@
 
 ## Membership `role`
 
-Backend использует числовое поле `role` в разных membership-контекстах, однако его значение не совпадает с системными `STUDENT/TEACHER/ADMIN`.
+Backend использует числовое поле `role` в разных membership-контекстах, однако его значение не совпадает с системными `EMPLOYEE/MENTOR/ADMIN`.
 
 В seed-коде одновременно существуют:
 
 ```text
-MEMBERSHIP_ROLE_TEACHER = 1
-MEMBERSHIP_ROLE_STUDENT = 1
+MEMBERSHIP_ROLE_MENTOR = 1
+MEMBERSHIP_ROLE_EMPLOYEE = 1
 ```
 
-То есть `role=1` в `SubjectMembership` и `GroupMembership` имеет контекстно разный смысл. Не создавайте глобальный справочник `1 = teacher` или `1 = student`.
+То есть `role=1` в `SkillMembership` и `TeamMembership` имеет контекстно разный смысл. Не создавайте глобальный справочник `1 = mentor` или `1 = employee`.
 
 ## Статусы разных сущностей
 
 `status=1` также не глобален:
 
 ```text
-TestAssignment     1 = Черновик
-TeachingAssignment 1 = Активно
+AssessmentAssignment     1 = Черновик
+MentoringAssignment 1 = Активно
 ```
 
 Всегда используйте таблицу статусов конкретной сущности.
@@ -30,10 +30,10 @@ TeachingAssignment 1 = Активно
 
 Для следующих полей код задаёт диапазон, но не хранит единый канонический набор подписей:
 
-- `TeachingAssignmentEnrollment.status` (`1..4`);
-- `LectureAssignment.status` (`1..4`);
-- `StudentLectureProgress.status=3`;
-- `StudentLectureProgress.completionSource` (`1..3`).
+- `MentoringAssignmentEnrollment.status` (`1..4`);
+- `ArticleAssignment.status` (`1..4`);
+- `EmployeeArticleProgress.status=3`;
+- `EmployeeArticleProgress.completionSource` (`1..3`).
 
 Документация намеренно не придумывает значения, которых нет в текущем контракте.
 
@@ -43,19 +43,19 @@ Frontend знает несколько более предметных error cod
 
 ## `public/learning`
 
-Путь содержит `public`, но требует authentication. Это student-facing API, а не anonymous API.
+Путь содержит `public`, но требует authentication. Это employee-facing API, а не anonymous API.
 
 ## `Result`
 
 В интерфейсе и API есть результаты, однако отдельной JPA Entity `Result` нет.
 
-## `CourseLectureId`
+## `CourseArticleId`
 
-Это ID сущности `Lecture`, физически хранящейся в `CourseLectures`; отдельного класса `CourseLecture` нет.
+Это ID сущности `Article`, физически хранящейся в `CourseArticles`; отдельного класса `CourseArticle` нет.
 
-## `Lecture.linkedTestId`
+## `Article.linkedAssessmentId`
 
-Это legacy/single-test compatibility field. Актуальная множественная связь лекции с тестами представлена `LectureTestLink`.
+Это legacy/single-test compatibility field. Актуальная множественная связь статьи с ассессментами представлена `ArticleAssessmentLink`.
 
 ## Схема БД
 

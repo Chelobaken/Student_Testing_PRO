@@ -72,7 +72,7 @@ describe('account pending navigation guard', () => {
 
   it('keeps a user with a workspace role but without personId on account-pending', async () => {
     state.auth = authState({
-      roles: ['STUDENT'],
+      roles: ['EMPLOYEE'],
       personId: null,
     })
 
@@ -96,9 +96,9 @@ describe('account pending navigation guard', () => {
     })
   })
 
-  it('allows a linked student into workspace routes', async () => {
+  it('allows a linked employee into workspace routes', async () => {
     state.auth = authState({
-      roles: ['STUDENT'],
+      roles: ['EMPLOYEE'],
       personId: 17,
     })
 
@@ -109,7 +109,7 @@ describe('account pending navigation guard', () => {
 
   it('redirects a ready account away from account-pending', async () => {
     state.auth = authState({
-      roles: ['TEACHER'],
+      roles: ['MENTOR'],
       personId: 17,
       canRefresh: false,
     })

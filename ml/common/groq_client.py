@@ -133,5 +133,5 @@ def _strip_fences(text: str) -> str:
 
 
 def data_home() -> Path:
-    """Где лежат данные и модели (не в git): ST_ML_HOME или D:/ai/student-testing."""
-    return Path(os.environ.get("ST_ML_HOME", "D:/ai/student-testing"))
+    """Где лежат данные и модели (не в git): ST_ML_HOME или D:/ai/skill-check."""
+    return Path(os.environ.get("ST_ML_HOME", "D:/ai/skill-check"))

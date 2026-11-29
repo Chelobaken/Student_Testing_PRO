@@ -26,7 +26,7 @@ function authState({
 describe('account workspace access', () => {
   it('does not grant workspace access when a role exists but personId is missing', () => {
     const authStore = authState({
-      roles: ['STUDENT'],
+      roles: ['EMPLOYEE'],
     })
 
     expect(
@@ -54,8 +54,8 @@ describe('account workspace access', () => {
   })
 
   it.each([
-    'STUDENT',
-    'TEACHER',
+    'EMPLOYEE',
+    'MENTOR',
     'ADMIN',
   ])('grants workspace access to %s only with a linked person', (role) => {
     const authStore = authState({

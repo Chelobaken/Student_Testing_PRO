@@ -19,7 +19,7 @@
 
 - [ ] Request-level access задан.
 - [ ] Object ownership проверен.
-- [ ] STUDENT не получил management route.
+- [ ] EMPLOYEE не получил management route.
 - [ ] Чужие results/attempts недоступны.
 - [ ] Correct answers не раскрыты.
 

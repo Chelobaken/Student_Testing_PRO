@@ -24,7 +24,7 @@ export function useQuestionImport({
     if (!selectedMembership.value || !topicOptions.value.length) {
       notice.value = {
         type: 'danger',
-        message: 'Выберите предмет с доступными темами.',
+        message: 'Выберите навык с доступными темами.',
       }
       return
     }

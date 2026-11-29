@@ -22,13 +22,13 @@ import {
 
 const mockState = vi.hoisted(() => ({
   route: {
-    fullPath: '/subjects/42',
+    fullPath: '/skills/42',
     meta: {
-      navKey: 'subjects',
+      navKey: 'skills',
     },
   },
   authStore: {
-    workspaceRole: 'STUDENT',
+    workspaceRole: 'EMPLOYEE',
   },
 }))
 
@@ -77,12 +77,12 @@ function mountSidebar() {
 
 describe('AppSidebar workspace navigation', () => {
   beforeEach(() => {
-    mockState.authStore.workspaceRole = 'STUDENT'
-    mockState.route.fullPath = '/subjects/42'
-    mockState.route.meta.navKey = NAV_KEYS.SUBJECTS
+    mockState.authStore.workspaceRole = 'EMPLOYEE'
+    mockState.route.fullPath = '/skills/42'
+    mockState.route.meta.navKey = NAV_KEYS.SKILLS
   })
 
-  it('renders student navigation from the shared workspace config', () => {
+  it('renders employee navigation from the shared workspace config', () => {
     const wrapper = mountSidebar()
 
     const labels = wrapper
@@ -91,7 +91,7 @@ describe('AppSidebar workspace navigation', () => {
 
     expect(labels).toEqual([
       'Главная',
-      'Предметы',
+      'Навыки',
       'Результаты',
       'Профиль',
     ])
@@ -107,17 +107,17 @@ describe('AppSidebar workspace navigation', () => {
     )
 
     expect(active.exists()).toBe(true)
-    expect(active.text()).toBe('Предметы')
+    expect(active.text()).toBe('Навыки')
     expect(active.attributes('aria-current')).toBe('page')
 
     wrapper.unmount()
   })
 
-  it('renders teacher sections from the same config', () => {
-    mockState.authStore.workspaceRole = 'TEACHER'
-    mockState.route.fullPath = '/teacher/questions'
+  it('renders mentor sections from the same config', () => {
+    mockState.authStore.workspaceRole = 'MENTOR'
+    mockState.route.fullPath = '/mentor/questions'
     mockState.route.meta.navKey =
-      NAV_KEYS.TEACHER_QUESTIONS
+      NAV_KEYS.MENTOR_QUESTIONS
 
     const wrapper = mountSidebar()
 
@@ -127,28 +127,28 @@ describe('AppSidebar workspace navigation', () => {
 
     expect(labels).toEqual([
       'Главная',
-      'Мои предметы',
+      'Мои навыки',
       'Результаты',
       'Проверка ответов',
-      'Темы предмета',
+      'Темы навыка',
       'Вопросы',
-      'Лекции',
+      'Статьи',
       'Шаблоны курса',
       'Моя нагрузка',
       'Профиль',
     ])
 
-    expect(labels).not.toContain('Создать тест')
-    expect(labels).not.toContain('Факультеты')
+    expect(labels).not.toContain('Создать ассессмент')
+    expect(labels).not.toContain('Департаменты')
 
     wrapper.unmount()
   })
 
-  it('keeps questions active while test creation is open', () => {
-    mockState.authStore.workspaceRole = 'TEACHER'
-    mockState.route.fullPath = '/teacher/tests/create'
+  it('keeps questions active while assessment creation is open', () => {
+    mockState.authStore.workspaceRole = 'MENTOR'
+    mockState.route.fullPath = '/mentor/assessments/create'
     mockState.route.meta.navKey =
-      NAV_KEYS.TEACHER_QUESTIONS
+      NAV_KEYS.MENTOR_QUESTIONS
 
     const wrapper = mountSidebar()
 
@@ -164,9 +164,9 @@ describe('AppSidebar workspace navigation', () => {
 
   it('renders admin sections from the same config', () => {
     mockState.authStore.workspaceRole = 'ADMIN'
-    mockState.route.fullPath = '/admin/faculties'
+    mockState.route.fullPath = '/admin/departments'
     mockState.route.meta.navKey =
-      NAV_KEYS.ADMIN_FACULTIES
+      NAV_KEYS.ADMIN_DEPARTMENTS
 
     const wrapper = mountSidebar()
 
@@ -178,16 +178,16 @@ describe('AppSidebar workspace navigation', () => {
       'Главная',
       'Результаты',
       'Проверка ответов',
-      'Факультеты',
-      'Группы',
-      'Справочник предметов',
-      'Предметы факультетов',
-      'Преподаватели и предметы',
-      'Учебная нагрузка',
-      'Доступные предметы',
-      'Темы предмета',
+      'Департаменты',
+      'Команды',
+      'Справочник навыков',
+      'Навыки департаментов',
+      'Наставники и навыки',
+      'Нагрузка наставников',
+      'Доступные навыки',
+      'Темы навыка',
       'Вопросы',
-      'Лекции',
+      'Статьи',
       'Шаблоны курса',
       'Пользователи',
       'Роли и права',
@@ -197,7 +197,7 @@ describe('AppSidebar workspace navigation', () => {
       'Профиль',
     ])
 
-    expect(labels).not.toContain('Создать тест')
+    expect(labels).not.toContain('Создать ассессмент')
 
     wrapper.unmount()
   })

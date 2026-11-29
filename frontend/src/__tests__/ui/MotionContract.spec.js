@@ -18,7 +18,7 @@ describe('motion design contract', () => {
   const foundation = source('src/theme/foundation.css')
   const header = source('src/components/layout/AppHeader.vue')
   const sidebar = source('src/components/layout/AppSidebar.vue')
-  const testView = source('src/views/tests/TestView.vue')
+  const assessmentView = source('src/views/assessments/AssessmentView.vue')
 
   it('defines the shared motion duration and easing tokens', () => {
     expect(tokens).toContain('--st-motion-fast: 140ms')
@@ -34,7 +34,7 @@ describe('motion design contract', () => {
       foundation,
       header,
       sidebar,
-      testView,
+      assessmentView,
     ]) {
       expect(value).toContain('var(--st-motion-')
       expect(value).toContain('var(--st-ease-')
@@ -46,11 +46,11 @@ describe('motion design contract', () => {
     expect(foundation).toContain('@media (prefers-reduced-motion: reduce)')
     expect(header).toContain('@media (prefers-reduced-motion: reduce)')
     expect(sidebar).toContain('@media (prefers-reduced-motion: reduce)')
-    expect(testView).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(assessmentView).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
   it('does not introduce transition all', () => {
-    const combined = [base, foundation, header, sidebar, testView].join('\n')
+    const combined = [base, foundation, header, sidebar, assessmentView].join('\n')
     expect(combined).not.toMatch(/transition\s*:\s*all\b/)
   })
 })

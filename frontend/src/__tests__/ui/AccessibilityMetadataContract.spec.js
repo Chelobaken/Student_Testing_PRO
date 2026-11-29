@@ -31,7 +31,7 @@ describe('accessibility and metadata contracts', () => {
       sourceFromFrontend('index.html')
 
     expect(html).toContain('<html lang="ru">')
-    expect(html).toContain('<title>Student Testing</title>')
+    expect(html).toContain('<title>Skill Check PRO</title>')
     expect(html).not.toContain('Vite App')
   })
 
@@ -49,10 +49,10 @@ describe('accessibility and metadata contracts', () => {
     expect(workspaceShell).toContain('<section')
 
     for (const shell of [
-      'components/subjects/SubjectsPageShell.vue',
-      'components/lectures/LecturesPageShell.vue',
+      'components/skills/SkillsPageShell.vue',
+      'components/articles/ArticlesPageShell.vue',
       'components/results/ResultsPageShell.vue',
-      'components/tests/TestsPageShell.vue',
+      'components/assessments/AssessmentsPageShell.vue',
     ]) {
       const source = sourceFromSrc(shell)
 

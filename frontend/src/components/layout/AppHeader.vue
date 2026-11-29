@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
           "
           @click="closeMobileMenu"
         >
-          Student Testing
+          Skill Check PRO
         </RouterLink>
 
         <button

@@ -29,11 +29,11 @@ describe('accessibility and metadata foundation', () => {
   it('builds route-aware document titles with a safe fallback', () => {
     expect(
       getDocumentTitle('profile')
-    ).toBe('Профиль — Student Testing')
+    ).toBe('Профиль — Skill Check PRO')
 
     expect(
-      getDocumentTitle('teacher-test-create')
-    ).toBe('Создание теста — Student Testing')
+      getDocumentTitle('mentor-assessment-create')
+    ).toBe('Создание ассессмента — Skill Check PRO')
 
     expect(
       getDocumentTitle('unknown-route')
@@ -90,7 +90,7 @@ describe('accessibility and metadata foundation', () => {
 
   it('removes disabled external-link buttons from navigation and tab order', () => {
     const wrapper = mountUiButton({
-      href: 'https://example.test',
+      href: 'https://example.assessment',
       disabled: true,
       label: 'Внешняя ссылка',
     })

@@ -10,9 +10,9 @@ function source(relativePath) {
 describe('mutation submission guards', () => {
   it('keeps simple admin CRUD saves serialized while a request is pending', () => {
     const guardedViews = [
-      'views/admin/FacultiesView.vue',
-      'views/admin/SubjectsAdminView.vue',
-      'views/admin/GroupsView.vue',
+      'views/admin/DepartmentsView.vue',
+      'views/admin/SkillsAdminView.vue',
+      'views/admin/TeamsView.vue',
     ]
 
     for (const view of guardedViews) {
@@ -20,12 +20,12 @@ describe('mutation submission guards', () => {
     }
   })
 
-  it('keeps teacher mutation composables serialized by their overlay saving state', () => {
+  it('keeps mentor mutation composables serialized by their overlay saving state', () => {
     expect(source('composables/questions/useQuestionMutations.js'))
       .toContain('if (saving?.value)')
-    expect(source('composables/lectures/useLectureSaveFlow.js'))
+    expect(source('composables/articles/useArticleSaveFlow.js'))
       .toContain('if (saving?.value)')
-    expect(source('composables/teacher/useTeacherTopicMutations.js'))
+    expect(source('composables/mentor/useMentorTopicMutations.js'))
       .toContain('if (saving?.value)')
     expect(source('composables/course-templates/useCourseTemplateMutations.js'))
       .toContain('if (templateOverlay.saving.value)')

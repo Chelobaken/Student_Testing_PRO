@@ -1,4 +1,4 @@
-# Архитектурные рекомендации — Student Testing
+# Архитектурные рекомендации — Skill Check PRO
 
 Дата создания: 29.09.2026
 
@@ -9,7 +9,7 @@
 - **OPEN** — рекомендация актуальна и не реализована;
 - **PARTIAL** — реализована частично;
 - **DEFERRED** — осознанно отложена до выполнения указанного prerequisite;
-- **DONE** — полностью реализована и подтверждена тестами/инфраструктурой.
+- **DONE** — полностью реализована и подтверждена ассессментами/инфраструктурой.
 
 ---
 
@@ -27,8 +27,8 @@ Frontend имеет сильное unit/contract покрытие и static qual
 E2E, зависящий от ручного состояния БД, быстро становится нестабильным:
 
 ```text
-данные существуют → тест зелёный
-данные удалены/изменены → тест падает
+данные существуют → ассессмент зелёный
+данные удалены/изменены → ассессмент падает
 пустая БД → сценарий невозможно выполнить
 ```
 
@@ -61,8 +61,8 @@ database cleanup / recreation
 - работать только в тестовом окружении;
 - не зависеть от существующих пользовательских данных;
 - создавать предсказуемые аккаунты и роли;
-- создавать минимально необходимый academic context;
-- создавать student/teacher/admin сценарии;
+- создавать минимально необходимый org context;
+- создавать employee/mentor/admin сценарии;
 - быть идемпотентным либо запускаться на чистой БД;
 - позволять полностью пересоздать состояние перед прогоном;
 - не включаться случайно в production.
@@ -73,16 +73,16 @@ database cleanup / recreation
 
 ```text
 ADMIN account
-TEACHER account
-STUDENT account
+MENTOR account
+EMPLOYEE account
 
-1 faculty
-1 subject
-1 student group
-1 teacher subject membership
-1 teaching assignment
+1 department
+1 skill
+1 employee team
+1 mentor skill membership
+1 mentoring assignment
 1 topic
-1 lecture
+1 article
 1 published test
 1 test assignment
 ```
@@ -94,9 +94,9 @@ STUDENT account
 1. login / logout;
 2. session survives page reload;
 3. workspace role switching;
-4. student: subject → lecture → test → submit → result;
+4. employee: skill → article → test → submit → result;
 5. reload незавершённой попытки;
-6. один teacher CRUD flow;
+6. один mentor CRUD flow;
 7. один admin CRUD flow;
 8. mobile sidebar/navigation.
 
@@ -206,7 +206,7 @@ npm ci
 npm run quality
 ```
 
-и merge/pull-request получает failing status при любой ошибке lint/static/tests/build.
+и merge/pull-request получает failing status при любой ошибке lint/static/assessments/build.
 
 ---
 

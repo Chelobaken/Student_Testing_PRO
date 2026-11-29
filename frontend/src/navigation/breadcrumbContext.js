@@ -36,119 +36,119 @@ function routeEntityId(route, key) {
 }
 
 export function createBreadcrumbContextStore() {
-  const subjects = reactive({})
-  const lectures = reactive({})
-  const tests = reactive({})
+  const skills = reactive({})
+  const articles = reactive({})
+  const assessments = reactive({})
 
   function remember(context = {}) {
-    const subjectId = positiveId(
-      context.subjectId
+    const skillId = positiveId(
+      context.skillId
     )
-    const lectureId = positiveId(
-      context.lectureId
+    const articleId = positiveId(
+      context.articleId
     )
-    const testId = positiveId(
-      context.testId
-    )
-
-    const subjectName = nonEmptyText(
-      context.subjectName
-    )
-    const lectureTitle = nonEmptyText(
-      context.lectureTitle
-    )
-    const testTitle = nonEmptyText(
-      context.testTitle
+    const assessmentId = positiveId(
+      context.assessmentId
     )
 
-    if (subjectId) {
-      subjects[subjectId] = {
-        ...(subjects[subjectId] ?? {}),
-        ...(subjectName
-          ? { name: subjectName }
+    const skillName = nonEmptyText(
+      context.skillName
+    )
+    const articleTitle = nonEmptyText(
+      context.articleTitle
+    )
+    const assessmentTitle = nonEmptyText(
+      context.assessmentTitle
+    )
+
+    if (skillId) {
+      skills[skillId] = {
+        ...(skills[skillId] ?? {}),
+        ...(skillName
+          ? { name: skillName }
           : {}),
       }
     }
 
-    if (lectureId) {
-      lectures[lectureId] = {
-        ...(lectures[lectureId] ?? {}),
-        ...(lectureTitle
-          ? { title: lectureTitle }
+    if (articleId) {
+      articles[articleId] = {
+        ...(articles[articleId] ?? {}),
+        ...(articleTitle
+          ? { title: articleTitle }
           : {}),
-        ...(subjectId
-          ? { subjectId }
+        ...(skillId
+          ? { skillId }
           : {}),
       }
     }
 
-    if (testId) {
-      tests[testId] = {
-        ...(tests[testId] ?? {}),
-        ...(testTitle
-          ? { title: testTitle }
+    if (assessmentId) {
+      assessments[assessmentId] = {
+        ...(assessments[assessmentId] ?? {}),
+        ...(assessmentTitle
+          ? { title: assessmentTitle }
           : {}),
-        ...(lectureId
-          ? { lectureId }
+        ...(articleId
+          ? { articleId }
           : {}),
-        ...(subjectId
-          ? { subjectId }
+        ...(skillId
+          ? { skillId }
           : {}),
       }
     }
   }
 
   function contextForRoute(route) {
-    const testId =
-      routeEntityId(route, 'testId')
+    const assessmentId =
+      routeEntityId(route, 'assessmentId')
 
-    const testContext = testId
-      ? tests[testId]
+    const assessmentContext = assessmentId
+      ? assessments[assessmentId]
       : null
 
-    const lectureId =
-      routeEntityId(route, 'lectureId') ??
-      positiveId(testContext?.lectureId)
+    const articleId =
+      routeEntityId(route, 'articleId') ??
+      positiveId(assessmentContext?.articleId)
 
-    const lectureContext = lectureId
-      ? lectures[lectureId]
+    const articleContext = articleId
+      ? articles[articleId]
       : null
 
-    const subjectId =
-      routeEntityId(route, 'subjectId') ??
-      positiveId(testContext?.subjectId) ??
-      positiveId(lectureContext?.subjectId)
+    const skillId =
+      routeEntityId(route, 'skillId') ??
+      positiveId(assessmentContext?.skillId) ??
+      positiveId(articleContext?.skillId)
 
-    const subjectContext = subjectId
-      ? subjects[subjectId]
+    const skillContext = skillId
+      ? skills[skillId]
       : null
 
     return {
-      ...(subjectId
-        ? { subjectId }
+      ...(skillId
+        ? { skillId }
         : {}),
-      ...(subjectContext?.name
+      ...(skillContext?.name
         ? {
-            subjectName:
-              subjectContext.name,
+            skillName:
+              skillContext.name,
           }
         : {}),
-      ...(lectureId
-        ? { lectureId }
+      ...(articleId
+        ? { articleId }
         : {}),
-      ...(lectureContext?.title
+      ...(articleContext?.title
         ? {
-            lectureTitle:
-              lectureContext.title,
+            articleTitle:
+              articleContext.title,
           }
         : {}),
-      ...(testId
-        ? { testId }
+      ...(assessmentId
+        ? { assessmentId }
         : {}),
-      ...(testContext?.title
+      ...(assessmentContext?.title
         ? {
-            testTitle:
-              testContext.title,
+            assessmentTitle:
+              assessmentContext.title,
           }
         : {}),
     }

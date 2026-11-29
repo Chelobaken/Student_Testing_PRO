@@ -19,7 +19,7 @@ import {
 } from '@/utils/latestRequest'
 
 /**
- * Owns topic context for the teacher question bank.
+ * Owns topic context for the mentor question bank.
  * Question CRUD stays in QuestionsView; this composable only resolves the
  * selected topic and protects topic loading from stale responses.
  */
@@ -74,7 +74,7 @@ export function useQuestionTopicContext({
     try {
       const response = await topicsApi.getAll(
         {
-          subjectMembershipId: membershipId,
+          skillMembershipId: membershipId,
         },
         { signal }
       )

@@ -13,7 +13,7 @@ import {
 const themeStore = useThemeStore()
 const tokenValues = ref({})
 
-const paletteGroups = [
+const paletteTeams = [
   {
     title: 'Brand',
     description: 'Основной акцент и его состояния.',
@@ -115,8 +115,8 @@ function readTokenValues() {
   const styles = getComputedStyle(document.documentElement)
   const nextValues = {}
 
-  for (const group of paletteGroups) {
-    for (const item of group.tokens) {
+  for (const team of paletteTeams) {
+    for (const item of team.tokens) {
       nextValues[item.token] = normalizeColorValue(
         styles.getPropertyValue(item.token)
       )
@@ -150,7 +150,7 @@ onMounted(() => {
     <header class="palette-page__header">
       <div>
         <p class="palette-page__eyebrow">
-          Student Testing · color laboratory
+          Skill Check PRO · color laboratory
         </p>
         <h1>Цветовая палитра</h1>
         <p class="palette-page__lead">
@@ -249,21 +249,21 @@ onMounted(() => {
     </section>
 
     <section
-      v-for="group in paletteGroups"
-      :key="group.title"
+      v-for="team in paletteTeams"
+      :key="team.title"
       class="palette-section"
     >
       <div class="palette-section__heading">
         <div>
           <p class="palette-section__kicker">Tokens</p>
-          <h2>{{ group.title }}</h2>
+          <h2>{{ team.title }}</h2>
         </div>
-        <p>{{ group.description }}</p>
+        <p>{{ team.description }}</p>
       </div>
 
       <div class="swatch-grid">
         <article
-          v-for="item in group.tokens"
+          v-for="item in team.tokens"
           :key="item.token"
           class="swatch-card"
         >

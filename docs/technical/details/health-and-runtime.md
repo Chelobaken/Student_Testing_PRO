@@ -14,7 +14,7 @@ Volumes:
 
 ```text
 postgres-data
-lecture-uploads
+article-uploads
 ```
 
 ## Backend container

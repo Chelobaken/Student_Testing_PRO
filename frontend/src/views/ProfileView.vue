@@ -34,13 +34,13 @@ const router = useRouter()
 const authStore = useAuthStore()
 const {
   profileLoading,
-  studentLoading,
-  teacherLoading,
+  employeeLoading,
+  mentorLoading,
   profileError,
-  studentError,
-  teacherError,
-  studentInfo,
-  teacherInfo,
+  employeeError,
+  mentorError,
+  employeeInfo,
+  mentorInfo,
   loadProfile,
 } = useProfileContext({
   authStore,
@@ -127,8 +127,8 @@ const {
 function roleLabel(role) {
   const labels = {
     ADMIN: 'Администратор',
-    TEACHER: 'Преподаватель',
-    STUDENT: 'Студент',
+    MENTOR: 'Наставник',
+    EMPLOYEE: 'Сотрудник',
   }
 
   const value =
@@ -142,8 +142,8 @@ function roleLabel(role) {
 function workspaceRoleLabel(role) {
   const labels = {
     ADMIN: 'Администратор',
-    TEACHER: 'Преподаватель',
-    STUDENT: 'Студент',
+    MENTOR: 'Наставник',
+    EMPLOYEE: 'Сотрудник',
   }
 
   return labels[role] ?? 'Не выбран'
@@ -169,16 +169,16 @@ function formatDateOfBirth(value) {
   return new Intl.DateTimeFormat('ru-RU').format(date)
 }
 
-function subjectLabel(subject) {
-  return subject?.name ?? subject?.title ?? 'Предмет без названия'
+function skillLabel(skill) {
+  return skill?.name ?? skill?.title ?? 'Навык без названия'
 }
 
-function groupLabel(group) {
-  return group?.name ?? group?.code ?? 'Группа без названия'
+function teamLabel(team) {
+  return team?.name ?? team?.code ?? 'Команда без названия'
 }
 
-function facultyLabel(faculty) {
-  return faculty?.name ?? faculty?.code ?? 'Факультет без названия'
+function departmentLabel(department) {
+  return department?.name ?? department?.code ?? 'Департамент без названия'
 }
 
 onMounted(() => loadProfile())
@@ -294,41 +294,41 @@ onMounted(() => loadProfile())
     </UiCard>
 
     <UiCard
-      v-if="authStore.isStudent"
-      title="Учебный контекст студента"
-      description="Активные группы, факультеты и доступные предметы."
+      v-if="authStore.isEmployee"
+      title="Учебный контекст сотрудника"
+      description="Активные команды, департаменты и доступные навыки."
     >
       <UiAlert
-        v-if="studentError"
+        v-if="employeeError"
         variant="warning"
-        :message="studentError"
+        :message="employeeError"
       />
 
       <UiLoadingState
-        v-if="studentLoading"
+        v-if="employeeLoading"
         compact
-        label="Загрузка данных студента..."
+        label="Загрузка данных сотрудника..."
       />
 
       <template v-else>
         <dl class="data-grid data-grid--context">
           <div class="data-item">
-            <dt>Группы</dt>
+            <dt>Команды</dt>
             <dd>
               {{
-                studentInfo.groups.length
-                  ? studentInfo.groups.map(groupLabel).join(', ')
-                  : 'Нет активной группы'
+                employeeInfo.teams.length
+                  ? employeeInfo.teams.map(teamLabel).join(', ')
+                  : 'Нет активной команды'
               }}
             </dd>
           </div>
 
           <div class="data-item">
-            <dt>Факультеты</dt>
+            <dt>Департаменты</dt>
             <dd>
               {{
-                studentInfo.faculties.length
-                  ? studentInfo.faculties.map(facultyLabel).join(', ')
+                employeeInfo.departments.length
+                  ? employeeInfo.departments.map(departmentLabel).join(', ')
                   : '-'
               }}
             </dd>
@@ -336,30 +336,30 @@ onMounted(() => loadProfile())
         </dl>
 
         <div class="profile-list-block">
-          <h3>Предметы</h3>
+          <h3>Навыки</h3>
 
           <ul
-            v-if="studentInfo.subjects.length"
+            v-if="employeeInfo.skills.length"
             class="entity-list"
           >
             <li
-              v-for="subject in studentInfo.subjects"
-              :key="subject.id"
+              v-for="skill in employeeInfo.skills"
+              :key="skill.id"
             >
               <RouterLink
                 :to="{
-                  name: 'subject-details',
-                  params: { subjectId: subject.id },
+                  name: 'skill-details',
+                  params: { skillId: skill.id },
                 }"
               >
-                {{ subjectLabel(subject) }}
+                {{ skillLabel(skill) }}
               </RouterLink>
             </li>
           </ul>
 
           <UiEmptyState
             v-else
-            description="Предметы не найдены."
+            description="Навыки не найдены."
             compact
           />
         </div>
@@ -367,70 +367,70 @@ onMounted(() => loadProfile())
     </UiCard>
 
     <UiCard
-      v-if="authStore.isTeacher"
-      title="Учебный контекст преподавателя"
-      description="Предметы и группы из текущей учебной нагрузки."
+      v-if="authStore.isMentor"
+      title="Учебный контекст наставника"
+      description="Навыки и команды из текущей нагрузки наставников."
     >
       <UiAlert
-        v-if="teacherError"
+        v-if="mentorError"
         variant="warning"
-        :message="teacherError"
+        :message="mentorError"
       />
 
       <UiLoadingState
-        v-if="teacherLoading"
+        v-if="mentorLoading"
         compact
-        label="Загрузка данных преподавателя..."
+        label="Загрузка данных наставника..."
       />
 
-      <div v-else class="teacher-grid">
+      <div v-else class="mentor-grid">
         <div class="profile-list-block">
-          <h3>Предметы</h3>
+          <h3>Навыки</h3>
 
           <ul
-            v-if="teacherInfo.subjects.length"
+            v-if="mentorInfo.skills.length"
             class="entity-list"
           >
             <li
-              v-for="subject in teacherInfo.subjects"
-              :key="subject.id"
+              v-for="skill in mentorInfo.skills"
+              :key="skill.id"
             >
               <RouterLink
                 :to="{
-                  name: 'subject-details',
-                  params: { subjectId: subject.id },
+                  name: 'skill-details',
+                  params: { skillId: skill.id },
                 }"
               >
-                {{ subjectLabel(subject) }}
+                {{ skillLabel(skill) }}
               </RouterLink>
             </li>
           </ul>
 
           <UiEmptyState
             v-else
-            description="Предметы не найдены."
+            description="Навыки не найдены."
             compact
           />
         </div>
 
         <div class="profile-list-block">
-          <h3>Группы из нагрузки</h3>
+          <h3>Команды из нагрузки</h3>
 
           <ul
-            v-if="teacherInfo.groups.length"
+            v-if="mentorInfo.teams.length"
             class="entity-list"
           >
             <li
-              v-for="group in teacherInfo.groups"
-              :key="group.id"
+              v-for="team in mentorInfo.teams"
+              :key="team.id"
             >
-              <span>{{ groupLabel(group) }}</span>
+              <span>{{ teamLabel(team) }}</span>
             </li>
           </ul>
 
           <UiEmptyState
             v-else
-            description="Группы не найдены."
+            description="Команды не найдены."
             compact
           />
         </div>
@@ -633,7 +633,7 @@ onMounted(() => loadProfile())
   line-height: 1.5;
 }
 
-.teacher-grid {
+.mentor-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -698,7 +698,7 @@ onMounted(() => loadProfile())
 
 @media (max-width: 820px) {
   .profile-grid,
-  .teacher-grid {
+  .mentor-grid {
     grid-template-columns: 1fr;
   }
 }

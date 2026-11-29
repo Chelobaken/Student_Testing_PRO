@@ -53,7 +53,7 @@ role changed
 user disabled
 database restore started
 backup created
-teaching assignment changed
+mentoring assignment changed
 ```
 
 Также нет централизованного лог-сервиса, retention policy или явно настроенной Docker log rotation.

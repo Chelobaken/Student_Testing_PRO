@@ -34,12 +34,12 @@ H2 уже используется для быстрых backend integration tes
 - multi-role workspace switch;
 - expired session/refresh при возможности стабильно смоделировать.
 
-### STUDENT
+### EMPLOYEE
 
 ```text
 login
-→ subject
-→ lecture
+→ skill
+→ article
 → start test
 → answer
 → submit
@@ -56,14 +56,14 @@ start
 → continue
 ```
 
-### TEACHER
+### MENTOR
 
 ```text
 login
 → create topic/question
 → create test
-→ assign group
-→ create/edit lecture
+→ assign team
+→ create/edit article
 → inspect results
 ```
 
@@ -73,8 +73,8 @@ login
 login
 → create/bind user/person
 → assign role
-→ group membership
-→ teaching assignment
+→ team membership
+→ mentoring assignment
 ```
 
 Restore database лучше не включать в основной E2E suite; его следует тестировать в отдельной disposable infrastructure job.
@@ -99,4 +99,4 @@ E2E не должен зависеть от runtime demo DataLoader. Перед 
 После базового functional E2E можно добавить:
 
 - Playwright screenshot regression для нескольких ключевых страниц;
-- axe-core scan основных STUDENT/TEACHER/ADMIN screens.
+- axe-core scan основных EMPLOYEE/MENTOR/ADMIN screens.

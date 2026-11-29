@@ -1,13 +1,13 @@
 /*
- * Какие лекции видят студенты группы по учебной нагрузке — повторяет
- * PublicLearningRestController.accessibleLecturesForSubject: правила проверяются
+ * Какие статьи видят сотрудники команды по нагрузке наставников — повторяет
+ * PublicLearningRestController.accessibleArticlesForSkill: правила проверяются
  * по порядку, срабатывает первое.
- *  1. У нагрузки есть активные назначения лекций (LectureAssignment) — только они.
- *  2. У нагрузки выбрана версия курса — только лекции этой версии.
- *  3. Иначе — лекции предмета преподавателя (по subjectMembershipId).
+ *  1. У нагрузки есть активные назначения статей (ArticleAssignment) — только они.
+ *  2. У нагрузки выбрана версия курса — только статьи этой версии.
+ *  3. Иначе — статьи навыка наставника (по skillMembershipId).
  */
 
-const LECTURE_ASSIGNMENT_ACTIVE = 1
+const ARTICLE_ASSIGNMENT_ACTIVE = 1
 
 function parseInstant(value) {
   if (!value) {
@@ -18,9 +18,9 @@ function parseInstant(value) {
   return Number.isNaN(time) ? null : time
 }
 
-/** Назначение лекции действует сейчас: статус «активно», период начался и не закрыт. */
-export function isLectureAssignmentActive(item, now = Date.now()) {
-  if (Number(item?.status) !== LECTURE_ASSIGNMENT_ACTIVE) {
+/** Назначение статьи действует сейчас: статус «активно», период начался и не закрыт. */
+export function isArticleAssignmentActive(item, now = Date.now()) {
+  if (Number(item?.status) !== ARTICLE_ASSIGNMENT_ACTIVE) {
     return false
   }
 
@@ -31,31 +31,31 @@ export function isLectureAssignmentActive(item, now = Date.now()) {
 }
 
 /**
- * Откуда берутся лекции студентов группы:
- * { kind: 'assigned', count } | { kind: 'version', count } | { kind: 'subject' }.
- * count у версии — null, если число лекций неизвестно.
+ * Откуда берутся статьи сотрудников команды:
+ * { kind: 'assigned', count } | { kind: 'version', count } | { kind: 'skill' }.
+ * count у версии — null, если число статей неизвестно.
  */
-export function studentLectureSource({
+export function employeeArticleSource({
   courseVersionId,
-  lectureAssignments = [],
-  versionLectureCount = null,
+  articleAssignments = [],
+  versionArticleCount = null,
   now = Date.now(),
 }) {
-  const active = lectureAssignments.filter((item) => isLectureAssignmentActive(item, now)).length
+  const active = articleAssignments.filter((item) => isArticleAssignmentActive(item, now)).length
 
   if (active > 0) {
     return { kind: 'assigned', count: active }
   }
 
   if (courseVersionId) {
-    return { kind: 'version', count: versionLectureCount }
+    return { kind: 'version', count: versionArticleCount }
   }
 
-  return { kind: 'subject' }
+  return { kind: 'skill' }
 }
 
-/** Студенты группы не увидят ни одной лекции: выдана пустая версия и отдельных лекций нет. */
-export function hidesAllLectures(source) {
+/** Сотрудники команды не увидят ни одной статьи: выдана пустая версия и отдельных статей нет. */
+export function hidesAllArticles(source) {
   return source?.kind === 'version' && source.count === 0
 }
 

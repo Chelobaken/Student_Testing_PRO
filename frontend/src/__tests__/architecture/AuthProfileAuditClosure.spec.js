@@ -43,27 +43,27 @@ describe('auth/profile audit closure contracts', () => {
     expect(profile).toContain('var(--st-surface)')
 
     expect(profile).not.toContain('Person ID')
-    expect(profile).not.toContain('GroupMembership')
+    expect(profile).not.toContain('TeamMembership')
     expect(profile).not.toContain('aria-selected')
     expect(profile).not.toContain('var(--brand)')
     expect(profile).not.toContain('var(--surface)')
     expect(profile).not.toContain('var(--text)')
   })
 
-  it('uses shared teacher catalogs without per-entity lookups in Profile', () => {
+  it('uses shared mentor catalogs without per-entity lookups in Profile', () => {
     const profile = source('views/ProfileView.vue')
     const profileContext = source('composables/profile/useProfileContext.js')
-    const teacherContext = source('utils/teacherSubjectContext.js')
+    const mentorContext = source('utils/mentorSkillContext.js')
 
     // Profile delegates learning-context aggregation to the composable.
     // Shared catalog deduplication is covered separately by
-    // StudentTeacherSharedContext.spec.js.
+    // EmployeeMentorSharedContext.spec.js.
     expect(profile).toContain('useProfileContext({')
-    expect(profileContext).toContain('loadTeacherSubjectContext({')
-    expect(teacherContext).toContain('subjectsApi.getAll()')
-    expect(profileContext).toContain('groupsApi.getAll()')
-    expect(profileContext).toContain("cache.load('groups:catalog'")
-    expect(profileContext).not.toContain('subjectsApi.getById(')
-    expect(profileContext).not.toContain('groupsApi.getById(')
+    expect(profileContext).toContain('loadMentorSkillContext({')
+    expect(mentorContext).toContain('skillsApi.getAll()')
+    expect(profileContext).toContain('teamsApi.getAll()')
+    expect(profileContext).toContain("cache.load('teams:catalog'")
+    expect(profileContext).not.toContain('skillsApi.getById(')
+    expect(profileContext).not.toContain('teamsApi.getById(')
   })
 })

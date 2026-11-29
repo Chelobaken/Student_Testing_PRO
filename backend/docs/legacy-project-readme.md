@@ -1,20 +1,20 @@
-# Student Test Platform
+# Skill Check PRO
 
-Spring Boot приложение для платформы тестирования студентов. Проект использует новую модель данных из папки `TestPlatformBackend`, но основной запускаемый код находится в `src`.
+Spring Boot приложение для платформы тестирования сотрудников. Проект использует новую модель данных из папки `AssessmentPlatformBackend`, но основной запускаемый код находится в `src`.
 
-Приложение включает REST API, статический HTML/JS фронтенд, JWT-аутентификацию, управление учебной структурой, курсами, лекциями, тестами, вопросами, попытками и результатами.
+Приложение включает REST API, статический HTML/JS фронтенд, JWT-аутентификацию, управление учебной структурой, курсами, статьями, ассессментами, вопросами, попытками и результатами.
 
 ## Текущий статус
 
-Основной код Java адаптирован под новую схему БД `TestPlatformBackend`:
+Основной код Java адаптирован под новую схему БД `AssessmentPlatformBackend`:
 
 - пользователи работают через `Users`, `People`, `Roles`, `Permissions`;
-- студенты и преподаватели представлены через `Person` и membership-таблицы;
-- курсы построены через `CourseTemplates`, `CourseVersions`, `CourseLectures`;
-- тесты используют `Tests`, `TestQuestions`, `QuestionOptions`, `TestAssignments`, `TestAttempts`, `QuestionResponses`, `SelectedOptions`;
+- сотрудники и наставники представлены через `Person` и membership-таблицы;
+- курсы построены через `CourseTemplates`, `CourseVersions`, `CourseArticles`;
+- тесты используют `Tests`, `AssessmentQuestions`, `QuestionOptions`, `AssessmentAssignments`, `AssessmentAttempts`, `QuestionResponses`, `SelectedOptions`;
 - вопросы можно импортировать из Word `.docx`;
 - вопросы в попытку подставляются случайно;
-- для теста можно настроить несколько тематик вопросов по лекциям и лимиты по типам вопросов;
+- для ассессмента можно настроить несколько тематик вопросов по статьям и лимиты по типам вопросов;
 - боковая навигация подключается централизованно через `src/main/resources/static/js/api.js`.
 
 ## Стек
@@ -34,7 +34,7 @@ Spring Boot приложение для платформы тестирован�
 .
 ├── src/
 │   ├── main/
-│   │   ├── java/org/santayn/testing/
+│   │   ├── java/org/santayn/skillcheck/
 │   │   │   ├── config/               # конфигурация, seed-данные, naming strategy
 │   │   │   ├── controller/           # редиректы страниц
 │   │   │   ├── models/               # JPA модели новой схемы
@@ -47,7 +47,7 @@ Spring Boot приложение для платформы тестирован�
 │   │       ├── application.yml       # локальная конфигурация Spring Boot
 │   │       └── schema.sql            # совместимые SQL-добавления поверх новой БД
 │   └── test/                         # JUnit тесты
-├── TestPlatformBackend/              # .NET backend, источник новой модели БД
+├── AssessmentPlatformBackend/              # .NET backend, источник новой модели БД
 ├── docs/                             # заметки по миграции
 ├── mvnw / mvnw.cmd                   # Maven Wrapper
 └── pom.xml
@@ -61,7 +61,7 @@ Spring Boot приложение для платформы тестирован�
 - PostgreSQL;
 - доступ к базе данных `Test`;
 - Maven ставить отдельно не нужно, используется `mvnw.cmd`;
-- опционально .NET SDK, если нужно поднять схему БД через миграции `TestPlatformBackend`;
+- опционально .NET SDK, если нужно поднять схему БД через миграции `AssessmentPlatformBackend`;
 - опционально Docker Desktop / Docker Engine + Docker Compose, если приложение нужно запускать в контейнерах.
 
 Проверка Java:
@@ -124,21 +124,21 @@ psql -U postgres -c "CREATE DATABASE ""Test"";"
 
 ### Создание основной схемы
 
-Основная схема берется из `TestPlatformBackend`. Варианты:
+Основная схема берется из `AssessmentPlatformBackend`. Варианты:
 
 1. Использовать уже готовую базу, созданную .NET-проектом.
-2. Применить EF Core миграции из `TestPlatformBackend`.
+2. Применить EF Core миграции из `AssessmentPlatformBackend`.
 
 Пример через .NET:
 
 ```powershell
-cd TestPlatformBackend
+cd AssessmentPlatformBackend
 dotnet restore
 dotnet ef database update
 cd ..
 ```
 
-В `TestPlatformBackend/appsettings.Development.json` подключение по умолчанию:
+В `AssessmentPlatformBackend/appsettings.Development.json` подключение по умолчанию:
 
 ```json
 "DefaultConnection": "Host=localhost;Port=5432;Database=Test;Username=postgres;Password=1234"
@@ -151,8 +151,8 @@ cd ..
 При запуске Spring Boot выполняется `src/main/resources/schema.sql`. Сейчас он добавляет:
 
 - расширение `citext`;
-- колонку `"CourseLectureId"` в `"TestQuestions"`;
-- таблицу `"TestQuestionSelectionRules"` для правил выбора вопросов по тематикам;
+- колонку `"CourseArticleId"` в `"AssessmentQuestions"`;
+- таблицу `"AssessmentQuestionSelectionRules"` для правил выбора вопросов по тематикам;
 - индексы для новых связей.
 
 Скрипт идемпотентный: повторный запуск не должен ломать базу.
@@ -161,7 +161,7 @@ cd ..
 
 Все команды ниже рассчитаны на Windows PowerShell из корня проекта.
 
-Установить зависимости и прогнать тесты:
+Установить зависимости и прогнать ассессменты:
 
 ```powershell
 .\mvnw.cmd test
@@ -202,7 +202,7 @@ http://localhost:8080/login.html
 В репозитории есть готовый `docker-compose.yml`, который поднимает:
 
 - `postgres` с базой `Test`;
-- `db-migrator`, который применяет EF Core миграции из `TestPlatformBackend`;
+- `db-migrator`, который применяет EF Core миграции из `AssessmentPlatformBackend`;
 - `app`, который собирает и запускает Spring Boot backend.
 
 Запуск всего стека:
@@ -233,7 +233,7 @@ docker compose down -v
 
 ## Seed-данные
 
-В проекте есть `DataLoader`, который создаёт базовые роли, permissions, тестовых пользователей и демо-академическую структуру под текущую модель. По умолчанию он включён:
+В проекте есть `DataLoader`, который создаёт базовые роли, permissions, тестовых пользователей и демо-корпоративную структуру под текущую модель. По умолчанию он включён:
 
 ```yaml
 app:
@@ -259,23 +259,23 @@ Loader создаёт пользователей, если их ещё нет:
 
 | Логин | Пароль | Роль |
 | --- | --- | --- |
-| `student` | `student1` | `STUDENT` |
-| `student2` | `student2` | `STUDENT` |
-| `teacher` | `teacher1` | `TEACHER` |
-| `teacher2` | `teacher2` | `TEACHER` |
+| `employee` | `employee1` | `EMPLOYEE` |
+| `employee2` | `employee2` | `EMPLOYEE` |
+| `mentor` | `mentor1` | `MENTOR` |
+| `mentor2` | `mentor2` | `MENTOR` |
 | `admin` | `admin123` | `ADMIN` |
 
 Также он поднимает минимальные справочники и связи для новой схемы:
 
-- факультет `Программная инженерия`;
-- группы `ПИ-201` и `ПИ-202`;
-- предметы `Информатика` и `Базы данных`;
-- привязку предметов к факультету;
-- привязку преподавателей к предметам;
-- привязку студентов к группам;
+- департамент `Программная инженерия`;
+- команды `ПИ-201` и `ПИ-202`;
+- навыки `Информатика` и `Базы данных`;
+- привязку навыков к департаменту;
+- привязку наставников к навыкам;
+- привязку сотрудников к командам;
 - базовый тип нагрузки `Основная нагрузка`.
 
-При этом сам шаблон нагрузки и назначения групп преподавателям loader не создаёт. Их предполагается заводить вручную через админскую страницу.
+При этом сам шаблон нагрузки и назначения команд наставникам loader не создаёт. Их предполагается заводить вручную через админскую страницу.
 
 ## Основные страницы
 
@@ -285,28 +285,28 @@ Loader создаёт пользователей, если их ещё нет:
 | `/register.html` | регистрация |
 | `/main.html` | главная страница |
 | `/profile.html` | личный кабинет |
-| `/subjects.html` | список предметов |
-| `/lectures.html` | лекции |
-| `/lecture-details.html` | детали лекции и доступные тесты |
-| `/test.html` | прохождение теста |
-| `/create-test.html` | создание теста и назначения |
-| `/questions-page.html` | вопросы теста, варианты, импорт Word |
-| `/result-list.html` | результаты тестов |
+| `/skills.html` | список навыков |
+| `/articles.html` | статьи |
+| `/article-details.html` | детали статьи и доступные ассессменты |
+| `/test.html` | прохождение ассессмента |
+| `/create-test.html` | создание ассессмента и назначения |
+| `/questions-page.html` | вопросы ассессмента, варианты, импорт Word |
+| `/result-list.html` | результаты ассессментов |
 | `/users.html` | управление ролями пользователей |
-| `/groups.html` | группы |
-| `/manage_students.html` | управление студентами |
-| `/manage-teachers.html` | учебная нагрузка |
-| `/manage-lectures-subject.html` | управление лекциями |
-| `/manage-topics-subject.html` | управление курсами |
+| `/teams.html` | команды |
+| `/manage_employees.html` | управление сотрудниками |
+| `/manage-mentors.html` | нагрузка наставников |
+| `/manage-articles-skill.html` | управление статьями |
+| `/manage-topics-skill.html` | управление курсами |
 
-Также есть редиректы старых URL в `PageRedirectController`, например `/kubstuTest`, `/kubstuTest/subjects`, `/kubstuTest/results`.
+Также есть редиректы старых URL в `PageRedirectController`, например `/kubstuTest`, `/kubstuTest/subjects`, `/kubstuTest/results` (из исходного учебного проекта).
 
 ## Аутентификация
 
 Frontend хранит access token в `localStorage`:
 
 ```text
-student-testing.access-token
+skill-check.access-token
 ```
 
 Общий JS-клиент находится в:
@@ -319,11 +319,11 @@ src/main/resources/static/js/api.js
 
 - добавляет `Authorization: Bearer ...` к API-запросам;
 - управляет текущим пользователем;
-- скрывает/показывает teacher/admin пункты меню;
+- скрывает/показывает mentor/admin пункты меню;
 - автоматически добавляет боковую панель на страницы без статического sidebar;
 - привязывает кнопку выхода.
 
-## Основные API-группы
+## Основные API-команды
 
 Все основные endpoints доступны с двумя префиксами:
 
@@ -331,23 +331,23 @@ src/main/resources/static/js/api.js
 /api/v1/...
 ```
 
-Ключевые группы:
+Ключевые команды:
 
 | API | Назначение |
 | --- | --- |
 | `/api/v1/auth/*` | login, register, refresh, текущий пользователь |
 | `/api/v1/users/*` | пользователи, роли, permissions, people |
 | `/api/v1/roles/*` | роли и permissions |
-| `/api/v1/faculties/*` | факультеты |
-| `/api/v1/groups/*` | группы |
-| `/api/v1/subjects/*` | предметы |
-| `/api/v1/memberships/*` | memberships факультетов, групп, предметов |
+| `/api/v1/departments/*` | департаменты |
+| `/api/v1/teams/*` | команды |
+| `/api/v1/skills/*` | навыки |
+| `/api/v1/memberships/*` | memberships департаментов, команд, навыков |
 | `/api/v1/courses/*` | шаблоны курсов и версии |
-| `/api/v1/lectures/*` | лекции курса |
-| `/api/v1/teaching/*` | учебная нагрузка и enrollments |
-| `/api/v1/tests/*` | тесты, назначения, попытки, правила выборки |
+| `/api/v1/articles/*` | статьи курса |
+| `/api/v1/mentoring/*` | нагрузка наставников и enrollments |
+| `/api/v1/assessments/*` | ассессменты, назначения, попытки, правила выборки |
 | `/api/v1/questions/*` | вопросы, варианты, импорт Word |
-| `/api/v1/public/learning/*` | публичное чтение предметов, лекций и прохождение тестов |
+| `/api/v1/public/learning/*` | публичное чтение навыков, статей и прохождение ассессментов |
 | `/api/v1/results/*` | результаты |
 
 ## Swagger / OpenAPI
@@ -375,7 +375,7 @@ http://localhost:8080/v3/api-docs.yaml
 Документация ограничена REST-контроллерами из пакета:
 
 ```text
-org.santayn.testing.web.controller.rest
+org.santayn.skillcheck.web.controller.rest
 ```
 
 В Swagger добавлена схема авторизации `bearerAuth`. Для защищенных API:
@@ -389,7 +389,7 @@ org.santayn.testing.web.controller.rest
 Bearer <accessToken>
 ```
 
-## Создание теста с несколькими тематиками
+## Создание ассессмента с несколькими тематиками
 
 Страница:
 
@@ -399,32 +399,32 @@ Bearer <accessToken>
 
 Общий процесс:
 
-1. Выберите предмет.
+1. Выберите навык.
 2. Выберите курс.
 3. Выберите версию курса.
-4. Выберите лекцию, к которой будет назначен тест.
+4. Выберите статью, к которой будет назначен ассессмент.
 5. Заполните название, описание, попытки и период доступности.
-6. В блоке `Тематики вопросов` добавьте одну или несколько лекций.
+6. В блоке `Тематики вопросов` добавьте одну или несколько статей.
 7. Для каждой тематики задайте:
    - `Всего вопросов`;
    - `Текстовых`;
    - `С одним вариантом`;
    - `С несколькими вариантами`.
-8. Создайте тест.
+8. Создайте ассессмент.
 9. Перейдите к вопросам и добавьте или импортируйте вопросы по выбранным тематикам.
 
 Внутри API правила хранятся в таблице:
 
 ```text
-TestQuestionSelectionRules
+AssessmentQuestionSelectionRules
 ```
 
 Поля правила:
 
 | Поле | Значение |
 | --- | --- |
-| `TestId` | тест |
-| `CourseLectureId` | лекция-тематика |
+| `AssessmentId` | ассессмент |
+| `CourseArticleId` | статья-тематика |
 | `QuestionCount` | сколько всего вопросов взять из этой тематики |
 | `TextQuestionCount` | сколько обязательно текстовых вопросов |
 | `SingleAnswerQuestionCount` | сколько обязательно вопросов с одним вариантом |
@@ -446,10 +446,10 @@ TestQuestionSelectionRules
 /questions-page.html
 ```
 
-Для тестов с правилами тематик нужно выбирать тематику вопроса. Она соответствует лекции курса и сохраняется в:
+Для ассессментов с правилами тематик нужно выбирать тематику вопроса. Она соответствует статьи курса и сохраняется в:
 
 ```text
-TestQuestions.CourseLectureId
+AssessmentQuestions.CourseArticleId
 ```
 
 Типы вопросов:
@@ -477,7 +477,7 @@ QuestionOptions
 API:
 
 ```http
-POST /api/v1/questions/import?testId={id}&courseLectureId={lectureId}
+POST /api/v1/questions/import?assessmentId={id}&courseArticleId={articleId}
 ```
 
 Файл должен быть `.docx`.
@@ -503,20 +503,20 @@ C) inherits
 - строка вида `Ответ: A, C`;
 - вопросы, разделенные пустой строкой.
 
-При импорте для теста с правилами обязательно выберите тематику. Иначе вопросы не попадут в нужный тематический пул.
+При импорте для ассессмента с правилами обязательно выберите тематику. Иначе вопросы не попадут в нужный тематический пул.
 
-## Прохождение теста
+## Прохождение ассессмента
 
-Обычно студент открывает тест из деталей лекции:
+Обычно сотрудник открывает ассессмент из деталей статьи:
 
 ```text
-/lecture-details.html
+/article-details.html
 ```
 
 Ссылка ведет на:
 
 ```text
-/test.html?testId={testId}&assignmentId={assignmentId}
+/test.html?assessmentId={assessmentId}&assignmentId={assignmentId}
 ```
 
 При старте попытки:
@@ -525,7 +525,7 @@ C) inherits
 2. Проверяется лимит попыток.
 3. Если есть незавершенная попытка, она возобновляется.
 4. Если попытка новая, вопросы выбираются случайно.
-5. Если у теста есть правила тематик, выбор идет по этим правилам.
+5. Если у ассессмента есть правила тематик, выбор идет по этим правилам.
 6. Для выбранных вопросов создаются пустые `QuestionResponses`.
 
 После отправки ответов попытка закрывается, баллы считаются автоматически для текстовых и вариантных вопросов.
@@ -542,9 +542,9 @@ src/main/resources/static/js/api.js
 
 Страницы входа и регистрации исключены из автодобавления sidebar.
 
-## Тесты
+## Ассессменты
 
-Запуск всех тестов:
+Запуск всех ассессментов:
 
 ```powershell
 .\mvnw.cmd test
@@ -559,7 +559,7 @@ src/main/resources/static/js/api.js
 - наличие общего sidebar script;
 - наличие workflow тематик вопросов в статических страницах и схеме.
 
-Быстрая компиляция без тестов:
+Быстрая компиляция без ассессментов:
 
 ```powershell
 .\mvnw.cmd -DskipTests test
@@ -586,8 +586,8 @@ node -e "const fs=require('fs'); for (const f of ['src/main/resources/static/cre
 Что сделать:
 
 1. Проверьте, что подключение идет к правильной базе `Test`.
-2. Примените миграции `TestPlatformBackend`.
-3. Проверьте регистр имен таблиц. Новая схема использует quoted identifiers: `"Users"`, `"Tests"`, `"TestQuestions"`.
+2. Примените миграции `AssessmentPlatformBackend`.
+3. Проверьте регистр имен таблиц. Новая схема использует quoted identifiers: `"Users"`, `"Tests"`, `"AssessmentQuestions"`.
 
 ### Ошибка подключения к PostgreSQL
 
@@ -612,22 +612,22 @@ node -e "const fs=require('fs'); for (const f of ['src/main/resources/static/cre
 
 Причина: у пользователя нет роли или permission.
 
-Для административных страниц обычно нужны `ADMIN` или соответствующие permissions. Для преподавательских страниц нужны `TEACHER`/`ADMIN` и membership-записи.
+Для административных страниц обычно нужны `ADMIN` или соответствующие permissions. Для наставнических страниц нужны `MENTOR`/`ADMIN` и membership-записи.
 
-### Тест не стартует: не хватает вопросов
+### Ассессмент не стартует: не хватает вопросов
 
-Если у теста настроены тематики, проверьте:
+Если у ассессмента настроены тематики, проверьте:
 
-- у вопросов заполнен `CourseLectureId`;
+- у вопросов заполнен `CourseArticleId`;
 - вопросы активны;
 - тип вопроса соответствует лимитам правила;
 - по каждой тематике достаточно вопросов.
 
 Например, если правило требует `SingleAnswerQuestionCount = 3`, то в этой тематике должно быть минимум 3 активных вопроса типа `2`.
 
-### Импорт Word прошел, но вопросы не попадают в тест
+### Импорт Word прошел, но вопросы не попадают в ассессмент
 
-Для тестов с тематиками при импорте нужно выбрать тематику. Иначе вопрос будет без `CourseLectureId` и не попадет в тематическую выборку.
+Для ассессментов с тематиками при импорте нужно выбрать тематику. Иначе вопрос будет без `CourseArticleId` и не попадет в тематическую выборку.
 
 ## Полезные команды
 
@@ -646,7 +646,7 @@ Get-ChildItem -Path 'src/main/resources/static' -Filter '*.html' | Select-Object
 Поиск старых API-вызовов:
 
 ```powershell
-Select-String -Path 'src/main/resources/static/*.html','src/main/resources/static/js/*.js' -Pattern '/public/tests|/teacher-results|/legacy'
+Select-String -Path 'src/main/resources/static/*.html','src/main/resources/static/js/*.js' -Pattern '/public/tests|/mentor-results|/legacy'
 ```
 
 Запуск на временном порту:
@@ -665,7 +665,7 @@ Select-String -Path 'src/main/resources/static/*.html','src/main/resources/stati
 git status --short
 ```
 
-2. Запустить тесты:
+2. Запустить ассессменты:
 
 ```powershell
 .\mvnw.cmd test
@@ -697,5 +697,5 @@ docs/migration-to-test-platform-backend.md
 Источник новой схемы и поведения:
 
 ```text
-TestPlatformBackend
+AssessmentPlatformBackend
 ```

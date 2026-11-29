@@ -31,7 +31,7 @@ const fontFamilies = [
   {
     id: 'ibm-plex',
     name: 'IBM Plex Sans',
-    note: 'Более академичный и технический характер.',
+    note: 'Более строгий и технический характер.',
     family:
       '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
     check: 'IBM Plex Sans',
@@ -66,7 +66,7 @@ function ensurePreviewFonts() {
     return
   }
 
-  const id = 'student-testing-font-preview-fonts'
+  const id = 'skill-check-font-preview-fonts'
 
   if (document.getElementById(id)) {
     return
@@ -141,7 +141,7 @@ onMounted(async () => {
     <header class="font-preview-hero">
       <div class="font-preview-hero__copy">
         <p class="font-preview-eyebrow">
-          Student Testing · typography laboratory
+          Skill Check PRO · typography laboratory
         </p>
 
         <h1>Сравнение шрифтов</h1>
@@ -216,10 +216,10 @@ onMounted(async () => {
         </header>
 
         <section class="font-specimen__hero">
-          <p class="font-specimen__kicker">Предмет</p>
+          <p class="font-specimen__kicker">Навык</p>
           <h3>{{ sampleText || 'Методы программирования и структуры данных' }}</h3>
           <p>
-            Лекция 4 · Алгоритмы поиска и сортировки. Проверьте читаемость
+            Статья 4 · Алгоритмы поиска и сортировки. Проверьте читаемость
             кириллицы, плотность строки и различимость знаков препинания.
           </p>
         </section>
@@ -266,7 +266,7 @@ onMounted(async () => {
           </div>
 
           <label class="font-ui-field">
-            <span>Название теста</span>
+            <span>Название ассессмента</span>
             <input
               type="text"
               value="Основы объектно-ориентированного программирования"

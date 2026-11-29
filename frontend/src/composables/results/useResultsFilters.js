@@ -6,47 +6,47 @@ import { ref } from 'vue'
  * choices and the params derived from those choices.
  */
 export function useResultsFilters() {
-  const subjects = ref([])
-  const lectures = ref([])
-  const tests = ref([])
-  const groups = ref([])
-  const students = ref([])
+  const skills = ref([])
+  const articles = ref([])
+  const assessments = ref([])
+  const teams = ref([])
+  const employees = ref([])
 
-  const subjectId = ref('')
-  const lectureId = ref('')
-  const testId = ref('')
-  const groupId = ref('')
-  const studentId = ref('')
+  const skillId = ref('')
+  const articleId = ref('')
+  const assessmentId = ref('')
+  const teamId = ref('')
+  const employeeId = ref('')
 
-  function subjectLabel(subject) {
+  function skillLabel(skill) {
     return (
-      subject.name ||
-      'Предмет без названия'
+      skill.name ||
+      'Навык без названия'
     )
   }
 
-  function lectureLabel(lecture) {
+  function articleLabel(article) {
     const ordinal =
-      lecture.ordinal ??
+      article.ordinal ??
       '—'
 
     const title =
-      lecture.title ||
-      'Лекция без названия'
+      article.title ||
+      'Статья без названия'
 
     if (
-      !lecture.courseName &&
-      lecture.versionNumber == null
+      !article.courseName &&
+      article.versionNumber == null
     ) {
       return `${ordinal}. ${title}`
     }
 
     const course =
-      lecture.courseName ||
+      article.courseName ||
       'курс не указан'
 
     const version =
-      lecture.versionNumber ??
+      article.versionNumber ??
       '—'
 
     return (
@@ -55,29 +55,29 @@ export function useResultsFilters() {
     )
   }
 
-  function testLabel(test) {
+  function assessmentLabel(assessment) {
     return (
-      test.title ||
-      'Тест без названия'
+      assessment.title ||
+      'Ассессмент без названия'
     )
   }
 
-  function groupLabel(group) {
+  function teamLabel(team) {
     return (
-      group.name ||
-      group.code ||
-      'Группа без названия'
+      team.name ||
+      team.code ||
+      'Команда без названия'
     )
   }
 
-  function studentLabel(student) {
+  function employeeLabel(employee) {
     return (
-      student.fullName ||
-      'Студент без имени'
+      employee.fullName ||
+      'Сотрудник без имени'
     )
   }
 
-  function studentTestOptionsFromData(data) {
+  function employeeAssessmentOptionsFromData(data) {
     const source =
       Array.isArray(data?.attempts)
         ? data.attempts
@@ -87,7 +87,7 @@ export function useResultsFilters() {
 
     source.forEach((attempt) => {
       const id =
-        Number(attempt.testId)
+        Number(attempt.assessmentId)
 
       if (
         !Number.isInteger(id) ||
@@ -100,8 +100,8 @@ export function useResultsFilters() {
       unique.set(id, {
         id,
         title:
-          attempt.testName ||
-          'Тест без названия',
+          attempt.assessmentName ||
+          'Ассессмент без названия',
       })
     })
 
@@ -119,138 +119,138 @@ export function useResultsFilters() {
     )
   }
 
-  function selectedStudentTestIsValid() {
-    if (!testId.value) {
+  function selectedEmployeeAssessmentIsValid() {
+    if (!assessmentId.value) {
       return true
     }
 
-    return tests.value.some(
-      (test) =>
-        String(test.id) ===
-        String(testId.value)
+    return assessments.value.some(
+      (assessment) =>
+        String(assessment.id) ===
+        String(assessmentId.value)
     )
   }
 
-  function resetAfterSubject() {
-    lectureId.value = ''
-    testId.value = ''
-    groupId.value = ''
-    studentId.value = ''
+  function resetAfterSkill() {
+    articleId.value = ''
+    assessmentId.value = ''
+    teamId.value = ''
+    employeeId.value = ''
 
-    lectures.value = []
-    tests.value = []
-    groups.value = []
-    students.value = []
+    articles.value = []
+    assessments.value = []
+    teams.value = []
+    employees.value = []
   }
 
-  function resetAfterLecture() {
-    testId.value = ''
-    groupId.value = ''
-    studentId.value = ''
+  function resetAfterArticle() {
+    assessmentId.value = ''
+    teamId.value = ''
+    employeeId.value = ''
 
-    tests.value = []
-    groups.value = []
-    students.value = []
+    assessments.value = []
+    teams.value = []
+    employees.value = []
   }
 
-  function resetAfterTest() {
-    groupId.value = ''
-    studentId.value = ''
+  function resetAfterAssessment() {
+    teamId.value = ''
+    employeeId.value = ''
 
-    groups.value = []
-    students.value = []
+    teams.value = []
+    employees.value = []
   }
 
-  function resetAfterGroup() {
-    studentId.value = ''
-    students.value = []
+  function resetAfterTeam() {
+    employeeId.value = ''
+    employees.value = []
   }
 
-  function teacherParams() {
+  function mentorParams() {
     const params = {}
 
-    if (subjectId.value) {
-      params.subjectId =
-        subjectId.value
+    if (skillId.value) {
+      params.skillId =
+        skillId.value
     }
 
-    if (lectureId.value) {
-      params.lectureId =
-        lectureId.value
+    if (articleId.value) {
+      params.articleId =
+        articleId.value
     }
 
-    if (testId.value) {
-      params.testId =
-        testId.value
+    if (assessmentId.value) {
+      params.assessmentId =
+        assessmentId.value
     }
 
-    if (groupId.value) {
-      params.groupId =
-        groupId.value
+    if (teamId.value) {
+      params.teamId =
+        teamId.value
     }
 
-    if (studentId.value) {
-      params.studentId =
-        studentId.value
+    if (employeeId.value) {
+      params.employeeId =
+        employeeId.value
     }
 
     return params
   }
 
-  function studentParams() {
+  function employeeParams() {
     const params = {}
 
-    if (subjectId.value) {
-      params.subjectId =
-        subjectId.value
+    if (skillId.value) {
+      params.skillId =
+        skillId.value
     }
 
-    if (testId.value) {
-      params.testId =
-        testId.value
+    if (assessmentId.value) {
+      params.assessmentId =
+        assessmentId.value
     }
 
     return params
   }
 
-  function resetStudentSubject() {
-    testId.value = ''
-    tests.value = []
+  function resetEmployeeSkill() {
+    assessmentId.value = ''
+    assessments.value = []
   }
 
-  function setStudentTestOptions(data) {
-    tests.value = studentTestOptionsFromData(data)
+  function setEmployeeAssessmentOptions(data) {
+    assessments.value = employeeAssessmentOptionsFromData(data)
   }
 
-  function resetInvalidStudentTest() {
-    testId.value = ''
+  function resetInvalidEmployeeAssessment() {
+    assessmentId.value = ''
   }
 
   return {
-    subjects,
-    lectures,
-    tests,
-    groups,
-    students,
-    subjectId,
-    lectureId,
-    testId,
-    groupId,
-    studentId,
-    subjectLabel,
-    lectureLabel,
-    testLabel,
-    groupLabel,
-    studentLabel,
-    resetAfterSubject,
-    resetAfterLecture,
-    resetAfterTest,
-    resetAfterGroup,
-    resetStudentSubject,
-    resetInvalidStudentTest,
-    setStudentTestOptions,
-    selectedStudentTestIsValid,
-    teacherParams,
-    studentParams,
+    skills,
+    articles,
+    assessments,
+    teams,
+    employees,
+    skillId,
+    articleId,
+    assessmentId,
+    teamId,
+    employeeId,
+    skillLabel,
+    articleLabel,
+    assessmentLabel,
+    teamLabel,
+    employeeLabel,
+    resetAfterSkill,
+    resetAfterArticle,
+    resetAfterAssessment,
+    resetAfterTeam,
+    resetEmployeeSkill,
+    resetInvalidEmployeeAssessment,
+    setEmployeeAssessmentOptions,
+    selectedEmployeeAssessmentIsValid,
+    mentorParams,
+    employeeParams,
   }
 }

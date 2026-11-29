@@ -8,11 +8,11 @@ import {
   adminRoutes,
 } from '@/router/routes/admin'
 import {
-  studentRoutes,
-} from '@/router/routes/student'
+  employeeRoutes,
+} from '@/router/routes/employee'
 import {
-  teacherRoutes,
-} from '@/router/routes/teacher'
+  mentorRoutes,
+} from '@/router/routes/mentor'
 
 import {
   NAV_KEYS,
@@ -26,17 +26,17 @@ import {
 function routeNames() {
   return new Set(
     [
-      ...studentRoutes,
-      ...teacherRoutes,
+      ...employeeRoutes,
+      ...mentorRoutes,
       ...adminRoutes,
     ].map((route) => route.name)
   )
 }
 
 describe('workspace navigation config', () => {
-  it('builds student navigation from the shared config', () => {
+  it('builds employee navigation from the shared config', () => {
     const sections =
-      getWorkspaceNavigation('STUDENT')
+      getWorkspaceNavigation('EMPLOYEE')
 
     expect(
       sections.map((section) => section.key)
@@ -54,25 +54,25 @@ describe('workspace navigation config', () => {
       )
     ).toEqual([
       NAV_KEYS.HOME,
-      NAV_KEYS.SUBJECTS,
+      NAV_KEYS.SKILLS,
       NAV_KEYS.RESULTS,
       NAV_KEYS.PROFILE,
     ])
   })
 
   it('supports workspace-specific labels without duplicating destinations', () => {
-    const teacherSubjects =
-      getWorkspaceNavigation('TEACHER')
+    const mentorSkills =
+      getWorkspaceNavigation('MENTOR')
         .flatMap(
           (section) => section.items
         )
         .find(
           (item) =>
             item.key ===
-            NAV_KEYS.SUBJECTS
+            NAV_KEYS.SKILLS
         )
 
-    const adminSubjects =
+    const adminSkills =
       getWorkspaceNavigation('ADMIN')
         .flatMap(
           (section) => section.items
@@ -80,23 +80,23 @@ describe('workspace navigation config', () => {
         .find(
           (item) =>
             item.key ===
-            NAV_KEYS.SUBJECTS
+            NAV_KEYS.SKILLS
         )
 
     expect(
-      teacherSubjects?.label
-    ).toBe('Мои предметы')
+      mentorSkills?.label
+    ).toBe('Мои навыки')
 
     expect(
-      adminSubjects?.label
-    ).toBe('Доступные предметы')
+      adminSkills?.label
+    ).toBe('Доступные навыки')
   })
 
 
   it('keeps sidebar destinations stable and command-free', () => {
     for (const role of [
-      'STUDENT',
-      'TEACHER',
+      'EMPLOYEE',
+      'MENTOR',
       'ADMIN',
     ]) {
       const sections =
@@ -110,7 +110,7 @@ describe('workspace navigation config', () => {
       )
 
       expect(keys).not.toContain(
-        NAV_KEYS.TEACHER_TEST_CREATE
+        NAV_KEYS.MENTOR_ASSESSMENT_CREATE
       )
 
       expect(new Set(keys).size).toBe(
@@ -127,15 +127,15 @@ describe('workspace navigation config', () => {
     }
   })
 
-  it('uses the same section vocabulary for teacher and admin responsibilities', () => {
-    const teacherSections =
-      getWorkspaceNavigation('TEACHER')
+  it('uses the same section vocabulary for mentor and admin responsibilities', () => {
+    const mentorSections =
+      getWorkspaceNavigation('MENTOR')
 
     const adminSections =
       getWorkspaceNavigation('ADMIN')
 
     expect(
-      teacherSections.map(
+      mentorSections.map(
         (section) => section.label
       )
     ).toEqual([
@@ -151,7 +151,7 @@ describe('workspace navigation config', () => {
       )
     ).toEqual([
       'Обзор',
-      'Академическая структура',
+      'Корпоративная структура',
       'Назначения и нагрузка',
       'Учебный контент',
       'Управление доступом',
@@ -180,8 +180,8 @@ describe('workspace navigation config', () => {
     const names = routeNames()
 
     for (const role of [
-      'STUDENT',
-      'TEACHER',
+      'EMPLOYEE',
+      'MENTOR',
       'ADMIN',
     ]) {
       const items =
@@ -203,8 +203,8 @@ describe('workspace navigation config', () => {
 describe('route navigation metadata', () => {
   it('uses navKey as the single sidebar participation marker', () => {
     const routes = [
-      ...studentRoutes,
-      ...teacherRoutes,
+      ...employeeRoutes,
+      ...mentorRoutes,
       ...adminRoutes,
     ]
 
@@ -214,13 +214,13 @@ describe('route navigation metadata', () => {
     }
   })
 
-  it('keeps the whole student learning flow under the subjects nav key', () => {
+  it('keeps the whole employee learning flow under the skills nav key', () => {
     const learningRouteNames = [
-      'subjects',
-      'subject-details',
-      'subject-lectures',
-      'lecture-details',
-      'test',
+      'skills',
+      'skill-details',
+      'skill-articles',
+      'article-details',
+      'assessment',
     ]
 
     for (
@@ -228,14 +228,14 @@ describe('route navigation metadata', () => {
       learningRouteNames
     ) {
       const route =
-        studentRoutes.find(
+        employeeRoutes.find(
           (candidate) =>
             candidate.name ===
             routeName
         )
 
       expect(route?.meta.navKey).toBe(
-        NAV_KEYS.SUBJECTS
+        NAV_KEYS.SKILLS
       )
 
       expect(
@@ -244,19 +244,19 @@ describe('route navigation metadata', () => {
     }
   })
 
-  it('treats test creation as a contextual action under questions', () => {
-    const route = teacherRoutes.find(
+  it('treats assessment creation as a contextual action under questions', () => {
+    const route = mentorRoutes.find(
       (candidate) =>
         candidate.name ===
-        'teacher-test-create'
+        'mentor-assessment-create'
     )
 
     expect(route?.meta.navKey).toBe(
-      NAV_KEYS.TEACHER_QUESTIONS
+      NAV_KEYS.MENTOR_QUESTIONS
     )
 
     expect(route?.meta.breadcrumbKey).toBe(
-      'teacher-test-create'
+      'mentor-assessment-create'
     )
   })
 
@@ -287,32 +287,32 @@ describe('route navigation metadata', () => {
 })
 
 describe('breadcrumb config', () => {
-  it('builds a subject breadcrumb with a safe id fallback', () => {
+  it('builds a skill breadcrumb with a safe id fallback', () => {
     const crumbs = resolveBreadcrumbs({
-      name: 'subject-details',
+      name: 'skill-details',
       params: {
-        subjectId: '42',
+        skillId: '42',
       },
       query: {
-        facultyId: '3',
+        departmentId: '3',
       },
       meta: {
         breadcrumbKey:
-          'subject-details',
+          'skill-details',
       },
     })
 
     expect(
       crumbs.map((crumb) => crumb.label)
     ).toEqual([
-      'Предметы',
-      'Предмет',
+      'Навыки',
+      'Навык',
     ])
 
     expect(crumbs[0].to).toEqual({
-      name: 'subjects',
+      name: 'skills',
       query: {
-        facultyId: '3',
+        departmentId: '3',
       },
     })
 
@@ -320,120 +320,120 @@ describe('breadcrumb config', () => {
     expect(crumbs[1].to).toBeNull()
   })
 
-  it('accepts loaded entity names for a deep lecture breadcrumb', () => {
+  it('accepts loaded entity names for a deep article breadcrumb', () => {
     const crumbs = resolveBreadcrumbs(
       {
-        name: 'lecture-details',
+        name: 'article-details',
         params: {
-          lectureId: '9',
+          articleId: '9',
         },
         query: {
-          subjectId: '42',
-          facultyId: '3',
+          skillId: '42',
+          departmentId: '3',
         },
         meta: {
           breadcrumbKey:
-            'lecture-details',
+            'article-details',
         },
       },
       {
-        subjectName: 'Java',
-        lectureTitle: 'ООП',
+        skillName: 'Java',
+        articleTitle: 'ООП',
       }
     )
 
     expect(
       crumbs.map((crumb) => crumb.label)
     ).toEqual([
-      'Предметы',
+      'Навыки',
       'Java',
-      'Лекции',
+      'Статьи',
       'ООП',
     ])
 
     expect(crumbs[1].to).toEqual({
-      name: 'subject-details',
+      name: 'skill-details',
       params: {
-        subjectId: '42',
+        skillId: '42',
       },
       query: {
-        facultyId: '3',
+        departmentId: '3',
       },
     })
 
     expect(crumbs[2].to).toEqual({
-      name: 'subject-lectures',
+      name: 'skill-articles',
       params: {
-        subjectId: '42',
+        skillId: '42',
       },
       query: {
-        facultyId: '3',
+        departmentId: '3',
       },
     })
   })
 
-  it('keeps test breadcrumbs useful even without lecture context', () => {
+  it('keeps assessment breadcrumbs useful even without article context', () => {
     const crumbs = resolveBreadcrumbs({
-      name: 'test',
+      name: 'assessment',
       params: {
-        testId: '17',
+        assessmentId: '17',
       },
       query: {
         assignmentId: '5',
       },
       meta: {
-        breadcrumbKey: 'test',
+        breadcrumbKey: 'assessment',
       },
     })
 
     expect(
       crumbs.map((crumb) => crumb.label)
     ).toEqual([
-      'Предметы',
-      'Тест',
+      'Навыки',
+      'Ассессмент',
     ])
   })
 
-  it('supports a richer test breadcrumb when page context is available', () => {
+  it('supports a richer assessment breadcrumb when page context is available', () => {
     const crumbs = resolveBreadcrumbs(
       {
-        name: 'test',
+        name: 'assessment',
         params: {
-          testId: '17',
+          assessmentId: '17',
         },
         query: {},
         meta: {
-          breadcrumbKey: 'test',
+          breadcrumbKey: 'assessment',
         },
       },
       {
-        subjectId: '42',
-        subjectName: 'Java',
-        lectureId: '9',
-        lectureTitle: 'ООП',
-        testTitle: 'Наследование',
+        skillId: '42',
+        skillName: 'Java',
+        articleId: '9',
+        articleTitle: 'ООП',
+        assessmentTitle: 'Наследование',
       }
     )
 
     expect(
       crumbs.map((crumb) => crumb.label)
     ).toEqual([
-      'Предметы',
+      'Навыки',
       'Java',
-      'Лекции',
+      'Статьи',
       'ООП',
       'Наследование',
     ])
   })
 
-  it('can compose static teacher breadcrumbs from the same destination catalog', () => {
+  it('can compose static mentor breadcrumbs from the same destination catalog', () => {
     const crumbs = resolveBreadcrumbs({
-      name: 'teacher-test-create',
+      name: 'mentor-assessment-create',
       params: {},
       query: {},
       meta: {
         breadcrumbKey:
-          'teacher-test-create',
+          'mentor-assessment-create',
       },
     })
 
@@ -441,11 +441,11 @@ describe('breadcrumb config', () => {
       crumbs.map((crumb) => crumb.label)
     ).toEqual([
       'Вопросы',
-      'Создать тест',
+      'Создать ассессмент',
     ])
 
     expect(crumbs[0].to).toEqual({
-      name: 'teacher-questions',
+      name: 'mentor-questions',
     })
   })
 })

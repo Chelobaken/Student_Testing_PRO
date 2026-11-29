@@ -20,8 +20,8 @@ vi.mock('@/config/features', () => ({
 
 import {
   ADMIN_ROLES,
-  STUDENT_LEARNING_ROLES,
-  TEACHER_ROLES,
+  EMPLOYEE_LEARNING_ROLES,
+  MENTOR_ROLES,
 } from '@/router/roles'
 import {
   authGuard,
@@ -30,11 +30,11 @@ import {
   adminRoutes,
 } from '@/router/routes/admin'
 import {
-  studentRoutes,
-} from '@/router/routes/student'
+  employeeRoutes,
+} from '@/router/routes/employee'
 import {
-  teacherRoutes,
-} from '@/router/routes/teacher'
+  mentorRoutes,
+} from '@/router/routes/mentor'
 
 function authState({
   roles = [],
@@ -91,59 +91,59 @@ describe('workspace-aware route guard', () => {
     state.auth = authState()
   })
 
-  it('blocks teacher routes while a STUDENT + TEACHER account is in student mode', async () => {
+  it('blocks mentor routes while a EMPLOYEE + MENTOR account is in employee mode', async () => {
     const meta = routeMeta(
-      teacherRoutes,
-      'teacher-questions'
+      mentorRoutes,
+      'mentor-questions'
     )
 
     state.auth = authState({
-      roles: ['STUDENT', 'TEACHER'],
-      workspaceRole: 'STUDENT',
+      roles: ['EMPLOYEE', 'MENTOR'],
+      workspaceRole: 'EMPLOYEE',
     })
 
     await expect(
       authGuard(
         target(
           meta,
-          '/teacher/questions'
+          '/mentor/questions'
         )
       )
     ).resolves.toEqual(
-      forbidden('/teacher/questions')
+      forbidden('/mentor/questions')
     )
   })
 
-  it('allows the same teacher route after switching to teacher mode', async () => {
+  it('allows the same mentor route after switching to mentor mode', async () => {
     const meta = routeMeta(
-      teacherRoutes,
-      'teacher-questions'
+      mentorRoutes,
+      'mentor-questions'
     )
 
     state.auth = authState({
-      roles: ['STUDENT', 'TEACHER'],
-      workspaceRole: 'TEACHER',
+      roles: ['EMPLOYEE', 'MENTOR'],
+      workspaceRole: 'MENTOR',
     })
 
     await expect(
       authGuard(
         target(
           meta,
-          '/teacher/questions'
+          '/mentor/questions'
         )
       )
     ).resolves.toBe(true)
   })
 
-  it('keeps teacher screens available in ADMIN mode where the route already allows ADMIN', async () => {
+  it('keeps mentor screens available in ADMIN mode where the route already allows ADMIN', async () => {
     const meta = routeMeta(
-      teacherRoutes,
-      'teacher-courses'
+      mentorRoutes,
+      'mentor-courses'
     )
 
-    expect(meta.roles).toBe(TEACHER_ROLES)
+    expect(meta.roles).toBe(MENTOR_ROLES)
     expect(meta.workspaceRoles).toBe(
-      TEACHER_ROLES
+      MENTOR_ROLES
     )
 
     state.auth = authState({
@@ -155,13 +155,13 @@ describe('workspace-aware route guard', () => {
       authGuard(
         target(
           meta,
-          '/teacher/courses'
+          '/mentor/courses'
         )
       )
     ).resolves.toBe(true)
   })
 
-  it('blocks admin routes while an ADMIN + STUDENT account is in student mode', async () => {
+  it('blocks admin routes while an ADMIN + EMPLOYEE account is in employee mode', async () => {
     const meta = routeMeta(
       adminRoutes,
       'admin-users'
@@ -172,8 +172,8 @@ describe('workspace-aware route guard', () => {
     )
 
     state.auth = authState({
-      roles: ['ADMIN', 'STUDENT'],
-      workspaceRole: 'STUDENT',
+      roles: ['ADMIN', 'EMPLOYEE'],
+      workspaceRole: 'EMPLOYEE',
     })
 
     await expect(
@@ -188,44 +188,44 @@ describe('workspace-aware route guard', () => {
     )
   })
 
-  it('blocks student-only learning routes while a STUDENT + TEACHER account is in teacher mode', async () => {
+  it('blocks employee-only learning routes while a EMPLOYEE + MENTOR account is in mentor mode', async () => {
     const meta = routeMeta(
-      studentRoutes,
-      'lecture-details'
+      employeeRoutes,
+      'article-details'
     )
 
     expect(meta.workspaceRoles).toBe(
-      STUDENT_LEARNING_ROLES
+      EMPLOYEE_LEARNING_ROLES
     )
 
     state.auth = authState({
-      roles: ['STUDENT', 'TEACHER'],
-      workspaceRole: 'TEACHER',
+      roles: ['EMPLOYEE', 'MENTOR'],
+      workspaceRole: 'MENTOR',
     })
 
     await expect(
       authGuard(
         target(
           meta,
-          '/lectures/11'
+          '/articles/11'
         )
       )
     ).resolves.toEqual(
-      forbidden('/lectures/11')
+      forbidden('/articles/11')
     )
   })
 
   it('does not add a workspace-mode restriction to shared results routes', async () => {
     const meta = routeMeta(
-      studentRoutes,
+      employeeRoutes,
       'results'
     )
 
     expect(meta.workspaceRoles).toBeUndefined()
 
     state.auth = authState({
-      roles: ['STUDENT', 'TEACHER'],
-      workspaceRole: 'STUDENT',
+      roles: ['EMPLOYEE', 'MENTOR'],
+      workspaceRole: 'EMPLOYEE',
     })
 
     await expect(
@@ -237,7 +237,7 @@ describe('workspace-aware route guard', () => {
       )
     ).resolves.toBe(true)
 
-    state.auth.workspaceRole = 'TEACHER'
+    state.auth.workspaceRole = 'MENTOR'
 
     await expect(
       authGuard(

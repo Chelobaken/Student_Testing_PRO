@@ -8,11 +8,11 @@
 
 Полностью выполненных рекомендаций из предыдущей версии не обнаружено, поэтому целиком удалённых пунктов нет. Однако несколько пунктов были **частично реализованы**, и уже выполненные части из формулировок убраны:
 
-- для student API уже существует отдельный `POST /api/v1/public/learning/test-assignments/{assignmentId}/attempts/start`;
-- student API уже возвращает `attemptsRemaining` и `canResume`;
-- `TestAttempt` уже хранит итоговый `score`, а `PublicSubmitResponse` его возвращает;
-- правильный текст ответа в student submit-response уже не отдаётся (`correctAnswer = null`), но бинарное поле `correct` всё ещё раскрывается;
-- student UI использует `/api/v1/public/learning/**`, но общий backend `GET /subjects/{id}` всё ещё не ограничен по объектному доступу.
+- для employee API уже существует отдельный `POST /api/v1/public/learning/test-assignments/{assignmentId}/attempts/start`;
+- employee API уже возвращает `attemptsRemaining` и `canResume`;
+- `AssessmentAttempt` уже хранит итоговый `score`, а `PublicSubmitResponse` его возвращает;
+- правильный текст ответа в employee submit-response уже не отдаётся (`correctAnswer = null`), но бинарное поле `correct` всё ещё раскрывается;
+- employee UI использует `/api/v1/public/learning/**`, но общий backend `GET /skills/{id}` всё ещё не ограничен по объектному доступу.
 
 То есть эти рекомендации ниже описывают только **оставшуюся часть проблемы**.
 
@@ -20,11 +20,11 @@
 
 | № рекомендации | Что уже реализовано | Что остаётся исправить |
 |---|---|---|
-| 2 | student question DTO не раскрывает правильные варианты; `correctAnswer` при submit передаётся как `null` | всё ещё раскрывается `correct=true/false`; student results также содержат детальную правильность |
-| 3 | student workflow использует отдельный `/api/v1/public/learning/subjects/{id}` | общий `GET /api/v1/subjects/{id}` всё ещё не имеет object-level ограничения для произвольного authenticated пользователя |
+| 2 | employee question DTO не раскрывает правильные варианты; `correctAnswer` при submit передаётся как `null` | всё ещё раскрывается `correct=true/false`; employee results также содержат детальную правильность |
+| 3 | employee workflow использует отдельный `/api/v1/public/learning/skills/{id}` | общий `GET /api/v1/skills/{id}` всё ещё не имеет object-level ограничения для произвольного authenticated пользователя |
 | 4 | `/auth/me` / `/users/me` возвращают `personId`, roles и permissions | нет централизованного `accountState` и backend-флага состояния регистрации для UI |
-| 5 | есть `POST .../attempts/start`, `attemptsRemaining`, `canResume` | start фактически совмещён с resume; нет отдельного `GET .../attempts/current`; resume использует `testId`, а не assignment scope |
-| 13 | `TestAttempt.score` уже вычисляется и submit возвращает score | Result DTO и статистика всё ещё ориентируются на `correct/total`; отсутствуют `maxScore` и `scorePercent` |
+| 5 | есть `POST .../attempts/start`, `attemptsRemaining`, `canResume` | start фактически совмещён с resume; нет отдельного `GET .../attempts/current`; resume использует `assessmentId`, а не assignment scope |
+| 13 | `AssessmentAttempt.score` уже вычисляется и submit возвращает score | Result DTO и статистика всё ещё ориентируются на `correct/total`; отсутствуют `maxScore` и `scorePercent` |
 
 Полностью закрытых рекомендаций после merge не обнаружено. Пункты выше оставлены в реестре только в объёме незавершённой работы.
 
@@ -34,28 +34,28 @@
 
 ## 🔴 Критические проблемы
 
-### A1. Матрица прав TEACHER даёт административные полномочия
+### A1. Матрица прав MENTOR даёт административные полномочия
 
-В `DataLoader` роли `TEACHER` выдаются, среди прочего:
+В `DataLoader` роли `MENTOR` выдаются, среди прочего:
 
 ```text
 people.write
-academic.manage
+org.manage
 courses.manage
-teaching.manage
+mentoring.manage
 tests.manage
 questions.manage
 ```
 
-При этом `SecurityConfig` допускает изменение людей через `people.write`, а изменение факультетов, групп и предметов — через `academic.manage`.
+При этом `SecurityConfig` допускает изменение людей через `people.write`, а изменение департаментов, команд и навыков — через `org.manage`.
 
-Следствие: стандартный TEACHER может пройти URL-level проверку на операции, которые по смыслу должны быть административными.
+Следствие: стандартный MENTOR может пройти URL-level проверку на операции, которые по смыслу должны быть административными.
 
 **Что исправить:**
 
-- убрать `people.write` и `academic.manage` из стандартного набора TEACHER, если это не является явным бизнес-требованием;
+- убрать `people.write` и `org.manage` из стандартного набора MENTOR, если это не является явным бизнес-требованием;
 - проверить остальные permission-наборы роли;
-- добавить security regression-тесты на TEACHER для изменения `Person`, `Faculty`, `Group`, `Subject`.
+- добавить security regression-тесты на MENTOR для изменения `Person`, `Department`, `Team`, `Skill`.
 
 **Приоритет: P0.**
 
@@ -64,8 +64,8 @@ questions.manage
 Сейчас Spring Security получает в одном наборе `GrantedAuthority` и:
 
 ```text
-ROLE_TEACHER
-TEACHER
+ROLE_MENTOR
+MENTOR
 ```
 
 и:
@@ -75,9 +75,9 @@ tests.manage
 TESTS.MANAGE
 ```
 
-Далее `SecurityConfig` для ряда функций разрешает **любой** из этих authorities. Например, доступ к тестам разрешается по `TEACHER` **или** `tests.manage`.
+Далее `SecurityConfig` для ряда функций разрешает **любой** из этих authorities. Например, доступ к тестам разрешается по `MENTOR` **или** `tests.manage`.
 
-Одновременно нижележащая бизнес-авторизация через `CurrentUserAccessService` использует проверки `isAdmin(...)`, `isTeacher(...)`, `isTeacherOrAdmin(...)`, которые опираются уже на реальные роли пользователя. В результате один и тот же запрос может пройти URL-level проверку по permission, но быть отклонён контроллером/сервисом из-за отсутствия роли `ADMIN` или `TEACHER`.
+Одновременно нижележащая бизнес-авторизация через `CurrentUserAccessService` использует проверки `isAdmin(...)`, `isMentor(...)`, `isMentorOrAdmin(...)`, которые опираются уже на реальные роли пользователя. В результате один и тот же запрос может пройти URL-level проверку по permission, но быть отклонён контроллером/сервисом из-за отсутствия роли `ADMIN` или `MENTOR`.
 
 Обратная проблема тоже существует: наличие роли может открыть endpoint даже после удаления отдельного permission, если `SecurityConfig` использует условие `role OR permission`.
 
@@ -99,7 +99,7 @@ permission -> разрешение выполнить функцию
 ownership/membership -> доступ к конкретному объекту/данным
 ```
 
-Для mutating endpoints желательно перейти на permission-based функциональные проверки, а role-checks оставить только там, где роль действительно является частью бизнес-модели (например, роль участника SubjectMembership/GroupMembership). Проверки `SecurityConfig`, controller/service guards и frontend capability model должны использовать одну и ту же семантику.
+Для mutating endpoints желательно перейти на permission-based функциональные проверки, а role-checks оставить только там, где роль действительно является частью бизнес-модели (например, роль участника SkillMembership/TeamMembership). Проверки `SecurityConfig`, controller/service guards и frontend capability model должны использовать одну и ту же семантику.
 
 **Приоритет: P0 / архитектурный.**
 
@@ -118,8 +118,8 @@ APP_DATA_LOADER_ENABLED=true
 
 ```text
 admin / admin123
-teacher / teacher1
-student / student1
+mentor / mentor1
+employee / employee1
 ```
 
 Такую конфигурацию нельзя использовать как production/default deployment.
@@ -136,15 +136,15 @@ student / student1
 
 ## 🟠 Высокий приоритет
 
-### A4. Duration теста не контролируется backend
+### A4. Duration ассессмента не контролируется backend
 
 `Test.duration` возвращается клиенту, однако `submitResponse()` и `completeAttempt()` проверяют только состояние попытки. Сервер не сравнивает текущее время с `startedAt + duration`.
 
-Следствие: клиентский таймер можно обойти прямыми API-запросами и продолжать сдавать тест после истечения времени.
+Следствие: клиентский таймер можно обойти прямыми API-запросами и продолжать сдавать ассессмент после истечения времени.
 
 **Что исправить:** централизованная серверная проверка deadline при submit/complete и, желательно, автоматический перевод просроченной попытки в завершённое/expired состояние.
 
-Для корректного frontend countdown student start/resume DTO должен также возвращать серверную временную опору, минимум:
+Для корректного frontend countdown employee start/resume DTO должен также возвращать серверную временную опору, минимум:
 
 ```text
 startedAtUtc
@@ -157,7 +157,7 @@ effectiveDeadlineUtc
 
 ### A5. `availableUntilUtc` не проверяется при submit/complete
 
-Доступность `TestAssignment` проверяется при старте попытки, но после старта `submitResponse()` и `completeAttempt()` не вызывают повторную проверку assignment deadline.
+Доступность `AssessmentAssignment` проверяется при старте попытки, но после старта `submitResponse()` и `completeAttempt()` не вызывают повторную проверку assignment deadline.
 
 Следствие: попытку можно продолжить и отправить после закрытия назначения.
 
@@ -171,44 +171,44 @@ effectiveDeadlineUtc
 
 **Приоритет: P1.**
 
-### A6. Student API раскрывает `correct=true/false` по каждому вопросу
+### A6. Employee API раскрывает `correct=true/false` по каждому вопросу
 
-Правильный текст ответа студенту уже скрыт, однако `PublicSubmitDetailResponse` всё ещё содержит:
+Правильный текст ответа сотруднику уже скрыт, однако `PublicSubmitDetailResponse` всё ещё содержит:
 
 ```text
 boolean correct
 ```
 
-`ResultRestController` в student-mode также возвращает `correct`, `questionPoints`, `awardedPoints` и `gradingStatus` для каждого ответа.
+`ResultRestController` в employee-mode также возвращает `correct`, `questionPoints`, `awardedPoints` и `gradingStatus` для каждого ответа.
 
 При нескольких попытках такая обратная связь позволяет подбирать правильные варианты.
 
-**Что исправить:** разделить teacher/admin и student DTO и выдавать детализацию правильности только когда это разрешено бизнес-правилом (например, после исчерпания попыток/закрытия периода теста).
+**Что исправить:** разделить mentor/admin и employee DTO и выдавать детализацию правильности только когда это разрешено бизнес-правилом (например, после исчерпания попыток/закрытия периода ассессмента).
 
 **Приоритет: P1.**
 
-### A7. Попытки смешиваются между разными TestAssignment одного Test
+### A7. Попытки смешиваются между разными AssessmentAssignment одного Test
 
 База ограничивает незавершённую попытку по:
 
 ```text
-TestAssignmentId + PersonId
+AssessmentAssignmentId + PersonId
 ```
 
-но `TestService` для `attemptsRemaining`, `hasInProgressAttempt`, resume и лимита использует выборки по:
+но `AssessmentService` для `attemptsRemaining`, `hasInProgressAttempt`, resume и лимита использует выборки по:
 
 ```text
-TestId + PersonId
+AssessmentId + PersonId
 ```
 
-Из-за этого assignment B того же теста может:
+Из-за этого assignment B того же ассессмента может:
 
 - увидеть попытки assignment A;
 - уменьшить `attemptsRemaining` из-за попыток другого назначения;
 - возобновить незавершённую попытку другого assignment;
 - вернуть `actualAssignmentId`, отличный от запрошенного.
 
-**Что исправить:** определить scope попыток. Если лимит относится к назначению, все операции должны использовать `testAssignmentId + personId`. Если лимит глобален для Test, тогда БД, API и документация должны отражать именно глобальную модель и не позволять cross-assignment resume без явного правила.
+**Что исправить:** определить scope попыток. Если лимит относится к назначению, все операции должны использовать `assessmentAssignmentId + personId`. Если лимит глобален для Test, тогда БД, API и документация должны отражать именно глобальную модель и не позволять cross-assignment resume без явного правила.
 
 **Приоритет: P1.**
 
@@ -240,13 +240,13 @@ TestId + PersonId
 
 ### A11. Results API использует `findAll()` и фильтрацию в Java
 
-`ResultRestController` перебирает `testAttemptRepository.findAll()` и после этого фильтрует попытки в приложении. Для ответов выполняются дополнительные запросы, что создаёт плохой профиль масштабирования и потенциальный N+1.
+`ResultRestController` перебирает `assessmentAttemptRepository.findAll()` и после этого фильтрует попытки в приложении. Для ответов выполняются дополнительные запросы, что создаёт плохой профиль масштабирования и потенциальный N+1.
 
-**Что исправить:** repository query по конкретному student/teacher scope, pagination и projection/DTO query.
+**Что исправить:** repository query по конкретному employee/mentor scope, pagination и projection/DTO query.
 
 ### A12. Файловое хранилище и БД не образуют атомарную операцию
 
-`LectureMaterialService.upload()` сначала пишет файл через `Files.copy`, затем сохраняет метаданные в БД. При rollback БД физический файл может остаться на диске.
+`ArticleMaterialService.upload()` сначала пишет файл через `Files.copy`, затем сохраняет метаданные в БД. При rollback БД физический файл может остаться на диске.
 
 При delete порядок обратный: БД-запись удаляется перед удалением файла.
 
@@ -260,37 +260,37 @@ TestId + PersonId
 
 ## 🟠 Дополнительный высокий приоритет
 
-### A14. Backend разрешает одному студенту одновременно состоять в нескольких активных группах
+### A14. Backend разрешает одному сотруднику одновременно состоять в нескольких активных командах
 
-`MembershipService.addGroupMember()` предотвращает только повторное активное назначение для одной и той же комбинации:
-
-```text
-groupId + personId + role
-```
-
-Проверки, запрещающей одному `personId` иметь несколько активных `GroupMembership` с ролью студента в разных группах, нет. Ограничения на уровне БД, обеспечивающего такую инварианту, также нет.
-
-Следствие: один студент может одновременно иметь, например:
+`MembershipService.addTeamMember()` предотвращает только повторное активное назначение для одной и той же комбинации:
 
 ```text
-Студент A -> Группа 1 (active)
-Студент A -> Группа 2 (active)
+teamId + personId + role
 ```
 
-Это влияет не только на административное отображение. `PublicLearningRestController.studentLearningContext()` получает **все** активные student-membership пользователя и агрегирует учебные назначения по каждой найденной группе. Аналогичная логика работы со множеством групп используется в результатах. Поэтому двойное активное членство способно реально расширить учебный контекст студента.
+Проверки, запрещающей одному `personId` иметь несколько активных `TeamMembership` с ролью сотрудника в разных командах, нет. Ограничения на уровне БД, обеспечивающего такую инварианту, также нет.
 
-Frontend может временно скрывать уже назначенного студента из списка доступных, но это не защищает инварианту: прямой API-вызов или другой клиент всё равно сможет создать второе активное членство.
+Следствие: один сотрудник может одновременно иметь, например:
+
+```text
+Сотрудник A -> Команда 1 (active)
+Сотрудник A -> Команда 2 (active)
+```
+
+Это влияет не только на административное отображение. `PublicLearningRestController.employeeLearningContext()` получает **все** активные employee-membership пользователя и агрегирует учебные назначения по каждой найденной команде. Аналогичная логика работы со множеством команд используется в результатах. Поэтому двойное активное членство способно реально расширить учебный контекст сотрудника.
+
+Frontend может временно скрывать уже назначенного сотрудника из списка доступных, но это не защищает инварианту: прямой API-вызов или другой клиент всё равно сможет создать второе активное членство.
 
 **Что исправить:**
 
-- явно зафиксировать бизнес-правило: если студент должен состоять только в одной активной учебной группе, обеспечить это на backend;
-- при `addGroupMember(... role=STUDENT ...)` проверять наличие другого активного student-membership этого `personId` независимо от `groupId`;
-- при конфликте возвращать `409 Conflict` с идентификатором/контекстом текущей группы, достаточным для административного UI;
-- желательно дополнительно обеспечить инварианту на уровне БД (например, partial unique index для активной student-membership, если выбранная СУБД и схема позволяют выразить условие);
-- если перенос между группами является штатной операцией, добавить отдельную атомарную backend-команду `move student`, которая в одной транзакции закрывает старое membership и создаёт/восстанавливает новое;
-- добавить regression-тест: второе активное student-membership в другой группе должно отклоняться, а перенос не должен оставлять студента одновременно активным в двух группах.
+- явно зафиксировать бизнес-правило: если сотрудник должен состоять только в одной активной учебной команде, обеспечить это на backend;
+- при `addTeamMember(... role=EMPLOYEE ...)` проверять наличие другого активного employee-membership этого `personId` независимо от `teamId`;
+- при конфликте возвращать `409 Conflict` с идентификатором/контекстом текущей команды, достаточным для административного UI;
+- желательно дополнительно обеспечить инварианту на уровне БД (например, partial unique index для активной employee-membership, если выбранная СУБД и схема позволяют выразить условие);
+- если перенос между командами является штатной операцией, добавить отдельную атомарную backend-команду `move employee`, которая в одной транзакции закрывает старое membership и создаёт/восстанавливает новое;
+- добавить regression-тест: второе активное employee-membership в другой команде должно отклоняться, а перенос не должен оставлять сотрудника одновременно активным в двух командах.
 
-Если же несколько активных групп для одного студента задуманы бизнес-моделью, это необходимо явно задокументировать и согласовать с логикой выдачи учебного контента; текущий UI и модель администрирования предполагают одну основную группу.
+Если же несколько активных команд для одного сотрудника задуманы бизнес-моделью, это необходимо явно задокументировать и согласовать с логикой выдачи учебного контента; текущий UI и модель администрирования предполагают одну основную команду.
 
 **Приоритет: P1 / целостность данных и authorization scope.**
 
@@ -319,11 +319,11 @@ Frontend может скрыть или заблокировать такие д
 
 **Приоритет: P1 / availability и access recovery.**
 
-### A16. Нет административной операции для reset/invalidate отдельной попытки теста
+### A16. Нет административной операции для reset/invalidate отдельной попытки ассессмента
 
-Admin API позволяет читать попытки и ответы, однако отдельного backend-контракта для административного сброса/аннулирования конкретного `TestAttempt` не обнаружено.
+Admin API позволяет читать попытки и ответы, однако отдельного backend-контракта для административного сброса/аннулирования конкретного `AssessmentAttempt` не обнаружено.
 
-Сейчас удалить связанные попытки можно только косвенно при удалении самого теста вместе с его зависимостями, что не подходит для штатного сценария исправления ошибочной или технически испорченной попытки одного студента.
+Сейчас удалить связанные попытки можно только косвенно при удалении самого ассессмента вместе с его зависимостями, что не подходит для штатного сценария исправления ошибочной или технически испорченной попытки одного сотрудника.
 
 Frontend не должен имитировать такую функцию локально: источник истины по лимиту попыток, результатам и истории находится на backend.
 
@@ -332,11 +332,11 @@ Frontend не должен имитировать такую функцию ло
 - определить бизнес-семантику операции: `invalidate`, `reset` или физическое удаление;
 - предпочтительно сохранять аудит и помечать попытку аннулированной, а не бесследно удалять историю;
 - пересчитывать `attemptsRemaining`, лучший результат и агрегированную статистику после операции;
-- запретить использование аннулированной попытки в student/teacher result read-model;
+- запретить использование аннулированной попытки в employee/mentor result read-model;
 - добавить admin-only endpoint, например:
 
 ```text
-POST /api/v1/tests/attempts/{attemptId}/invalidate
+POST /api/v1/assessments/attempts/{attemptId}/invalidate
 ```
 
 или иной явно документированный command endpoint;
@@ -354,14 +354,14 @@ POST /api/v1/tests/attempts/{attemptId}/invalidate
 - **OPEN** — backend-реализация отсутствует;
 - **PARTIAL** — часть рекомендации уже реализована, ниже оставлен только незакрытый остаток.
 
-## 1. Атомарное создание теста вместе с назначениями — OPEN
+## 1. Атомарное создание ассессмента вместе с назначениями — OPEN
 
-Frontend по-прежнему вынужден оркестрировать создание Test и нескольких TestAssignment отдельными запросами. Единой backend-транзакции/command endpoint для этого не найдено.
+Frontend по-прежнему вынужден оркестрировать создание Test и нескольких AssessmentAssignment отдельными запросами. Единой backend-транзакции/command endpoint для этого не найдено.
 
 Нужно создать бизнес-операцию вида:
 
 ```text
-POST /tests/with-assignments
+POST /assessments/with-assignments
 ```
 
 или эквивалентный command DTO, выполняемый в одной `@Transactional` операции: либо Test и все assignments созданы, либо не создано ничего.
@@ -370,30 +370,30 @@ POST /tests/with-assignments
 
 ---
 
-## 2. Не раскрывать студенту правильность каждого ответа — PARTIAL
+## 2. Не раскрывать сотруднику правильность каждого ответа — PARTIAL
 
 Уже выполнено:
 
-- student DTO вопроса не содержит правильные варианты;
+- employee DTO вопроса не содержит правильные варианты;
 - `correctAnswer` в submit detail фактически передаётся как `null`.
 
 Осталось:
 
 - убрать/условно скрывать `correct` по каждому вопросу;
-- привести к тому же правилу `/api/v1/results/student/**`;
+- привести к тому же правилу `/api/v1/results/employee/**`;
 - не раскрывать grading details раньше разрешённого бизнес-момента.
 
 **Связано с аудитом A6. Приоритет: высокий.**
 
 ---
 
-## 3. Закрыть общий `GET /subjects/{id}` от произвольного authenticated STUDENT — PARTIAL
+## 3. Закрыть общий `GET /skills/{id}` от произвольного authenticated EMPLOYEE — PARTIAL
 
-Уже выполнено: student workflow использует `/api/v1/public/learning/subjects/{id}` и там проверяется учебный контекст.
+Уже выполнено: employee workflow использует `/api/v1/public/learning/skills/{id}` и там проверяется учебный контекст.
 
-Не выполнено: общий `GET /api/v1/subjects/{id}` попадает под `.anyRequest().authenticated()` и сам `SubjectRestController` не выполняет object-level проверку.
+Не выполнено: общий `GET /api/v1/skills/{id}` попадает под `.anyRequest().authenticated()` и сам `SkillRestController` не выполняет object-level проверку.
 
-Нужно либо оставить общий endpoint только ADMIN/TEACHER, либо добавить проверку видимости предмета текущему пользователю.
+Нужно либо оставить общий endpoint только ADMIN/MENTOR, либо добавить проверку видимости навыка текущему пользователю.
 
 **Приоритет: высокий.**
 
@@ -424,7 +424,7 @@ POST /tests/with-assignments
 
 - `POST start` внутри вызывает `startOrResumeAttemptWithRandomQuestions()` и не отличает новый старт от resume;
 - отдельного `GET .../attempts/current` нет;
-- resume сейчас ошибочно ищется по `testId + personId`, что создаёт cross-assignment проблему A7.
+- resume сейчас ошибочно ищется по `assessmentId + personId`, что создаёт cross-assignment проблему A7.
 
 Рекомендуемый контракт:
 
@@ -449,11 +449,11 @@ score/result summary при COMPLETED
 
 ---
 
-## 6. Агрегированные role-aware endpoints для сложных teacher/admin экранов — OPEN
+## 6. Агрегированные role-aware endpoints для сложных mentor/admin экранов — OPEN
 
-Frontend всё ещё собирает учебный контекст из SubjectMembership, TeachingAssignment, Subject, Group, Lecture и других сущностей отдельными запросами.
+Frontend всё ещё собирает учебный контекст из SkillMembership, MentoringAssignment, Skill, Team, Article и других сущностей отдельными запросами.
 
-Можно добавить специализированные read-model DTO для teacher/admin workspace. Это уменьшит количество запросов и риск смешивания `subjectMembershipId` разных преподавателей.
+Можно добавить специализированные read-model DTO для mentor/admin workspace. Это уменьшит количество запросов и риск смешивания `skillMembershipId` разных наставников.
 
 **Приоритет: низкий / архитектурный.**
 
@@ -463,7 +463,7 @@ Frontend всё ещё собирает учебный контекст из Sub
 
 `POST /courses/templates` по-прежнему назначает автором `currentPersonId(authentication)`. Request DTO не содержит `ownerPersonId`.
 
-Если ADMIN должен создавать шаблон **от имени преподавателя**, это должно быть отдельным backend-сценарием с проверкой активного teacher SubjectMembership и аудитом actor/owner.
+Если ADMIN должен создавать шаблон **от имени наставника**, это должно быть отдельным backend-сценарием с проверкой активного mentor SkillMembership и аудитом actor/owner.
 
 Если такого бизнес-требования нет, текущую безопасную модель менять не нужно, и этот пункт можно будет удалить после фиксации решения в требованиях.
 
@@ -471,12 +471,12 @@ Frontend всё ещё собирает учебный контекст из Sub
 
 ---
 
-## 8. Проверять активность SubjectMembership при создании TeachingAssignment — OPEN
+## 8. Проверять активность SkillMembership при создании MentoringAssignment — OPEN
 
-`TeachingService.createAssignment()` получает SubjectMembership по ID, но не требует одновременно:
+`MentoringService.createAssignment()` получает SkillMembership по ID, но не требует одновременно:
 
 ```text
-role == TEACHER
+role == MENTOR
 status == 1
 removedAtUtc == null
 ```
@@ -487,14 +487,14 @@ Frontend-фильтрация не заменяет backend-проверку.
 
 ---
 
-## 9. Единый helper активного teacher SubjectMembership для mutation-операций — OPEN
+## 9. Единый helper активного mentor SkillMembership для mutation-операций — OPEN
 
-`CurrentUserAccessService.requireSubjectMembershipOwner()` проверяет роль membership и владельца, но не `status`/`removedAtUtc`.
+`CurrentUserAccessService.requireSkillMembershipOwner()` проверяет роль membership и владельца, но не `status`/`removedAtUtc`.
 
 Нужен отдельный helper для **новых/изменяющих** операций, например:
 
 ```java
-requireActiveTeacherSubjectMembership(...)
+requireActiveMentorSkillMembership(...)
 ```
 
 Read-only/history операции при этом должны уметь отображать закрытые исторические membership.
@@ -503,11 +503,11 @@ Read-only/history операции при этом должны уметь от�
 
 ---
 
-## 10. Идемпотентное повторное назначение преподавателя на предмет — OPEN
+## 10. Идемпотентное повторное назначение наставника на навык — OPEN
 
-`MembershipService.addSubjectMember()` сейчас возвращает conflict, если существует любая не удалённая запись для той же пары subject/person/role, в том числе приостановленная.
+`MembershipService.addSkillMember()` сейчас возвращает conflict, если существует любая не удалённая запись для той же пары skill/person/role, в том числе приостановленная.
 
-Backend-операция «назначить преподавателя» должна:
+Backend-операция «назначить наставника» должна:
 
 1. вернуть уже активную запись;
 2. реактивировать status=2, если запись не удалена;
@@ -520,7 +520,7 @@ Backend-операция «назначить преподавателя» до�
 
 ## 11. Атомарные batch-операции для массовых административных изменений — OPEN
 
-Специализированных batch endpoints для массового назначения/снятия предметов и связей факультета не обнаружено.
+Специализированных batch endpoints для массового назначения/снятия навыков и связей департамента не обнаружено.
 
 Если бизнес-операция должна быть all-or-nothing, backend должен валидировать весь набор и выполнять изменения одной транзакцией.
 
@@ -528,12 +528,12 @@ Backend-операция «назначить преподавателя» до�
 
 ---
 
-## 12. Сделать student `GET /lectures/{lectureId}/tests` строго read-only — OPEN
+## 12. Сделать employee `GET /articles/{articleId}/assessments` строго read-only — OPEN
 
 Проблема подтверждена текущим кодом: GET помечен обычным `@Transactional`, и при отсутствии assignment вызывает:
 
 ```java
-lectureTestLinkService.ensureLectureTestAvailability(...)
+articleAssessmentLinkService.ensureArticleAssessmentAvailability(...)
 ```
 
 То есть чтение может создавать/изменять состояние БД.
@@ -542,7 +542,7 @@ lectureTestLinkService.ensureLectureTestAvailability(...)
 
 - сделать GET `@Transactional(readOnly = true)`;
 - удалить mutation из read path;
-- создание TestAssignment выполнять только явной teacher/admin операцией;
+- создание AssessmentAssignment выполнять только явной mentor/admin операцией;
 - закрепить regression-тестом отсутствие DB changes после GET.
 
 **Приоритет: высокий (ранее был помечен критическим).**
@@ -553,13 +553,13 @@ lectureTestLinkService.ensureLectureTestAvailability(...)
 
 Уже выполнено:
 
-- `TestAttempt` имеет `score`;
+- `AssessmentAttempt` имеет `score`;
 - `completeAttempt()` вычисляет `score`;
 - `PublicSubmitResponse` возвращает `score`.
 
 Осталось:
 
-- `ResultRestController` не использует `TestAttempt.score` в `ResultAttemptResponse`;
+- `ResultRestController` не использует `AssessmentAttempt.score` в `ResultAttemptResponse`;
 - статистика всё ещё строится по `correct/total`;
 - partial grading с `awardedPoints` делает такую статистику неточной.
 
@@ -581,7 +581,7 @@ lectureTestLinkService.ensureLectureTestAvailability(...)
 
 ## 14. Серверный effective workspace mode для multi-role аккаунтов — OPEN
 
-Backend по-прежнему принимает решения по полному набору ролей пользователя. Явного проверяемого effective mode (`STUDENT`/`TEACHER`/`ADMIN`) не обнаружено.
+Backend по-прежнему принимает решения по полному набору ролей пользователя. Явного проверяемого effective mode (`EMPLOYEE`/`MENTOR`/`ADMIN`) не обнаружено.
 
 Если продукт действительно поддерживает переключение рабочего режима одного multi-role аккаунта, backend должен валидировать выбранный режим и использовать его для scope выборок. Это не должно быть способом повысить реальные privileges.
 
@@ -635,35 +635,35 @@ refresh/revoke -> работают с cookie-сессией
 
 **Приоритет: средний / security hardening.**
 
-## 17. Гарантировать единственную активную учебную группу студента — OPEN
+## 17. Гарантировать единственную активную учебную команду сотрудника — OPEN
 
-Текущий `addGroupMember()` запрещает дубликат только внутри конкретной группы, поэтому один `personId` может иметь несколько активных memberships с ролью `STUDENT` в разных группах. Student learning context затем агрегирует назначения по всем этим группам.
+Текущий `addTeamMember()` запрещает дубликат только внутри конкретной команды, поэтому один `personId` может иметь несколько активных memberships с ролью `EMPLOYEE` в разных командах. Employee learning context затем агрегирует назначения по всем этим командам.
 
-Если бизнес-правило системы — одна активная учебная группа на студента, backend должен быть единственной точкой, которая гарантирует эту инварианту. Frontend-проверки недостаточны, поскольку их можно обойти прямым API-вызовом.
+Если бизнес-правило системы — одна активная учебная команда на сотрудника, backend должен быть единственной точкой, которая гарантирует эту инварианту. Frontend-проверки недостаточны, поскольку их можно обойти прямым API-вызовом.
 
 Рекомендуемый контракт:
 
 ```text
-POST /memberships/groups/{groupId}
-role = STUDENT
+POST /memberships/teams/{teamId}
+role = EMPLOYEE
 
-если студент уже активен в другой группе -> 409 Conflict
+если сотрудник уже активен в другой команде -> 409 Conflict
 ```
 
-Для штатного перевода студента между группами предпочтительна отдельная атомарная операция, например:
+Для штатного перевода сотрудника между командами предпочтительна отдельная атомарная операция, например:
 
 ```text
-POST /memberships/groups/{targetGroupId}/students/{personId}/move
+POST /memberships/teams/{targetTeamId}/employees/{personId}/move
 ```
 
 которая в одной транзакции:
 
-1. проверяет текущую активную student-membership;
+1. проверяет текущую активную employee-membership;
 2. закрывает/деактивирует прежнее membership;
-3. создаёт либо восстанавливает membership в целевой группе;
-4. гарантирует, что после commit остаётся ровно одна активная группа.
+3. создаёт либо восстанавливает membership в целевой команде;
+4. гарантирует, что после commit остаётся ровно одна активная команда.
 
-Также рекомендуется закрепить ограничение на уровне БД и покрыть конкурентный сценарий двумя параллельными запросами назначения в разные группы.
+Также рекомендуется закрепить ограничение на уровне БД и покрыть конкурентный сценарий двумя параллельными запросами назначения в разные команды.
 
 **Приоритет: высокий / data integrity.**
 
@@ -671,7 +671,7 @@ POST /memberships/groups/{targetGroupId}/students/{personId}/move
 
 ## 18. Унифицировать модель roles / permissions / domain authorization — OPEN
 
-Текущий `SecurityConfig` допускает часть операций по условию `role OR permission`, а `CurrentUserAccessService` и отдельные controller/service guards местами требуют именно `ADMIN`/`TEACHER`. Из-за этого custom permission может формально открыть URL, но не дать фактический доступ ниже по стеку, а роль способна обходить снятый permission.
+Текущий `SecurityConfig` допускает часть операций по условию `role OR permission`, а `CurrentUserAccessService` и отдельные controller/service guards местами требуют именно `ADMIN`/`MENTOR`. Из-за этого custom permission может формально открыть URL, но не дать фактический доступ ниже по стеку, а роль способна обходить снятый permission.
 
 Нужно зафиксировать единый контракт:
 
@@ -695,7 +695,7 @@ domain membership / ownership
 5. DTO `/auth/me` / `/users/me`;
 6. frontend route/capability model.
 
-Role-check должен оставаться только там, где роль сама является бизнес-фактом, а не заменой permission. Например, `GroupMembership.role=STUDENT` и `SubjectMembership.role=TEACHER` относятся к доменной модели и не эквивалентны глобальной UI-роли аккаунта.
+Role-check должен оставаться только там, где роль сама является бизнес-фактом, а не заменой permission. Например, `TeamMembership.role=EMPLOYEE` и `SkillMembership.role=MENTOR` относятся к доменной модели и не эквивалентны глобальной UI-роли аккаунта.
 
 Нужны матричные security-тесты для сценариев:
 
@@ -731,9 +731,9 @@ Frontend-блокировка может улучшать UX, но не счит
 
 ---
 
-## 20. Добавить admin-only reset/invalidate для отдельной попытки теста — OPEN
+## 20. Добавить admin-only reset/invalidate для отдельной попытки ассессмента — OPEN
 
-Отдельный `TestAttempt` сейчас можно читать, но нельзя штатно аннулировать/сбросить без удаления самого Test. Для административной поддержки этого недостаточно.
+Отдельный `AssessmentAttempt` сейчас можно читать, но нельзя штатно аннулировать/сбросить без удаления самого Test. Для административной поддержки этого недостаточно.
 
 Предпочтительный вариант — не физический DELETE, а аудируемая операция `invalidate/reset`, которая:
 
@@ -741,12 +741,12 @@ Frontend-блокировка может улучшать UX, но не счит
 2. исключает её из результатов/лучшей попытки;
 3. корректно восстанавливает или пересчитывает доступное число попыток;
 4. сохраняет историю причины и времени операции;
-5. не затрагивает остальные попытки и сам тест.
+5. не затрагивает остальные попытки и сам ассессмент.
 
 Пример контракта:
 
 ```text
-POST /api/v1/tests/attempts/{attemptId}/invalidate
+POST /api/v1/assessments/attempts/{attemptId}/invalidate
 ```
 
 Точный URI и способ хранения статуса зависят от выбранной доменной модели.
@@ -757,15 +757,15 @@ POST /api/v1/tests/attempts/{attemptId}/invalidate
 
 ---
 
-## 21. BE-LECTURE-01 — Добавить versioned semantic content contract для тела лекции — OPEN
+## 21. BE-ARTICLE-01 — Добавить versioned semantic content contract для тела статьи — OPEN
 
 **Приоритет:** P2 / product capability  
 **Статус:** OPEN  
-**Связанный frontend-пункт:** `FE-LECTURE-01`
+**Связанный frontend-пункт:** `FE-ARTICLE-01`
 
 ### Проблема
 
-Текущий lecture contract хранит метаданные лекции и файловый ключ, но отдельного полноценного versioned textual body для будущего редактора лекций нет.
+Текущий article contract хранит метаданные статьи и файловый ключ, но отдельного полноценного versioned textual body для будущего редактора статей нет.
 
 Существующие поля имеют другую семантику:
 
@@ -779,11 +779,11 @@ contentFolderKey
 
 `description` не следует превращать в большой DSL-документ, а `contentFolderKey` относится к файловому/материальному контенту.
 
-Для будущего teacher lecture editor требуется отдельный канонический формат содержимого лекции.
+Для будущего mentor article editor требуется отдельный канонический формат содержимого статьи.
 
 ### Рекомендуемая модель хранения
 
-На первом этапе отдельная таблица не требуется. В `Lecture` рекомендуется добавить:
+На первом этапе отдельная таблица не требуется. В `Article` рекомендуется добавить:
 
 ```text
 content_source          TEXT
@@ -798,7 +798,7 @@ content_source
   → канонический DSL source
 
 content_format
-  → STUDENT_TESTING_DSL
+  → SKILL_CHECK_DSL
 
 content_schema_version
   → 1
@@ -809,7 +809,7 @@ content_schema_version
 Не рекомендуется хранить generated HTML как source of truth:
 
 ```html
-<h2 class="lecture-content__section">...</h2>
+<h2 class="article-content__section">...</h2>
 ```
 
 Поскольку такой формат жёстко связывает данные БД с текущими frontend CSS-классами.
@@ -826,12 +826,12 @@ content_schema_version
 
 ### API contract
 
-Рекомендуется расширить lecture request/response объектом:
+Рекомендуется расширить article request/response объектом:
 
 ```json
 {
   "content": {
-    "format": "STUDENT_TESTING_DSL",
+    "format": "SKILL_CHECK_DSL",
     "schemaVersion": 1,
     "source": "[section]\\nЧто такое REST\\n[/section]"
   }
@@ -845,8 +845,8 @@ content_schema_version
 Пример:
 
 ```java
-public record LectureContentDto(
-    LectureContentFormat format,
+public record ArticleContentDto(
+    ArticleContentFormat format,
     Integer schemaVersion,
     String source
 ) {
@@ -854,29 +854,29 @@ public record LectureContentDto(
 ```
 
 ```java
-public enum LectureContentFormat {
-    STUDENT_TESTING_DSL
+public enum ArticleContentFormat {
+    SKILL_CHECK_DSL
 }
 ```
 
-`LectureRequest` и lecture response должны содержать:
+`ArticleRequest` и article response должны содержать:
 
 ```java
-LectureContentDto content
+ArticleContentDto content
 ```
 
 ### Backward compatibility
 
 `content` на первом этапе должен быть nullable.
 
-Старые lecture create/update request и существующие записи должны продолжать работать:
+Старые article create/update request и существующие записи должны продолжать работать:
 
 ```text
 content == null
-→ лекция без semantic body
+→ статья без semantic body
 ```
 
-Нельзя вводить обязательную миграцию всех существующих лекций одновременно.
+Нельзя вводить обязательную миграцию всех существующих статей одновременно.
 
 ### Validation
 
@@ -891,23 +891,23 @@ Backend должен валидировать как минимум:
 
 Backend не обязан рендерить HTML.
 
-### Student read-model
+### Employee read-model
 
-Public/student lecture DTO должен возвращать тот же semantic content contract:
+Public/employee article DTO должен возвращать тот же semantic content contract:
 
 ```json
 {
   "content": {
-    "format": "STUDENT_TESTING_DSL",
+    "format": "SKILL_CHECK_DSL",
     "schemaVersion": 1,
     "source": "..."
   }
 }
 ```
 
-Только для лекций, к которым текущий пользователь имеет доступ по существующей learning authorization model.
+Только для статей, к которым текущий пользователь имеет доступ по существующей learning authorization model.
 
-Нельзя добавлять отдельный публичный endpoint, позволяющий читать arbitrary lecture content без object-level access checks.
+Нельзя добавлять отдельный публичный endpoint, позволяющий читать arbitrary article content без object-level access checks.
 
 ### Security boundary
 
@@ -921,7 +921,7 @@ Backend хранит DSL как data, а не как trusted executable markup.
 - добавить максимальный размер `source` для защиты от неограниченного payload;
 - логировать/отклонять unsupported content format/version.
 
-Frontend обязан дополнительно выполнять controlled rendering/sanitization согласно `FE-LECTURE-01`.
+Frontend обязан дополнительно выполнять controlled rendering/sanitization согласно `FE-ARTICLE-01`.
 
 ### Versioning
 
@@ -942,7 +942,7 @@ schemaVersion = 2
 На первом этапе не рекомендуется сразу вводить:
 
 ```text
-lecture_content_revision
+article_content_revision
 ```
 
 Отдельная revision table нужна только когда появятся реальные требования:
@@ -955,55 +955,55 @@ restore previous version
 collaborative editing
 ```
 
-До этого три поля в `Lecture` проще и достаточны.
+До этого три поля в `Article` проще и достаточны.
 
-### Тесты
+### Ассессменты
 
 Добавить backend regression/contract tests:
 
-1. create lecture без `content` остаётся валидным;
+1. create article без `content` остаётся валидным;
 2. create/update с валидным DSL content сохраняет все три свойства;
-3. GET lecture возвращает content без изменений;
-4. student learning endpoint возвращает content только доступной лекции;
+3. GET article возвращает content без изменений;
+4. employee learning endpoint возвращает content только доступной статьи;
 5. unsupported `format` отклоняется;
 6. unsupported `schemaVersion` отклоняется;
 7. oversized source отклоняется;
-8. update lecture может установить/заменить/очистить content по явно определённому правилу;
+8. update article может установить/заменить/очистить content по явно определённому правилу;
 9. `description` и `contentFolderKey` не переиспользуются вместо semantic body;
-10. существующие material/test relations не меняют поведение.
+10. существующие material/assessment relations не меняют поведение.
 
 ### Acceptance condition
 
-`BE-LECTURE-01` считается выполненным, когда:
+`BE-ARTICLE-01` считается выполненным, когда:
 
 ```text
 DB
-+ Lecture entity
++ Article entity
 + request/response DTO
 + service mapping
-+ teacher CRUD
-+ student read-model
++ mentor CRUD
++ employee read-model
 + validation/tests
 ```
 
-поддерживают versioned `LectureContentDto`, при этом старые лекции без `content` остаются совместимыми.
+поддерживают versioned `ArticleContentDto`, при этом старые статьи без `content` остаются совместимыми.
 
 
 # Рекомендуемый порядок исправления
 
-1. **A1/A2 / рекомендация 18** — исправить матрицу TEACHER и унифицировать roles / permissions / domain authorization.
+1. **A1/A2 / рекомендация 18** — исправить матрицу MENTOR и унифицировать roles / permissions / domain authorization.
 2. **A3** — отделить local/demo Docker от безопасного deployment.
 3. **A15 / рекомендация 19** — защитить self-management и гарантировать наличие хотя бы одного активного ADMIN.
-4. **A4/A5** — серверный deadline теста и assignment.
-5. **A6 / рекомендация 2** — убрать преждевременную правильность из student DTO.
+4. **A4/A5** — серверный deadline ассессмента и assignment.
+5. **A6 / рекомендация 2** — убрать преждевременную правильность из employee DTO.
 6. **A7 / рекомендация 5** — исправить scope attempts и resume.
-7. **A14 / рекомендация 17** — запретить несколько активных учебных групп одного студента и определить атомарный перевод.
-8. **A16 / рекомендация 20** — добавить admin-only invalidate/reset отдельной попытки теста.
+7. **A14 / рекомендация 17** — запретить несколько активных учебных команд одного сотрудника и определить атомарный перевод.
+8. **A16 / рекомендация 20** — добавить admin-only invalidate/reset отдельной попытки ассессмента.
 9. **A8** — атомарная rotation refresh-token.
-10. **Рекомендации 8–10** — активность и lifecycle SubjectMembership.
-11. **Рекомендация 12** — убрать mutation из student GET.
+10. **Рекомендации 8–10** — активность и lifecycle SkillMembership.
+11. **Рекомендация 12** — убрать mutation из employee GET.
 12. **Рекомендация 13** — score-based results.
-13. **BE-LECTURE-01 / рекомендация 21** — versioned semantic content contract для тела лекции.
+13. **BE-ARTICLE-01 / рекомендация 21** — versioned semantic content contract для тела статьи.
 14. **BE-PERF-02 / рекомендация 22** — объединить refresh/session restore с актуальной identity и убрать обязательный второй `/auth/me` из startup path.
 
 
@@ -1090,7 +1090,7 @@ user отсутствует в refresh response
 
 После миграции поле можно сделать обязательной частью нового versioned contract или отдельного restore endpoint.
 
-### Тесты
+### Ассессменты
 
 Добавить backend regression/contract tests:
 
@@ -1141,8 +1141,8 @@ Frontend уже умеет различать HTTP status и структури�
 ```json
 {
   "status": 409,
-  "code": "GROUP_HAS_DEPENDENCIES",
-  "message": "Группа используется связанными данными.",
+  "code": "TEAM_HAS_DEPENDENCIES",
+  "message": "Команда используется связанными данными.",
   "details": [],
   "requestId": "..."
 }
@@ -1173,9 +1173,9 @@ ACCESS_DENIED
 RESOURCE_NOT_FOUND
 RATE_LIMITED
 
-GROUP_HAS_DEPENDENCIES
-FACULTY_HAS_DEPENDENCIES
-SUBJECT_HAS_DEPENDENCIES
+TEAM_HAS_DEPENDENCIES
+DEPARTMENT_HAS_DEPENDENCIES
+SKILL_HAS_DEPENDENCIES
 TOPIC_HAS_DEPENDENCIES
 ```
 
@@ -1202,7 +1202,7 @@ Frontend может выбирать UX/message по `code`, не анализи
 
 ---
 
-## BE-PERF-03 / рекомендация 24 — Batch/aggregate contract для связей `lecture → tests`
+## BE-PERF-03 / рекомендация 24 — Batch/aggregate contract для связей `article → tests`
 
 **Приоритет:** 🔴 P1  
 **Статус:** OPEN  
@@ -1212,15 +1212,15 @@ Frontend-часть рекомендации зафиксирована отде
 
 ### Проблема
 
-Текущий frontend получает список лекций, после чего для каждой лекции отдельно
-запрашивает связанные тесты:
+Текущий frontend получает список статей, после чего для каждой статьи отдельно
+запрашивает связанные ассессменты:
 
 ```text
-GET /lectures
+GET /articles
 ↓
-GET /lectures/{id1}/tests
-GET /lectures/{id2}/tests
-GET /lectures/{id3}/tests
+GET /articles/{id1}/tests
+GET /articles/{id2}/tests
+GET /articles/{id3}/tests
 ...
 ```
 
@@ -1232,19 +1232,19 @@ GET /lectures/{id3}/tests
 Предпочтительный вариант:
 
 ```text
-GET /lectures?...&includeTests=true
+GET /articles?...&includeTests=true
 ```
 
-где каждая лекция содержит минимальный список связанных тестов:
+где каждая статья содержит минимальный список связанных ассессментов:
 
 ```json
 {
   "id": 10,
-  "title": "Лекция",
+  "title": "Статья",
   "tests": [
     {
       "id": 4,
-      "title": "Тест"
+      "title": "Ассессмент"
     }
   ]
 }
@@ -1253,18 +1253,18 @@ GET /lectures?...&includeTests=true
 Допустимый вариант — batch endpoint:
 
 ```text
-GET /lectures/tests?lectureIds=10,11,12
+GET /articles/assessments?articleIds=10,11,12
 ```
 
-с ответом, сгруппированным по `lectureId`.
+с ответом, сгруппированным по `articleId`.
 
 ### Acceptance condition
 
-Количество запросов для списка лекций не растёт линейно с количеством лекций.
+Количество запросов для списка статей не растёт линейно с количеством статей.
 
 ---
 
-## BE-PERF-04 / рекомендация 25 — Batch/aggregate teacher workload context
+## BE-PERF-04 / рекомендация 25 — Batch/aggregate mentor workload context
 
 **Приоритет:** 🟡 P2  
 **Статус:** OPEN / MEASURE AFTER FRONTEND CACHE  
@@ -1274,14 +1274,14 @@ Frontend-часть рекомендации зафиксирована отде
 
 ### Проблема
 
-Teacher workload сейчас требует:
+Mentor workload сейчас требует:
 
 ```text
-subject memberships
+skill memberships
 ↓
 assignments для каждого membership
 ↓
-group references для уникальных groupId
+team references для уникальных teamId
 ```
 
 Frontend уже выполняет независимые запросы параллельно и отменяет устаревший
@@ -1296,11 +1296,11 @@ transport, поэтому дальнейшее существенное умен
 Если fan-out заметен, рассмотреть:
 
 ```text
-GET /teaching/workload?personId=...&studyCourse=...&semester=...&academicYear=...
+GET /mentoring/workload?personId=...&level=...&period=...&planYear=...
 ```
 
 или batch-вариант assignments, который принимает несколько
-`subjectMembershipId` за один запрос и возвращает необходимые group labels.
+`skillMembershipId` за один запрос и возвращает необходимые team labels.
 
 ### Acceptance condition
 
@@ -1310,7 +1310,7 @@ Backend-изменение имеет смысл только если Network m
 
 ---
 
-## BE-PERF-01 / рекомендация 26 — Aggregate endpoint для student learning context
+## BE-PERF-01 / рекомендация 26 — Aggregate endpoint для employee learning context
 
 **Приоритет:** 🔴 P1  
 **Статус:** OPEN  
@@ -1321,14 +1321,14 @@ Frontend-часть рекомендации зафиксирована отде
 
 ### Проблема
 
-Student learning context сейчас собирается из нескольких зависимых слоёв:
+Employee learning context сейчас собирается из нескольких зависимых слоёв:
 
 ```text
-group memberships
-→ groups / assignments / enrollments
-→ faculties / missing assignments
-→ subject memberships
-→ subjects
+team memberships
+→ teams / assignments / enrollments
+→ departments / missing assignments
+→ skill memberships
+→ skills
 ```
 
 Frontend уже применяет parallel loading, security-scoped single-flight и
@@ -1348,12 +1348,12 @@ GET /api/v1/public/learning/context
 ```json
 {
   "memberships": [],
-  "groups": [],
-  "faculties": [],
+  "teams": [],
+  "departments": [],
   "assignments": [],
   "enrollments": [],
-  "subjectMemberships": [],
-  "subjects": []
+  "skillMemberships": [],
+  "skills": []
 }
 ```
 
@@ -1362,5 +1362,5 @@ frontend не реконструировал security semantics из неско�
 
 ### Acceptance condition
 
-Один backend read возвращает согласованный student learning snapshot.
+Один backend read возвращает согласованный employee learning snapshot.
 Frontend не выполняет многоступенчатый graph resolution на cold load.

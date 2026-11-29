@@ -9,7 +9,7 @@ import {
   setActivePinia,
 } from 'pinia'
 
-import StudentTestingPreset from '@/theme/studentTestingPreset'
+import SkillCheckPreset from '@/theme/skillCheckPreset'
 import {
   devRoutes,
 } from '@/router/routes/dev'
@@ -32,7 +32,7 @@ describe('UI foundation', () => {
   })
 
   it('exposes the custom PrimeVue preset', () => {
-    expect(StudentTestingPreset).toBeTruthy()
+    expect(SkillCheckPreset).toBeTruthy()
   })
 
   it('keeps dev preview routes public and isolated', () => {

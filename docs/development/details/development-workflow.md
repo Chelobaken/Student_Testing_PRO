@@ -2,7 +2,7 @@
 
 ## 1. Определить домен
 
-Выберите предметную область: auth/users, academic structure, teaching, courses/lectures, questions, tests, results, UI или infrastructure.
+Выберите предметную область: auth/users, org structure, mentoring, courses/articles, questions, tests, results, UI или infrastructure.
 
 ## 2. Изучить существующий путь
 
@@ -53,7 +53,7 @@ DB/entity
 
 ## 6. Regression test
 
-Bugfix должен оставить тест, воспроизводящий исходную проблему.
+Bugfix должен оставить ассессмент, воспроизводящий исходную проблему.
 
 ## 7. Quality gates
 

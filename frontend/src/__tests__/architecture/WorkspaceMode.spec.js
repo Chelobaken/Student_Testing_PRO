@@ -24,19 +24,19 @@ describe('workspace mode', () => {
 
   it('discards shared learning context on mode switch, identity change and logout', async () => {
     const auth = useAuthStore()
-    auth.setUser({ id: 1, personId: 17, roles: ['STUDENT', 'TEACHER'] })
+    auth.setUser({ id: 1, personId: 17, roles: ['EMPLOYEE', 'MENTOR'] })
 
     const first = getSharedLearningContextCache(auth)
-    await first.load('student:17', () => ({ owner: 1 }))
+    await first.load('employee:17', () => ({ owner: 1 }))
 
-    auth.setWorkspaceRole('STUDENT')
-    const student = getSharedLearningContextCache(auth)
-    expect(student).not.toBe(first)
+    auth.setWorkspaceRole('EMPLOYEE')
+    const employee = getSharedLearningContextCache(auth)
+    expect(employee).not.toBe(first)
     expect(first.isActive()).toBe(false)
 
-    auth.setUser({ id: 1, personId: 18, roles: ['STUDENT', 'TEACHER'] })
+    auth.setUser({ id: 1, personId: 18, roles: ['EMPLOYEE', 'MENTOR'] })
     const otherPerson = getSharedLearningContextCache(auth)
-    expect(otherPerson).not.toBe(student)
+    expect(otherPerson).not.toBe(employee)
 
     auth.clearSession()
     expect(otherPerson.isActive()).toBe(false)
@@ -48,22 +48,22 @@ describe('workspace mode', () => {
 
     auth.setUser({
       personId: 17,
-      roles: ['STUDENT', 'TEACHER'],
+      roles: ['EMPLOYEE', 'MENTOR'],
     })
 
     expect(auth.workspaceRoles).toEqual([
-      'TEACHER',
-      'STUDENT',
+      'MENTOR',
+      'EMPLOYEE',
     ])
-    expect(auth.workspaceRole).toBe('TEACHER')
-    expect(auth.isTeacherMode).toBe(true)
-    expect(auth.isStudentMode).toBe(false)
+    expect(auth.workspaceRole).toBe('MENTOR')
+    expect(auth.isMentorMode).toBe(true)
+    expect(auth.isEmployeeMode).toBe(false)
 
-    auth.setWorkspaceRole('STUDENT')
+    auth.setWorkspaceRole('EMPLOYEE')
 
-    expect(auth.workspaceRole).toBe('STUDENT')
-    expect(auth.isStudentMode).toBe(true)
-    expect(auth.isTeacherMode).toBe(false)
+    expect(auth.workspaceRole).toBe('EMPLOYEE')
+    expect(auth.isEmployeeMode).toBe(true)
+    expect(auth.isMentorMode).toBe(false)
   })
 
   it('keeps a valid selected mode after /me refresh', () => {
@@ -71,16 +71,16 @@ describe('workspace mode', () => {
 
     auth.setUser({
       personId: 17,
-      roles: ['STUDENT', 'TEACHER'],
+      roles: ['EMPLOYEE', 'MENTOR'],
     })
-    auth.setWorkspaceRole('STUDENT')
+    auth.setWorkspaceRole('EMPLOYEE')
 
     auth.setUser({
       personId: 17,
-      roles: ['STUDENT', 'TEACHER'],
+      roles: ['EMPLOYEE', 'MENTOR'],
     })
 
-    expect(auth.workspaceRole).toBe('STUDENT')
+    expect(auth.workspaceRole).toBe('EMPLOYEE')
   })
 
   it('falls back when the selected role is removed', () => {
@@ -88,17 +88,17 @@ describe('workspace mode', () => {
 
     auth.setUser({
       personId: 17,
-      roles: ['STUDENT', 'TEACHER'],
+      roles: ['EMPLOYEE', 'MENTOR'],
     })
-    auth.setWorkspaceRole('STUDENT')
+    auth.setWorkspaceRole('EMPLOYEE')
 
     auth.setUser({
       personId: 17,
-      roles: ['TEACHER'],
+      roles: ['MENTOR'],
     })
 
-    expect(auth.workspaceRole).toBe('TEACHER')
-    expect(auth.activeWorkspaceRole).toBe('TEACHER')
+    expect(auth.workspaceRole).toBe('MENTOR')
+    expect(auth.activeWorkspaceRole).toBe('MENTOR')
   })
 
   it('rejects switching to a role the account does not have', () => {
@@ -106,7 +106,7 @@ describe('workspace mode', () => {
 
     auth.setUser({
       personId: 17,
-      roles: ['STUDENT'],
+      roles: ['EMPLOYEE'],
     })
 
     expect(() => {

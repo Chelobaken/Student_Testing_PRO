@@ -52,9 +52,9 @@ const ROLE_ADMIN = {
   ],
 }
 
-const ROLE_TEACHER = {
+const ROLE_MENTOR = {
   id: 2,
-  name: 'Преподаватель',
+  name: 'Наставник',
   description: 'Работа с курсами',
   permissions: [
     { id: 10, name: 'users.read' },
@@ -83,7 +83,7 @@ describe('admin roles and permissions data state', () => {
 
   it('loads roles and permissions and derives usage counts', async () => {
     apiMocks.getAll.mockResolvedValue({
-      data: [ROLE_ADMIN, ROLE_TEACHER, ROLE_EMPTY],
+      data: [ROLE_ADMIN, ROLE_MENTOR, ROLE_EMPTY],
     })
     apiMocks.getPermissions.mockResolvedValue({
       data: PERMISSIONS,
@@ -102,7 +102,7 @@ describe('admin roles and permissions data state', () => {
 
   it('filters and sorts roles locally without issuing new API reads', async () => {
     apiMocks.getAll.mockResolvedValue({
-      data: [ROLE_ADMIN, ROLE_TEACHER, ROLE_EMPTY],
+      data: [ROLE_ADMIN, ROLE_MENTOR, ROLE_EMPTY],
     })
     apiMocks.getPermissions.mockResolvedValue({
       data: PERMISSIONS,
@@ -123,12 +123,12 @@ describe('admin roles and permissions data state', () => {
     state.resetRoleFilters()
 
     expect(state.roleFiltersActive.value).toBe(false)
-    expect(state.filteredRoles.value.map((role) => role.id)).toEqual([1, 3, 2])
+    expect(state.filteredRoles.value.map((role) => role.id)).toEqual([1, 2, 3])
   })
 
   it('filters permissions by usage and search and sorts by usage count', async () => {
     apiMocks.getAll.mockResolvedValue({
-      data: [ROLE_ADMIN, ROLE_TEACHER, ROLE_EMPTY],
+      data: [ROLE_ADMIN, ROLE_MENTOR, ROLE_EMPTY],
     })
     apiMocks.getPermissions.mockResolvedValue({
       data: PERMISSIONS,
@@ -202,7 +202,7 @@ describe('admin roles and permissions data state', () => {
     const oldLoad = state.loadData()
     const newLoad = state.loadData()
 
-    rolesNew.resolve({ data: [ROLE_TEACHER] })
+    rolesNew.resolve({ data: [ROLE_MENTOR] })
     permissionsNew.resolve({ data: [PERMISSIONS[2]] })
     await newLoad
 

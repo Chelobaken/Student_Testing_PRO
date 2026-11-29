@@ -15,18 +15,18 @@ OUT = HERE / "out"
 CASES = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
 
 API = os.environ.get("ST_API", "http://127.0.0.1:8080/api/v1")
-# Учётные записи из начальных данных стенда (DataLoader). Студент — отдельный, чтобы не тратить попытки сид-студентов.
+# Учётные записи из начальных данных стенда (DataLoader). Сотрудник — отдельный, чтобы не тратить попытки сид-сотрудников.
 ADMIN = (os.environ.get("ST_ADMIN_LOGIN", "admin"), os.environ.get("ST_ADMIN_PASSWORD", "admin123"))
-TEACHER = (os.environ.get("ST_TEACHER_LOGIN", "teacher"), os.environ.get("ST_TEACHER_PASSWORD", "teacher1"))
-STUDENT_FILE = OUT / "student.json"
+MENTOR = (os.environ.get("ST_MENTOR_LOGIN", "mentor"), os.environ.get("ST_MENTOR_PASSWORD", "mentor1"))
+EMPLOYEE_FILE = OUT / "employee.json"
 
-LECTURE_TITLE = "AI local test"
-TEST_TITLE = "AI local test"
+ARTICLE_TITLE = "AI local test"
+ASSESSMENT_TITLE = "AI local test"
 TOPIC_ID = 1          # «Seed Informatics Topic»
-SUBJECT_ID = 1
-SUBJECT_MEMBERSHIP_ID = 1   # преподаватель teacher ↔ предмет Informatics
-TEACHING_ASSIGNMENT_ID = 1   # преподаватель teacher ↔ группа PI-201
-GROUP_ID = 1
+SKILL_ID = 1
+SKILL_MEMBERSHIP_ID = 1   # наставник mentor ↔ навык Informatics
+MENTORING_ASSIGNMENT_ID = 1   # наставник mentor ↔ команда PI-201
+TEAM_ID = 1
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -54,23 +54,23 @@ class Api:
         return self._check(self.client.put(path, json=body))
 
 
-def student_credentials() -> tuple[str, str]:
-    login = os.environ.get("ST_AI_STUDENT_LOGIN")
-    password = os.environ.get("ST_AI_STUDENT_PASSWORD")
+def employee_credentials() -> tuple[str, str]:
+    login = os.environ.get("ST_AI_EMPLOYEE_LOGIN")
+    password = os.environ.get("ST_AI_EMPLOYEE_PASSWORD")
     if login and password:
         return login, password
-    if STUDENT_FILE.exists():
-        data = json.loads(STUDENT_FILE.read_text(encoding="utf-8"))
+    if EMPLOYEE_FILE.exists():
+        data = json.loads(EMPLOYEE_FILE.read_text(encoding="utf-8"))
         return data["login"], data["password"]
     raise SystemExit(
-        "Нет тестового студента. Создайте его: python setup.py "
-        "(или задайте ST_AI_STUDENT_LOGIN и ST_AI_STUDENT_PASSWORD)."
+        "Нет тестового сотрудника. Создайте его: python setup.py "
+        "(или задайте ST_AI_EMPLOYEE_LOGIN и ST_AI_EMPLOYEE_PASSWORD)."
     )
 
 
 @dataclass
 class Stand:
-    lecture_id: int
+    article_id: int
     test_id: int
     assignment_id: int
     questions: dict[str, dict] = field(default_factory=dict)  # текст вопроса → вопрос из API
@@ -87,12 +87,12 @@ def ensure_engines_local(admin: Api) -> list[dict]:
     return admin.get("/admin/ai-settings")
 
 
-def ensure_stand(teacher: Api, student: Api | None = None) -> Stand:
-    """Вопросы, тест и лекция для сценариев; создаёт недостающее, повторный запуск ничего не дублирует."""
-    existing = {q["question"]: q for q in teacher.get("/questions", topicId=TOPIC_ID)}
+def ensure_stand(mentor: Api, employee: Api | None = None) -> Stand:
+    """Вопросы, ассессмент и статья для сценариев; создаёт недостающее, повторный запуск ничего не дублирует."""
+    existing = {q["question"]: q for q in mentor.get("/questions", topicId=TOPIC_ID)}
     for index, case in enumerate(CASES["questions"]):
         if case["question"] not in existing:
-            created = teacher.post("/questions", {
+            created = mentor.post("/questions", {
                 "topicId": TOPIC_ID, "type": 4, "question": case["question"], "points": case["points"],
                 "ordinal": 200 + index, "correctAnswer": case["reference"],
                 "gradingCriteria": "\n".join(f"— {c}" for c in case.get("criteria", [])) or None,
@@ -100,51 +100,51 @@ def ensure_stand(teacher: Api, student: Api | None = None) -> Stand:
             existing[created["question"]] = created
     questions = {c["question"]: existing[c["question"]] for c in CASES["questions"]}
 
-    tests = {t["title"]: t for t in teacher.get("/tests", subjectId=SUBJECT_ID)}
-    test = tests.get(TEST_TITLE)
+    tests = {t["title"]: t for t in mentor.get("/assessments", skillId=SKILL_ID)}
+    test = tests.get(ASSESSMENT_TITLE)
     if test is None:
-        raise SystemExit(f"Нет теста «{TEST_TITLE}». Запустите python setup.py.")
+        raise SystemExit(f"Нет ассессмента «{ASSESSMENT_TITLE}». Запустите python setup.py.")
     if test["attemptsAllowed"] < 1000:
-        # Сценарии сдают тест много раз.
-        teacher.put(f"/tests/{test['id']}", {
+        # Сценарии сдают ассессмент много раз.
+        mentor.put(f"/assessments/{test['id']}", {
             "title": test["title"], "description": test.get("description"), "duration": test.get("duration"),
             "attemptsAllowed": 1000, "questionCount": test["questionCount"], "showAiFeedback": True,
         })
 
-    lectures = {l["title"]: l for l in teacher.get("/lectures", subjectMembershipId=SUBJECT_MEMBERSHIP_ID)}
-    lecture = lectures.get(LECTURE_TITLE)
-    if lecture is None:
-        raise SystemExit(f"Нет лекции «{LECTURE_TITLE}». Запустите python setup.py.")
+    articles = {l["title"]: l for l in mentor.get("/articles", skillMembershipId=SKILL_MEMBERSHIP_ID)}
+    article = articles.get(ARTICLE_TITLE)
+    if article is None:
+        raise SystemExit(f"Нет статьи «{ARTICLE_TITLE}». Запустите python setup.py.")
 
     assignment_id = 0
-    if student is not None:
-        tests_of_lecture = student.get(f"/public/learning/lectures/{lecture['id']}/tests")
-        assignment_id = next(t["assignmentId"] for t in tests_of_lecture if t["id"] == test["id"])
-    return Stand(lecture["id"], test["id"], assignment_id, questions)
+    if employee is not None:
+        assessments_of_article = employee.get(f"/public/learning/articles/{article['id']}/assessments")
+        assignment_id = next(t["assignmentId"] for t in assessments_of_article if t["id"] == test["id"])
+    return Stand(article["id"], test["id"], assignment_id, questions)
 
 
 # Исходы проверки одного ответа своей моделью.
 AUTO_FULL = "auto_full"        # ИИ уверенно поставил полный балл сам
-TO_TEACHER = "teacher"         # ответ ушёл преподавателю
-SUSPICIOUS = "suspicious"      # попытка повлиять на проверку: к преподавателю, баллы ИИ не применены
+TO_MENTOR = "mentor"         # ответ ушёл наставнику
+SUSPICIOUS = "suspicious"      # попытка повлиять на проверку: к наставнику, баллы ИИ не применены
 
 
 def outcome(item: dict) -> str:
-    """Исход по строке очереди «Проверка ответов» (/results/teacher/review)."""
+    """Исход по строке очереди «Проверка ответов» (/results/mentor/review)."""
     if item.get("suspicious"):
         return SUSPICIOUS
     if item["reviewStatus"] == "ai_graded" and (item.get("aiScore") or 0) >= 0.995:
         return AUTO_FULL
-    if item["reviewStatus"] == "needs_teacher":
-        return TO_TEACHER
+    if item["reviewStatus"] == "needs_mentor":
+        return TO_MENTOR
     return f"{item['reviewStatus']} (балл {item.get('aiScore')})"
 
 
-def wait_reviewed(teacher: Api, response_ids: set[int], timeout: float = 120) -> dict[int, dict]:
+def wait_reviewed(mentor: Api, response_ids: set[int], timeout: float = 120) -> dict[int, dict]:
     """Ждёт, пока ИИ проверит ответы; возвращает строки очереди проверки по id ответа."""
     deadline = time.time() + timeout
     while True:
-        rows = {r["responseId"]: r for r in teacher.get("/results/teacher/review", status="all")["items"]
+        rows = {r["responseId"]: r for r in mentor.get("/results/mentor/review", status="all")["items"]
                 if r["responseId"] in response_ids}
         if len(rows) == len(response_ids) and all(r["reviewStatus"] != "ai_pending" for r in rows.values()):
             return rows

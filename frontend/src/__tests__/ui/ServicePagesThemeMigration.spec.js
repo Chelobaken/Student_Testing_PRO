@@ -25,7 +25,7 @@ const declaredTokens = new Set(
 )
 
 describe('service pages theme migration', () => {
-  it.each(serviceViews)('uses only defined Student Testing tokens in %s', (view) => {
+  it.each(serviceViews)('uses only defined Skill Check PRO tokens in %s', (view) => {
     const content = source(view)
     const references = Array.from(
       content.matchAll(/var\((--[\w-]+)/g),

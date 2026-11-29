@@ -2,14 +2,14 @@
 
 ## Общий принцип
 
-Модель данных Student Testing разделяет четыре крупных области:
+Модель данных Skill Check PRO разделяет четыре крупных области:
 
 1. учётные записи и безопасность;
-2. академическую структуру;
+2. корпоративную структуру;
 3. учебный контент и нагрузку;
 4. тестирование и результаты.
 
-В backend модели представлены JPA-сущностями в `org.santayn.testing.models`.
+В backend модели представлены JPA-сущностями в `org.santayn.skillcheck.models`.
 
 ## Учётная запись и человек
 
@@ -36,74 +36,74 @@ flowchart LR
 - direct permissions;
 - optional `PersonId`.
 
-`Person` отвечает за сведения о человеке в академической модели:
+`Person` отвечает за сведения о человеке в корпоративной модели:
 
 - имя и фамилия;
 - дата рождения;
 - email;
 - телефон.
 
-Это позволяет существовать учётной записи, которая ещё не привязана к академическому профилю.
+Это позволяет существовать учётной записи, которая ещё не привязана к корпоративному профилю.
 
-## Академическая структура
+## Корпоративная структура
 
 ```mermaid
 flowchart TD
-    F[Faculty] --> FS[FacultySubject]
-    FS --> S[Subject]
-    F --> G[Group]
-    G --> GM[GroupMembership]
+    F[Department] --> FS[DepartmentSkill]
+    FS --> S[Skill]
+    F --> G[Team]
+    G --> GM[TeamMembership]
     GM --> P[Person]
-    S --> SM[SubjectMembership]
+    S --> SM[SkillMembership]
     SM --> P
 ```
 
-`GroupMembership` и `SubjectMembership` являются самостоятельными сущностями, а не только join-таблицами. Они содержат статус, время назначения/удаления и примечания.
+`TeamMembership` и `SkillMembership` являются самостоятельными сущностями, а не только join-таблицами. Они содержат статус, время назначения/удаления и примечания.
 
-## Учебная нагрузка
+## Нагрузка наставников
 
 ```mermaid
 flowchart TD
-    SM[SubjectMembership] --> TA[TeachingAssignment]
-    G[Group] --> TA
-    LT[TeachingLoadType] --> TA
+    SM[SkillMembership] --> TA[MentoringAssignment]
+    G[Team] --> TA
+    LT[MentoringLoadType] --> TA
     CV[CourseVersion] --> TA
-    TA --> TAE[TeachingAssignmentEnrollment]
-    GM[GroupMembership] --> TAE
+    TA --> TAE[MentoringAssignmentEnrollment]
+    GM[TeamMembership] --> TAE
 ```
 
-`TeachingAssignment` описывает назначение преподавателя/предмета на группу в конкретном учебном периоде с типом нагрузки и часами.
+`MentoringAssignment` описывает назначение наставника/навыка на команду в конкретном учебном периоде с типом нагрузки и часами.
 
-`TeachingAssignmentEnrollment` связывает конкретный membership студента с учебным назначением.
+`MentoringAssignmentEnrollment` связывает конкретный membership сотрудника с учебным назначением.
 
-## Курсы и лекции
+## Курсы и статьи
 
 ```mermaid
 flowchart TD
-    S[Subject] --> CT[CourseTemplate]
+    S[Skill] --> CT[CourseTemplate]
     CT --> CV[CourseVersion]
-    CV --> L[Lecture]
+    CV --> L[Article]
     S --> L
-    SM[SubjectMembership] --> L
-    L --> LM[LectureMaterial]
-    L --> LTL[LectureTestLink]
+    SM[SkillMembership] --> L
+    L --> LM[ArticleMaterial]
+    L --> LTL[ArticleAssessmentLink]
     LTL --> T[Test]
     S --> TP[Topic]
 ```
 
-`CourseTemplate` задаёт логический шаблон курса. `CourseVersion` хранит версию с номером, описанием изменений и состоянием публикации. Лекции могут относиться к конкретной версии.
+`CourseTemplate` задаёт логический шаблон курса. `CourseVersion` хранит версию с номером, описанием изменений и состоянием публикации. Статьи могут относиться к конкретной версии.
 
-## Вопросы, тесты и результаты
+## Вопросы, ассессменты и результаты
 
 ```mermaid
 flowchart TD
     TP[Topic] --> Q[Question]
-    L[Lecture] --> Q
-    T[Test] --> QR[TestQuestionSelectionRule]
+    L[Article] --> Q
+    T[Test] --> QR[AssessmentQuestionSelectionRule]
     TP --> QR
     L --> QR
-    T --> A[TestAssignment]
-    A --> AT[TestAttempt]
+    T --> A[AssessmentAssignment]
+    A --> AT[AssessmentAttempt]
     AT --> RESP[QuestionResponse]
     Q --> RESP
     RESP --> SO[SelectedOption]
@@ -113,19 +113,19 @@ flowchart TD
 
 ### `Test`
 
-Хранит описание теста, количество вопросов, число разрешённых попыток, продолжительность и автора.
+Хранит описание ассессмента, количество вопросов, число разрешённых попыток, продолжительность и автора.
 
-### `TestQuestionSelectionRule`
+### `AssessmentQuestionSelectionRule`
 
 Определяет, из какого контекста и в каком количестве выбирать вопросы, включая количество вопросов каждого типа.
 
-### `TestAssignment`
+### `AssessmentAssignment`
 
-Связывает тест с учебным контекстом и временным окном доступности. Может быть связан с версией курса, лекцией и/или `TeachingAssignment`.
+Связывает ассессмент с учебным контекстом и временным окном доступности. Может быть связан с версией курса, статьёй и/или `MentoringAssignment`.
 
-### `TestAttempt`
+### `AssessmentAttempt`
 
-Конкретная попытка Person по TestAssignment. Содержит ordinal, статус, время начала/завершения и итоговый score.
+Конкретная попытка Person по AssessmentAssignment. Содержит ordinal, статус, время начала/завершения и итоговый score.
 
 ### `QuestionResponse`
 
@@ -137,8 +137,8 @@ flowchart TD
 
 ## Важная семантика модели
 
-- `Test` не равен `TestAssignment`: тест описывает содержание и правила, assignment — кому и когда он доступен.
-- `TestAttempt` не равен результату как отдельной сущности: итоговый результат собирается из попытки и `QuestionResponse`.
+- `Test` не равен `AssessmentAssignment`: ассессмент описывает содержание и правила, assignment — кому и когда он доступен.
+- `AssessmentAttempt` не равен результату как отдельной сущности: итоговый результат собирается из попытки и `QuestionResponse`.
 - `User` не равен `Person`.
 - Membership-сущности сохраняют контекст назначения и позволяют моделировать жизненный цикл связи.
-- Бинарное содержимое материалов лекций не хранится в БД; в БД находятся метаданные и путь.
+- Бинарное содержимое материалов статей не хранится в БД; в БД находятся метаданные и путь.

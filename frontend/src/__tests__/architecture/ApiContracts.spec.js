@@ -8,16 +8,16 @@ import {
 
 import http from '@/api/http'
 import { coursesApi } from '@/api/courses.api'
-import { facultiesApi } from '@/api/faculties.api'
-import { groupsApi } from '@/api/groups.api'
+import { departmentsApi } from '@/api/departments.api'
+import { teamsApi } from '@/api/teams.api'
 import { learningApi } from '@/api/learning.api'
-import { lecturesApi } from '@/api/lectures.api'
+import { articlesApi } from '@/api/articles.api'
 import { questionsApi } from '@/api/questions.api'
 import { membershipsApi } from '@/api/memberships.api'
 import { resultsApi } from '@/api/results.api'
-import { subjectsApi } from '@/api/subjects.api'
-import { teachingApi } from '@/api/teaching.api'
-import { testsApi } from '@/api/tests.api'
+import { skillsApi } from '@/api/skills.api'
+import { mentoringApi } from '@/api/mentoring.api'
+import { assessmentsApi } from '@/api/assessments.api'
 import { topicsApi } from '@/api/topics.api'
 import { usersApi } from '@/api/users.api'
 import { API_TIMEOUTS } from '@/api/timeouts'
@@ -36,42 +36,42 @@ describe('frontend API contracts', () => {
     vi.clearAllMocks()
   })
 
-  it('loads subject load types through the supported endpoint', async () => {
+  it('loads skill load types through the supported endpoint', async () => {
     http.get.mockResolvedValue({ data: [] })
 
     const params = {
-      subjectMembershipId: 17,
-      teachingLoadTypeId: 3,
+      skillMembershipId: 17,
+      mentoringLoadTypeId: 3,
     }
 
-    await teachingApi.getSubjectLoadTypes(params)
+    await mentoringApi.getSkillLoadTypes(params)
 
     expect(http.get).toHaveBeenCalledWith(
-      '/teaching/subject-load-types',
+      '/mentoring/skill-load-types',
       { params }
     )
   })
 
-  it('adds a load type to a concrete subject membership', async () => {
+  it('adds a load type to a concrete skill membership', async () => {
     http.post.mockResolvedValue({ data: {} })
 
     const payload = {
-      teachingLoadTypeId: 3,
+      mentoringLoadTypeId: 3,
       hours: 36,
     }
 
-    await teachingApi.addLoadTypeToSubjectMembership(
+    await mentoringApi.addLoadTypeToSkillMembership(
       17,
       payload
     )
 
     expect(http.post).toHaveBeenCalledWith(
-      '/teaching/subject-memberships/17/load-types',
+      '/mentoring/skill-memberships/17/load-types',
       payload
     )
   })
 
-  it('uploads lecture materials with the backend multipart field name', async () => {
+  it('uploads article materials with the backend multipart field name', async () => {
     http.post.mockResolvedValue({ data: [] })
 
     const first = new File(['a'], 'a.txt', {
@@ -81,7 +81,7 @@ describe('frontend API contracts', () => {
       type: 'text/plain',
     })
 
-    await lecturesApi.uploadMaterials(9, [
+    await articlesApi.uploadMaterials(9, [
       first,
       second,
     ])
@@ -90,7 +90,7 @@ describe('frontend API contracts', () => {
 
     const [url, body, config] = http.post.mock.calls[0]
 
-    expect(url).toBe('/lectures/9/materials')
+    expect(url).toBe('/articles/9/materials')
     expect(body).toBeInstanceOf(FormData)
     expect(body.getAll('files')).toEqual([
       first,
@@ -102,7 +102,7 @@ describe('frontend API contracts', () => {
     })
   })
 
-  it('updates a full subject membership through the supported endpoint', async () => {
+  it('updates a full skill membership through the supported endpoint', async () => {
     http.put.mockResolvedValue({ data: {} })
 
     const payload = {
@@ -110,23 +110,23 @@ describe('frontend API contracts', () => {
       notes: 'Возобновлено',
     }
 
-    await membershipsApi.updateSubjectMembership(44, payload)
+    await membershipsApi.updateSkillMembership(44, payload)
 
     expect(http.put).toHaveBeenCalledWith(
-      '/memberships/subjects/memberships/44',
+      '/memberships/skills/memberships/44',
       payload
     )
   })
 
 
-  it('sanitizes student result data at the API boundary', async () => {
+  it('sanitizes employee result data at the API boundary', async () => {
     http.get.mockResolvedValue({
       data: {
         attemptCount: 1,
         attempts: [
           {
             attemptId: 8,
-            testId: 9,
+            assessmentId: 9,
             stats: {
               total: 1,
               right: 1,
@@ -150,15 +150,15 @@ describe('frontend API contracts', () => {
     })
 
     const response =
-      await resultsApi.getStudentData({
-        testId: 9,
+      await resultsApi.getEmployeeData({
+        assessmentId: 9,
       })
 
     expect(http.get).toHaveBeenCalledWith(
-      '/results/student/data',
+      '/results/employee/data',
       {
         params: {
-          testId: 9,
+          assessmentId: 9,
         },
       }
     )
@@ -177,7 +177,7 @@ describe('frontend API contracts', () => {
     ])
   })
 
-  it('sanitizes the student submit response at the API boundary', async () => {
+  it('sanitizes the employee submit response at the API boundary', async () => {
     http.post.mockResolvedValue({
       data: {
         attemptId: 10,
@@ -221,13 +221,13 @@ describe('frontend API contracts', () => {
     ])
   })
 
-  it('downloads student materials without the short JSON timeout', async () => {
+  it('downloads employee materials without the short JSON timeout', async () => {
     http.get.mockResolvedValue({ data: new Blob() })
 
     await learningApi.downloadMaterial(5, 8)
 
     expect(http.get).toHaveBeenCalledWith(
-      '/public/learning/lectures/5/materials/8/download',
+      '/public/learning/articles/5/materials/8/download',
       {
         responseType: 'blob',
         timeout: API_TIMEOUTS.fileTransfer,
@@ -241,7 +241,7 @@ describe('frontend API contracts', () => {
     const file = new File(['questions'], 'questions.xlsx')
 
     await questionsApi.importFile(file, {
-      testId: 7,
+      assessmentId: 7,
     })
 
     const [url, body, config] = http.post.mock.calls[0]
@@ -249,7 +249,7 @@ describe('frontend API contracts', () => {
     expect(url).toBe('/questions/import')
     expect(body).toBeInstanceOf(FormData)
     expect(body.get('file')).toBe(file)
-    expect(body.get('testId')).toBe('7')
+    expect(body.get('assessmentId')).toBe('7')
     expect(config).toEqual({
       timeout: API_TIMEOUTS.fileTransfer,
     })
@@ -278,23 +278,23 @@ describe('frontend API contracts', () => {
     )
   })
 
-  it('links a subject to a faculty without an unsupported request body', async () => {
+  it('links a skill to a department without an unsupported request body', async () => {
     http.post.mockResolvedValue({})
 
-    await facultiesApi.addSubject(8, 21)
+    await departmentsApi.addSkill(8, 21)
 
     expect(http.post).toHaveBeenCalledWith(
-      '/faculties/8/subjects/21'
+      '/departments/8/skills/21'
     )
   })
 
-  it('starts a public test attempt without an unsupported request body', async () => {
+  it('starts a public assessment attempt without an unsupported request body', async () => {
     http.post.mockResolvedValue({ data: {} })
 
     await learningApi.startAttempt(31)
 
     expect(http.post).toHaveBeenCalledWith(
-      '/public/learning/test-assignments/31/attempts/start'
+      '/public/learning/assessment-assignments/31/attempts/start'
     )
   })
 
@@ -316,39 +316,39 @@ describe('frontend API contracts', () => {
   it('sends membership status in the backend status request shape', async () => {
     http.put.mockResolvedValue({ data: {} })
 
-    await membershipsApi.updateSubjectMembershipStatus(
+    await membershipsApi.updateSkillMembershipStatus(
       44,
       { status: 2 }
     )
 
     expect(http.put).toHaveBeenCalledWith(
-      '/memberships/subjects/memberships/44/status',
+      '/memberships/skills/memberships/44/status',
       { status: 2 }
     )
   })
 
-  it('replaces lecture tests using the backend testIds request shape', async () => {
+  it('replaces article assessments using the backend assessmentIds request shape', async () => {
     http.put.mockResolvedValue({ data: [] })
 
-    await lecturesApi.setTests(19, {
-      testIds: [3, 5],
+    await articlesApi.setAssessments(19, {
+      assessmentIds: [3, 5],
     })
 
     expect(http.put).toHaveBeenCalledWith(
-      '/lectures/19/tests',
+      '/articles/19/assessments',
       {
-        testIds: [3, 5],
+        assessmentIds: [3, 5],
       }
     )
   })
 
-  it('deletes a test through the supported endpoint', async () => {
+  it('deletes a assessment through the supported endpoint', async () => {
     http.delete.mockResolvedValue({})
 
-    await testsApi.delete(101)
+    await assessmentsApi.delete(101)
 
     expect(http.delete).toHaveBeenCalledWith(
-      '/tests/101'
+      '/assessments/101'
     )
   })
 
@@ -356,30 +356,30 @@ describe('frontend API contracts', () => {
     const signal = new AbortController().signal
     http.get.mockResolvedValue({ data: { attempts: [] } })
 
-    await resultsApi.getStudentSubjects({ signal })
-    await resultsApi.getTeacherSubjects({ signal })
-    await resultsApi.getTeacherLectures(11, { signal })
-    await resultsApi.getTeacherTests(12, { signal })
-    await resultsApi.getTeacherGroups(13, { signal })
-    await resultsApi.getTeacherStudents(14, { signal })
-    await resultsApi.getTeacherData({ studentId: 15 }, { signal })
-    await resultsApi.getStudentData({ subjectId: 16 }, { signal })
-    await lecturesApi.getAll({ subjectId: 17 }, { signal })
-    await lecturesApi.getTests(18, { signal })
-    await subjectsApi.getAll({ signal })
+    await resultsApi.getEmployeeSkills({ signal })
+    await resultsApi.getMentorSkills({ signal })
+    await resultsApi.getMentorArticles(11, { signal })
+    await resultsApi.getMentorAssessments(12, { signal })
+    await resultsApi.getMentorTeams(13, { signal })
+    await resultsApi.getMentorEmployees(14, { signal })
+    await resultsApi.getMentorData({ employeeId: 15 }, { signal })
+    await resultsApi.getEmployeeData({ skillId: 16 }, { signal })
+    await articlesApi.getAll({ skillId: 17 }, { signal })
+    await articlesApi.getAssessments(18, { signal })
+    await skillsApi.getAll({ signal })
 
     expect(http.get.mock.calls).toEqual([
-      ['/results/student/subjects', { signal }],
-      ['/results/teacher/subjects', { signal }],
-      ['/results/teacher/lectures', { signal, params: { subjectId: 11 } }],
-      ['/results/teacher/tests', { signal, params: { lectureId: 12 } }],
-      ['/results/teacher/groups', { signal, params: { testId: 13 } }],
-      ['/results/teacher/students', { signal, params: { groupId: 14 } }],
-      ['/results/teacher/data', { signal, params: { studentId: 15 } }],
-      ['/results/student/data', { signal, params: { subjectId: 16 } }],
-      ['/lectures', { signal, params: { subjectId: 17 } }],
-      ['/lectures/18/tests', { signal }],
-      ['/subjects', { signal }],
+      ['/results/employee/skills', { signal }],
+      ['/results/mentor/skills', { signal }],
+      ['/results/mentor/articles', { signal, params: { skillId: 11 } }],
+      ['/results/mentor/assessments', { signal, params: { articleId: 12 } }],
+      ['/results/mentor/teams', { signal, params: { assessmentId: 13 } }],
+      ['/results/mentor/employees', { signal, params: { teamId: 14 } }],
+      ['/results/mentor/data', { signal, params: { employeeId: 15 } }],
+      ['/results/employee/data', { signal, params: { skillId: 16 } }],
+      ['/articles', { signal, params: { skillId: 17 } }],
+      ['/articles/18/assessments', { signal }],
+      ['/skills', { signal }],
     ])
   })
 
@@ -388,17 +388,17 @@ describe('frontend API contracts', () => {
     const controller = new AbortController()
     const config = { signal: controller.signal }
 
-    await topicsApi.getAll({ subjectMembershipId: 10 }, config)
+    await topicsApi.getAll({ skillMembershipId: 10 }, config)
     await topicsApi.getOne(7, config)
-    await testsApi.getAll({ subjectId: 20 }, config)
-    await teachingApi.getAssignments({ semester: 2 }, config)
-    await groupsApi.getById(30, config)
+    await assessmentsApi.getAll({ skillId: 20 }, config)
+    await mentoringApi.getAssignments({ period: 2 }, config)
+    await teamsApi.getById(30, config)
 
     expect(http.get).toHaveBeenCalledWith(
       '/topics',
       {
         signal: controller.signal,
-        params: { subjectMembershipId: 10 },
+        params: { skillMembershipId: 10 },
       }
     )
     expect(http.get).toHaveBeenCalledWith(
@@ -406,21 +406,21 @@ describe('frontend API contracts', () => {
       config
     )
     expect(http.get).toHaveBeenCalledWith(
-      '/tests',
+      '/assessments',
       {
         signal: controller.signal,
-        params: { subjectId: 20 },
+        params: { skillId: 20 },
       }
     )
     expect(http.get).toHaveBeenCalledWith(
-      '/teaching/assignments',
+      '/mentoring/assignments',
       {
         signal: controller.signal,
-        params: { semester: 2 },
+        params: { period: 2 },
       }
     )
     expect(http.get).toHaveBeenCalledWith(
-      '/groups/30',
+      '/teams/30',
       config
     )
   })

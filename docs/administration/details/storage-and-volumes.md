@@ -7,16 +7,16 @@ Compose объявляет:
 ```yaml
 volumes:
   postgres-data:
-  lecture-uploads:
+  article-uploads:
 ```
 
 ### `postgres-data`
 
 Содержит физические данные PostgreSQL.
 
-### `lecture-uploads`
+### `article-uploads`
 
-Содержит загруженные материалы лекций.
+Содержит загруженные материалы статей.
 
 ## Безопасные операции
 
@@ -52,14 +52,14 @@ docker compose down -v
 
 ```text
 PostgreSQL data
-lecture materials
+article materials
 Docker images/build cache
 container logs
 ```
 
 ## Права доступа
 
-Backend runtime работает от непривилегированного пользователя внутри container. При переходе от named volume к bind mount нужно отдельно обеспечить корректные права записи в `APP_STORAGE_LECTURE_MATERIALS_DIR`.
+Backend runtime работает от непривилегированного пользователя внутри container. При переходе от named volume к bind mount нужно отдельно обеспечить корректные права записи в `APP_STORAGE_ARTICLE_MATERIALS_DIR`.
 
 ## Перенос на другой host
 
@@ -67,7 +67,7 @@ Backend runtime работает от непривилегированного �
 
 ```text
 DB backup
-lecture-files backup
+article-files backup
 .env/configuration
 версию приложения
 ```

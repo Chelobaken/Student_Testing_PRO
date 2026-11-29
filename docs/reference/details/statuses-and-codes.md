@@ -4,7 +4,7 @@
 
 ## Membership status
 
-Для `FacultyMembership`, `GroupMembership`, `SubjectMembership`:
+Для `DepartmentMembership`, `TeamMembership`, `SkillMembership`:
 
 | Код | Значение |
 |---:|---|
@@ -12,7 +12,7 @@
 | `2` | Приостановлено |
 | `3` | Удалено/завершено; устанавливается `removedAtUtc` |
 
-## TestAssignment status
+## AssessmentAssignment status
 
 | Код | Значение |
 |---:|---|
@@ -21,9 +21,9 @@
 | `3` | Закрыто |
 | `4` | Приостановлено |
 
-Студент может нормально начать попытку только при активном назначении и выполнении временных условий.
+Сотрудник может нормально начать попытку только при активном назначении и выполнении временных условий.
 
-## TeachingAssignment status
+## MentoringAssignment status
 
 | Код | Значение |
 |---:|---|
@@ -32,24 +32,24 @@
 | `3` | Закрыто |
 | `4` | В паузе |
 
-Обратите внимание: `status=1` здесь означает **Активно**, тогда как у `TestAssignment` это **Черновик**.
+Обратите внимание: `status=1` здесь означает **Активно**, тогда как у `AssessmentAssignment` это **Черновик**.
 
-## TestAttempt status
+## AssessmentAttempt status
 
 | Код | Значение |
 |---:|---|
 | `1` | Активная/незавершённая попытка |
 | `2` | Завершённая попытка |
 
-## TeachingAssignmentEnrollment status
+## MentoringAssignmentEnrollment status
 
 Backend допускает диапазон `1..4`. В текущей логике `1` и `2` рассматриваются как текущие/активные состояния, а `3` и `4` приводят к установке `removedAtUtc`. Канонические человекочитаемые названия всех четырёх значений в коде не закреплены.
 
-## LectureAssignment status
+## ArticleAssignment status
 
 Допустимый диапазон — `1..4`. Для `status=3` используется `closedAtUtc`, но единый справочник названий всех четырёх значений отсутствует.
 
-## StudentLectureProgress status
+## EmployeeArticleProgress status
 
 Допустимый диапазон — `1..3`.
 
@@ -59,7 +59,7 @@ Backend допускает диапазон `1..4`. В текущей логик
 
 ## completionSource
 
-`StudentLectureProgress.completionSource` допускает `1..3`, по умолчанию `1`. Человекочитаемая семантика этих кодов в текущем исходном коде не закреплена.
+`EmployeeArticleProgress.completionSource` допускает `1..3`, по умолчанию `1`. Человекочитаемая семантика этих кодов в текущем исходном коде не закреплена.
 
 ## Boolean-состояния
 
@@ -69,8 +69,8 @@ Backend допускает диапазон `1..4`. В текущей логик
 | `Question.active` | Вопрос активен/доступен. |
 | `CourseTemplate.publicVisible` | Шаблон видим. |
 | `CourseVersion.published` | Версия опубликована. |
-| `Lecture.publicVisible` | Лекция опубликована. |
+| `Article.publicVisible` | Статья опубликована. |
 | `QuestionOption.correct` | Вариант правильный. |
-| `LectureAssignment.required` | Лекция обязательна. |
+| `ArticleAssignment.required` | Статья обязательна. |
 
 Неопределённые/контекстные коды перечислены также в [reference caveats](./reference-caveats.md).

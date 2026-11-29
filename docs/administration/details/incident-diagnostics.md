@@ -41,7 +41,7 @@ Frontend `/health` подтверждает только Nginx.
 Проверить:
 
 - backend logs;
-- `lecture-uploads` volume;
+- `article-uploads` volume;
 - свободное место;
 - права записи;
 - наличие файла по stored path;

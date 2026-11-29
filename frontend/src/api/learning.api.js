@@ -1,49 +1,49 @@
 import {
-  sanitizeStudentSubmitResult,
+  sanitizeEmployeeSubmitResult,
 } from '@/utils/resultContracts'
 
 import http from './http'
 import { API_TIMEOUTS } from './timeouts'
 
 export const learningApi = {
-  getSubject(subjectId, config = {}) {
+  getSkill(skillId, config = {}) {
     return http.get(
-      `/public/learning/subjects/${subjectId}`,
+      `/public/learning/skills/${skillId}`,
       config
     )
   },
 
-  getSubjectLectures(subjectId, config = {}) {
+  getSkillArticles(skillId, config = {}) {
     return http.get(
-      `/public/learning/subjects/${subjectId}/lectures`,
+      `/public/learning/skills/${skillId}/articles`,
       config
     )
   },
 
-  getLecture(lectureId, config = {}) {
+  getArticle(articleId, config = {}) {
     return http.get(
-      `/public/learning/lectures/${lectureId}`,
+      `/public/learning/articles/${articleId}`,
       config
     )
   },
 
-  getLectureMaterials(lectureId, config = {}) {
+  getArticleMaterials(articleId, config = {}) {
     return http.get(
-      `/public/learning/lectures/${lectureId}/materials`,
+      `/public/learning/articles/${articleId}/materials`,
       config
     )
   },
 
-  getLectureTests(lectureId, config = {}) {
+  getArticleAssessments(articleId, config = {}) {
     return http.get(
-      `/public/learning/lectures/${lectureId}/tests`,
+      `/public/learning/articles/${articleId}/assessments`,
       config
     )
   },
 
   startAttempt(assignmentId) {
     return http.post(
-      `/public/learning/test-assignments/${assignmentId}/attempts/start`
+      `/public/learning/assessment-assignments/${assignmentId}/attempts/start`
     )
   },
 
@@ -61,16 +61,16 @@ export const learningApi = {
 
     return {
       ...response,
-      data: sanitizeStudentSubmitResult(
+      data: sanitizeEmployeeSubmitResult(
         response?.data
       ),
     }
   },
 
-  /** Текст лекции файлом: format — pdf | docx. */
-  exportLectureText(lectureId, format) {
+  /** Текст статьи файлом: format — pdf | docx. */
+  exportArticleText(articleId, format) {
     return http.get(
-      `/public/learning/lectures/${lectureId}/text/export`,
+      `/public/learning/articles/${articleId}/text/export`,
       {
         params: { format },
         responseType: 'blob',
@@ -80,11 +80,11 @@ export const learningApi = {
   },
 
   downloadMaterial(
-    lectureId,
+    articleId,
     materialId
   ) {
     return http.get(
-      `/public/learning/lectures/${lectureId}/materials/${materialId}/download`,
+      `/public/learning/articles/${articleId}/materials/${materialId}/download`,
       {
         responseType: 'blob',
         timeout: API_TIMEOUTS.fileTransfer,
