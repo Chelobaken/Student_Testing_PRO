@@ -104,6 +104,7 @@ public class PresentationBuildService implements AiJobHandler {
         boolean autoImages = input.path("autoImages").asBoolean(true) && imageSearchService.isAvailable();
         Map<Integer, PptxPresentationBuilder.SlideImage> images = new HashMap<>();
         List<Integer> missingImages = new ArrayList<>();
+        java.util.Set<String> usedImages = new java.util.HashSet<>();
         int index = 0;
         for (JsonNode slide : outline.path("slides")) {
             JsonNode image = slide.path("image");
@@ -123,7 +124,7 @@ public class PresentationBuildService implements AiJobHandler {
             } else if (autoImages && "search".equals(image.path("mode").asText())
                     && !image.path("query").asText("").isBlank()) {
                 context.progress("Подбираю картинку для слайда " + (index + 1));
-                loaded = findImage(image.path("query").asText());
+                loaded = findImage(image.path("query").asText(), usedImages);
             }
             if (loaded != null) {
                 images.put(index, loaded);
@@ -155,9 +156,10 @@ public class PresentationBuildService implements AiJobHandler {
     static final int RANKED_CANDIDATES = 8;
     /**
      * Порог оценки CLIP (косинус картинки и английского запроса + прибавка за слова запроса в названии).
-     * Подобран на слайдах демо-статей: подходящие картинки получали 0,24–0,28, случайные фото — ниже.
+     * Подобран на слайдах демо-статей: подходящие картинки получали 0,235–0,30, мимо темы (хлеб на «проверке
+     * отправителя», логотип Twitter на «компрометации пароля») — 0,220–0,229.
      */
-    static final double MIN_IMAGE_SCORE = 0.235;
+    static final double MIN_IMAGE_SCORE = 0.232;
     static final double TITLE_MATCH_BONUS = 0.04;
 
     /**
@@ -165,17 +167,39 @@ public class PresentationBuildService implements AiJobHandler {
      * кандидаты и выбирает лучший; без модели — первый, в названии которого есть запрос целиком.
      * При любой неудаче слайд остаётся без картинки.
      */
-    private PptxPresentationBuilder.SlideImage findImage(String query) {
+    private PptxPresentationBuilder.SlideImage findImage(String query, java.util.Set<String> usedImages) {
+        boolean ranker = localAiClient.isConfigured() && localAiClient.isModelReady("images");
+        for (String attempt : queryAttempts(query)) {
+            PptxPresentationBuilder.SlideImage image = findImage(attempt, usedImages, ranker);
+            if (image != null) {
+                return image;
+            }
+        }
+        return null;
+    }
+
+    /** Запрос и, если он длинный, его первые два слова: «check email in 30 seconds» → «check email». */
+    static List<String> queryAttempts(String query) {
+        String[] words = query.trim().split("\\s+");
+        if (words.length <= 2) {
+            return List.of(query.trim());
+        }
+        return List.of(query.trim(), words[0] + " " + words[1]);
+    }
+
+    private PptxPresentationBuilder.SlideImage findImage(String query, java.util.Set<String> usedImages, boolean ranker) {
         List<ImageSearchService.FoundImage> found;
         try {
-            found = imageSearchService.search(query, 12).images();
+            found = imageSearchService.search(query, 12).images().stream()
+                    .filter(candidate -> !usedImages.contains(candidate.imageUrl()))
+                    .toList();
         } catch (RuntimeException searchFailed) {
             LOGGER.info("Картинка для запроса «{}» не найдена: {}", query, searchFailed.getMessage());
             return null;
         }
-        if (localAiClient.isConfigured() && localAiClient.isModelReady("images")) {
+        if (ranker) {
             try {
-                return rankedImage(query, found);
+                return remember(rankedImage(query, found), usedImages);
             } catch (RuntimeException rankFailed) {
                 LOGGER.info("Подбор картинок моделью не удался, беру по названию: {}", rankFailed.getMessage());
             }
@@ -186,6 +210,7 @@ public class PresentationBuildService implements AiJobHandler {
             }
             try {
                 RemoteImageFetcher.Image image = imageFetcher.fetch(candidate.imageUrl());
+                usedImages.add(candidate.imageUrl());
                 return new PptxPresentationBuilder.SlideImage(image.content(), candidate.attribution());
             } catch (RuntimeException fetchFailed) {
                 LOGGER.info("Не удалось скачать {}: {}", candidate.imageUrl(), fetchFailed.getMessage());
@@ -194,7 +219,18 @@ public class PresentationBuildService implements AiJobHandler {
         return null;
     }
 
-    private PptxPresentationBuilder.SlideImage rankedImage(String query, List<ImageSearchService.FoundImage> found) {
+    private record Ranked(PptxPresentationBuilder.SlideImage image, String url) {
+    }
+
+    private static PptxPresentationBuilder.SlideImage remember(Ranked ranked, java.util.Set<String> usedImages) {
+        if (ranked == null) {
+            return null;
+        }
+        usedImages.add(ranked.url());
+        return ranked.image();
+    }
+
+    private Ranked rankedImage(String query, List<ImageSearchService.FoundImage> found) {
         List<ImageSearchService.FoundImage> candidates = new ArrayList<>();
         List<byte[]> images = new ArrayList<>();
         for (ImageSearchService.FoundImage candidate : found) {
@@ -229,7 +265,10 @@ public class PresentationBuildService implements AiJobHandler {
             LOGGER.info("Для запроса «{}» ни одна картинка не прошла порог модели", query);
             return null;
         }
-        return new PptxPresentationBuilder.SlideImage(images.get(best), candidates.get(best).attribution());
+        LOGGER.info("Картинка для «{}»: {} (оценка {})", query, candidates.get(best).title(),
+                String.format(java.util.Locale.ROOT, "%.3f", bestScore));
+        return new Ranked(new PptxPresentationBuilder.SlideImage(images.get(best), candidates.get(best).attribution()),
+                candidates.get(best).imageUrl());
     }
 
     private PptxPresentationBuilder.SlideImage loadImage(JsonNode selected, Integer articleId, Integer ownerPersonId) throws Exception {

@@ -46,6 +46,13 @@ public class PresentationOutlineService implements AiJobHandler {
             "many", "почти на каждом слайде, кроме титулов разделов и шагов процесса"
     );
     static final String DEFAULT_TEXT_AMOUNT = "medium";
+    /**
+     * Объём текста «из статьи»: слайды нарезаются из самого текста без языковой модели (ArticleSlideBuilder).
+     * half — списки и таблицы целиком, из абзацев не меньше половины предложений; full — весь текст.
+     */
+    static final Set<String> SOURCE_TEXT_AMOUNTS = Set.of("half", "full");
+    /** В режимах «из статьи» модель не читает текст, поэтому лимит источника выше. */
+    static final int SOURCE_MODE_MAX_CHARS = 100_000;
     static final String DEFAULT_IMAGE_AMOUNT = "some";
     /** Слайды, на которых есть место для картинки. */
     private static final Set<String> IMAGE_LAYOUTS = Set.of("bullets", "two_columns", "quote");
@@ -95,9 +102,13 @@ public class PresentationOutlineService implements AiJobHandler {
             """;
 
     static final String QUERY_PROMPT = """
-            Для каждого заголовка слайда из списка придумай запрос для поиска иллюстрации в банке
-            фотографий Wikimedia Commons: 2–3 английских слова через пробел, без дефисов, конкретный
-            предмет или сцена (например: phishing email, password manager, customer support).
+            Ты подбираешь иллюстрации к слайдам презентации для обучения сотрудников. Дана тема
+            презентации и список слайдов (заголовок и начало текста). Для каждого слайда придумай запрос
+            для поиска фотографии в Wikimedia Commons: 2–3 английских слова через пробел, без дефисов.
+            Запрос — конкретный предмет или сцена, которые видно на фото и которые связаны с темой
+            презентации, а не перевод заголовка. Примеры для темы «Фишинг»:
+            «Как проверить письмо» → phishing email; «Что делать, если нажали на ссылку» →
+            network cable unplugged; «Звонки мошенников» → phone scam call.
             Верни только JSON {"queries": ["...", "..."]} — столько запросов и в том же порядке.
             """;
 
@@ -149,15 +160,19 @@ public class PresentationOutlineService implements AiJobHandler {
     @Transactional
     public AiJob enqueue(Integer ownerPersonId, Integer articleId, int slideCount, String instructions,
                          String textAmount, String imageAmount) {
-        endpoints.requireConfigured();
-        usageService.requireTokenBudget();
+        String text = option(textAmount, allTextAmounts(), DEFAULT_TEXT_AMOUNT);
+        if (!SOURCE_TEXT_AMOUNTS.contains(text)) {
+            // пересказ пишет языковая модель; нарезке текста статьи она нужна только для запросов картинок
+            endpoints.requireConfigured();
+            usageService.requireTokenBudget();
+        }
         if (!articleRepository.existsById(articleId)) {
             throw new IllegalArgumentException("Article not found: " + articleId);
         }
         Map<String, Object> input = new LinkedHashMap<>();
         input.put("slideCount", Math.max(5, Math.min(20, slideCount <= 0 ? 10 : slideCount)));
         input.put("instructions", AiText.truncate(AiText.trimToNull(instructions), 1000));
-        input.put("textAmount", option(textAmount, TEXT_AMOUNTS.keySet(), DEFAULT_TEXT_AMOUNT));
+        input.put("textAmount", text);
         input.put("imageAmount", option(imageAmount, IMAGE_AMOUNTS.keySet(), DEFAULT_IMAGE_AMOUNT));
         AiJob job = jobService.enqueue(AiJobType.PRESENTATION_OUTLINE, ownerPersonId, articleId.longValue(), input);
         job.setEngine(properties.textEngine());
@@ -175,11 +190,18 @@ public class PresentationOutlineService implements AiJobHandler {
         JsonNode input = jobService.readInput(job);
         Integer articleId = job.getTargetId().intValue();
         context.progress("Читаю материалы статьи");
-        Source source = transactionTemplate.execute(status -> collectSource(articleId));
+        String textMode = option(input.path("textAmount").asText(null), allTextAmounts(), DEFAULT_TEXT_AMOUNT);
+        boolean fromSource = SOURCE_TEXT_AMOUNTS.contains(textMode);
+        Source source = transactionTemplate.execute(status -> collectSource(articleId,
+                fromSource ? SOURCE_MODE_MAX_CHARS : properties.getPresentation().getMaxSourceChars()));
         if (source == null || source.text().length() < MIN_SOURCE_CHARS) {
             throw new IllegalArgumentException(
                     "В статье слишком мало текста для презентации: добавьте текст статьи или материалы (PDF, DOCX, PPTX)."
             );
+        }
+        if (fromSource) {
+            return outlineFromSource(source, "full".equals(textMode),
+                    option(input.path("imageAmount").asText(null), IMAGE_AMOUNTS.keySet(), DEFAULT_IMAGE_AMOUNT), context);
         }
         usageService.requireTokenBudget();
         context.progress("Составляю план слайдов");
@@ -237,6 +259,36 @@ public class PresentationOutlineService implements AiJobHandler {
         dropDanglingSections(outline);
         applyImagePolicy(outline, imageAmount, imageClient.isAvailable());
         englishQueries(outline, model, context);
+        dropUntranslatedImageQueries(outline);
+        return outline;
+    }
+
+    private static Set<String> allTextAmounts() {
+        Set<String> values = new java.util.HashSet<>(TEXT_AMOUNTS.keySet());
+        values.addAll(SOURCE_TEXT_AMOUNTS);
+        return values;
+    }
+
+    /**
+     * План из самого текста статьи: слайды нарезает ArticleSlideBuilder, языковая модель (если настроена)
+     * только переводит запросы для поиска картинок на английский.
+     */
+    private ObjectNode outlineFromSource(Source source, boolean full, String imageAmount, AiJobContext context) {
+        context.progress("Раскладываю текст статьи по слайдам");
+        ObjectNode outline = ArticleSlideBuilder.build(objectMapper, source.title(), source.text(), full);
+        if (outline.path("slides").isEmpty()) {
+            throw new IllegalArgumentException("Не удалось разложить текст статьи по слайдам: в ней нет разделов и абзацев.");
+        }
+        dropDanglingSections(outline);
+        applyImagePolicy(outline, imageAmount, imageClient.isAvailable());
+        if (properties.textEnabled()) {
+            try {
+                usageService.requireTokenBudget();
+                englishQueries(outline, properties.getModels().getPresentation(), context);
+            } catch (RuntimeException unavailable) {
+                // без ИИ запросы остаются русскими — такие картинки не ищутся, слайды собираются без них
+            }
+        }
         dropUntranslatedImageQueries(outline);
         return outline;
     }
@@ -431,13 +483,16 @@ public class PresentationOutlineService implements AiJobHandler {
      */
     private void englishQueries(ObjectNode outline, String model, AiJobContext context) {
         List<ObjectNode> images = new ArrayList<>();
-        List<String> titles = new ArrayList<>();
+        List<Map<String, String>> slides = new ArrayList<>();
         for (JsonNode slide : outline.path("slides")) {
             ObjectNode image = (ObjectNode) slide.path("image");
             String query = image.path("query").asText("");
             if ("search".equals(image.path("mode").asText()) && !query.isBlank() && russianShare(query) >= 0.5) {
                 images.add(image);
-                titles.add(AiText.truncate(slide.path("title").asText(query), 120));
+                String text = slide.path("bullets").path(0).asText(slide.path("steps").path(0).asText(""));
+                slides.add(Map.of(
+                        "заголовок", AiText.truncate(slide.path("title").asText(query).replace(" (продолжение)", ""), 120),
+                        "текст", AiText.truncate(text, 160)));
             }
         }
         if (images.isEmpty()) {
@@ -445,8 +500,9 @@ public class PresentationOutlineService implements AiJobHandler {
         }
         context.progress("Подбираю запросы для поиска картинок");
         try {
-            AiChatClient.AiChatResult result = chatClient.askJson(model, QUERY_PROMPT,
-                    objectMapper.writeValueAsString(titles), 0.2, 800);
+            String request = "Тема презентации: «" + outline.path("title").asText("") + "».\nСлайды: "
+                    + objectMapper.writeValueAsString(slides);
+            AiChatClient.AiChatResult result = chatClient.askJson(model, QUERY_PROMPT, request, 0.2, 800);
             context.addUsage(result);
             JsonNode queries = AiJson.parseObject(result.text()).path("queries");
             for (int i = 0; i < images.size() && i < queries.size(); i++) {
@@ -568,12 +624,12 @@ public class PresentationOutlineService implements AiJobHandler {
         return text.toString();
     }
 
-    private Source collectSource(Integer articleId) {
+    private Source collectSource(Integer articleId, int sourceLimit) {
         Article article = articleRepository.findById(articleId).orElse(null);
         if (article == null) {
             return null;
         }
-        int maxChars = Math.max(MIN_SOURCE_CHARS, properties.getPresentation().getMaxSourceChars());
+        int maxChars = Math.max(MIN_SOURCE_CHARS, sourceLimit);
         StringBuilder text = new StringBuilder();
         appendSection(text, "Описание", article.getDescription());
         appendSection(text, "Текст статьи", article.getBody());

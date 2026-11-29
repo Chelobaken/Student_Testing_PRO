@@ -33,10 +33,14 @@ export const SLIDE_IMAGE_OPTIONS = Object.freeze([
 ])
 
 export const TEXT_AMOUNT_OPTIONS = Object.freeze([
-  { value: 'short', label: 'Кратко' },
-  { value: 'medium', label: 'Средне' },
-  { value: 'detailed', label: 'Подробно' },
+  { value: 'half', label: 'Половина текста статьи' },
+  { value: 'full', label: 'Весь текст статьи' },
+  { value: 'medium', label: 'Пересказ ИИ' },
+  { value: 'short', label: 'Краткий пересказ ИИ' },
 ])
+
+/** Режимы, в которых слайды нарезаются из самого текста статьи: число слайдов зависит от его объёма. */
+export const SOURCE_TEXT_AMOUNTS = Object.freeze(['half', 'full'])
 
 export const IMAGE_AMOUNT_OPTIONS = Object.freeze([
   { value: 'none', label: 'Без картинок' },
@@ -161,7 +165,7 @@ export function useArticlePresentation(articleId) {
 
   const settings = reactive({
     slideCount: 10,
-    textAmount: 'medium',
+    textAmount: 'half',
     imageAmount: 'some',
     instructions: '',
     withPdf: true,

@@ -27,6 +27,7 @@ import {
   IMAGE_AMOUNT_OPTIONS,
   SLIDE_IMAGE_OPTIONS,
   SLIDE_LAYOUT_OPTIONS,
+  SOURCE_TEXT_AMOUNTS,
   TEXT_AMOUNT_OPTIONS,
   useArticlePresentation,
 } from '@/composables/articles/useArticlePresentation'
@@ -66,6 +67,8 @@ const {
   continueEditing,
   discardAndNavigate,
 } = useUnsavedNavigationGuard(unsavedOutline)
+
+const fromArticleText = computed(() => SOURCE_TEXT_AMOUNTS.includes(settings.textAmount))
 
 const imageModeOptions = computed(() => SLIDE_IMAGE_OPTIONS.filter((option) => {
   if (option.value === 'search') return aiStatus.value?.imageSearch !== false
@@ -122,7 +125,7 @@ onMounted(load)
       <UiAlert
         v-if="aiStatus && !aiStatus.presentation"
         variant="warning"
-        message="Для создания плана презентации администратору нужно настроить ИИ-провайдера: внешний сервис или локальную Ollama. После настройки станет доступна кнопка «Составить план»."
+        message="ИИ-провайдер не настроен: план можно составить из текста статьи («Половина» или «Весь текст»), но без подбора картинок и без пересказа. Для пересказа администратору нужно подключить внешний сервис или локальную Ollama."
       />
 
       <UiCard title="Шаг 1 · План слайдов">
@@ -135,6 +138,7 @@ onMounted(load)
               min="5"
               max="20"
               step="1"
+              :disabled="fromArticleText"
             />
             <UiSelect
               v-model="settings.textAmount"
@@ -147,13 +151,22 @@ onMounted(load)
               :options="imageAmountOptions"
             />
           </div>
+          <p
+            v-if="fromArticleText"
+            class="presentation-hint"
+          >
+            Слайды нарезаются по разделам статьи без пересказа: списки и таблицы переносятся целиком,
+            {{ settings.textAmount === 'full' ? 'абзацы — полностью' : 'из абзацев — первая половина, полный текст — в заметках докладчика' }}.
+            Число слайдов зависит от объёма текста.
+          </p>
           <UiTextarea
+            v-if="!fromArticleText"
             v-model="settings.instructions"
             label="Пожелания"
             :rows="2"
             auto-resize
             maxlength="1000"
-            placeholder="Например: для первокурсников, больше примеров из практики"
+            placeholder="Например: для новых сотрудников, больше примеров из практики"
           />
           <div class="presentation-actions">
             <UiButton
@@ -161,8 +174,8 @@ onMounted(load)
               icon="pi pi-sparkles"
               :label="hasOutline ? 'Составить план заново' : 'Составить план'"
               :loading="outlineJob.busy.value"
-              :loading-text="outlineJob.progress.value || 'ИИ составляет план…'"
-              :disabled="aiStatus && !aiStatus.presentation"
+              :loading-text="outlineJob.progress.value || (fromArticleText ? 'Раскладываю текст по слайдам…' : 'ИИ составляет план…')"
+              :disabled="aiStatus && !aiStatus.presentation && !fromArticleText"
               @click="generateOutline"
             />
           </div>
@@ -462,6 +475,13 @@ onMounted(load)
 </template>
 
 <style scoped>
+.presentation-hint {
+  margin: 0;
+  color: var(--p-text-muted-color, #5b6b8c);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
 .presentation-actions,
 .presentation-slide__controls {
   display: flex;
