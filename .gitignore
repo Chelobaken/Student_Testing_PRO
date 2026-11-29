@@ -59,3 +59,6 @@ backend/.env*
 ### Собственные модели ИИ (файлы моделей не храним в git) ###
 /local-ai/models/*
 !/local-ai/models/README.md
+
+# Portable distribution: Docker archives, model weights and local settings.
+/Система обучения и тестирования222/

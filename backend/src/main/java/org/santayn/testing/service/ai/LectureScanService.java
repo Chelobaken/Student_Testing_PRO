@@ -188,6 +188,7 @@ public class LectureScanService implements AiJobHandler {
         if (engineService.isLocal(AiFeature.LECTURE_SCAN)) {
             return handleLocally(input, context);
         }
+        context.useEngine(properties.textEngine());
         List<String> pageTexts = recognizePages(input.path("files"), context);
         String recognized = String.join("\n\n", pageTexts).trim();
         if (recognized.isEmpty()) {

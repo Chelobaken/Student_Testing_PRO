@@ -27,8 +27,10 @@ public interface AiJobRepository extends JpaRepository<AiJob, Long> {
     @Query("update AiJob job set job.status = 1, job.availableAtUtc = :now where job.status = 2")
     int requeueRunning(@Param("now") Instant now);
 
-    @Query("select coalesce(sum(job.inputTokens + job.outputTokens), 0) from AiJob job where job.createdAtUtc >= :since")
-    long sumTokensSince(@Param("since") Instant since);
+    /** Старые записи без engine относятся к внешнему API; локальные токены не тратят его лимит. */
+    @Query("select coalesce(sum(job.inputTokens + job.outputTokens), 0) from AiJob job "
+            + "where job.createdAtUtc >= :since and (job.engine is null or job.engine <> 'local')")
+    long sumApiTokensSince(@Param("since") Instant since);
 
     @Query("select coalesce(sum(job.ocrPages), 0) from AiJob job where job.createdAtUtc >= :since")
     long sumOcrPagesSince(@Param("since") Instant since);

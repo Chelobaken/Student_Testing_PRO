@@ -68,11 +68,9 @@ import {
   useAuthStore,
 } from '@/stores/auth'
 
-import { useAiStatus } from '@/composables/ai/useAiStatus'
 
 const route = useRoute()
 const authStore = useAuthStore()
-const { aiStatus } = useAiStatus()
 
 const {
   loadingSubjects,
@@ -621,7 +619,6 @@ onMounted(async () => {
               />
 
               <UiButton
-                v-if="aiStatus?.presentation"
                 variant="secondary"
                 size="sm"
                 icon="pi pi-sparkles"

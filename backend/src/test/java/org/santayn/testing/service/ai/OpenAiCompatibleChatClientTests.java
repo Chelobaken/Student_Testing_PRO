@@ -49,6 +49,25 @@ class OpenAiCompatibleChatClientTests {
     }
 
     @Test
+    void ollamaUsesLocalEngineAndDoesNotRequireApiKey() throws Exception {
+        try (LoopbackAiServer server = LoopbackAiServer.start()) {
+            server.respond(request -> LoopbackAiServer.Response.ok(LoopbackAiServer.chat("ok")));
+            AiProperties properties = properties(" OLLAMA ", server.baseUrl());
+            properties.setApiKey("");
+
+            AiChatClient.AiChatResult result = client(properties).ask("st-presentation", "system", "user", 0.0, 100);
+
+            assertThat(properties.textEngine()).isEqualTo("local");
+            assertThat(result.inputTokens()).isEqualTo(120);
+            assertThat(result.outputTokens()).isEqualTo(30);
+            LoopbackAiServer.Request request = server.requests().get(0);
+            assertThat(request.path()).isEqualTo("/v1/chat/completions");
+            assertThat(request.body()).contains("\"model\":\"st-presentation\"");
+            assertThat(request.headers()).doesNotContainKey("authorization");
+        }
+    }
+
+    @Test
     void reportsRejectedKeyInRussianWithoutLeakingIt() throws Exception {
         try (LoopbackAiServer server = LoopbackAiServer.start()) {
             server.respond(request -> new LoopbackAiServer.Response(401, "{\"error\":\"bad key\"}"));

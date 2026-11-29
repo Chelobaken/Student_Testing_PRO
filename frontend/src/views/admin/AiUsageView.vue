@@ -108,8 +108,13 @@ onMounted(load)
         <UiStat label="Токены за период" :value="formatNumber(report.total.tokens)" />
         <UiStat label="Задач" :value="formatNumber(report.total.jobs)" />
         <UiStat label="Страниц OCR" :value="formatNumber(report.total.ocrPages)" />
-        <UiStat label="Лимит месяца" :value="limitText" />
+        <UiStat label="Лимит внешнего API за месяц" :value="limitText" />
       </UiStatGrid>
+
+      <UiAlert
+        variant="info"
+        message="Токены собственных языковых моделей показаны для справки и не расходуют лимит внешнего API. Сборка PPTX и PDF выполняется локально без токенов."
+      />
 
       <UiCard
         v-for="section in sections"

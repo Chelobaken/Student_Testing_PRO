@@ -139,7 +139,7 @@ public class AiUsageReportService {
                 properties.normalizedProvider(),
                 total.usage(),
                 properties.getMonthlyTokenLimit(),
-                jobRepository.sumTokensSince(monthStart),
+                jobRepository.sumApiTokensSince(monthStart),
                 types,
                 users,
                 groups,

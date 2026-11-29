@@ -17,6 +17,7 @@ public class AiProviderEndpoints {
     static final String YANDEX_OCR_URL = "https://ai.api.cloud.yandex.net/ocr/v1/recognizeText";
     static final String GIGACHAT_BASE_URL = "https://gigachat.devices.sberbank.ru/api/v1";
     static final String OPENAI_BASE_URL = "https://api.openai.com/v1";
+    static final String OLLAMA_BASE_URL = "http://localhost:11434/v1";
 
     private final AiProperties properties;
     private final GigaChatTokenProvider gigaChatTokenProvider;
@@ -46,6 +47,7 @@ public class AiProviderEndpoints {
         return switch (provider()) {
             case AiProperties.PROVIDER_YANDEX -> YANDEX_BASE_URL;
             case AiProperties.PROVIDER_GIGACHAT -> GIGACHAT_BASE_URL;
+            case AiProperties.PROVIDER_OLLAMA -> OLLAMA_BASE_URL;
             default -> OPENAI_BASE_URL;
         };
     }
@@ -103,7 +105,8 @@ public class AiProviderEndpoints {
                     "ИИ не настроен: администратор должен указать APP_AI_PROVIDER и APP_AI_API_KEY."
             );
         }
-        if (!AiProperties.PROVIDER_OPENAI.equals(provider()) && trim(properties.getApiKey()).isEmpty()) {
+        if (!AiProperties.PROVIDER_OPENAI.equals(provider())
+                && !AiProperties.PROVIDER_OLLAMA.equals(provider()) && trim(properties.getApiKey()).isEmpty()) {
             throw new AiUnavailableException("ИИ не настроен: не указан ключ API (APP_AI_API_KEY).");
         }
     }

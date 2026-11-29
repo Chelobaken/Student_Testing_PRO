@@ -38,6 +38,7 @@ public class AiImageClient {
     public boolean isAvailable() {
         return properties.textEnabled()
                 && properties.getImages().isGenerationEnabled()
+                && !AiProperties.PROVIDER_OLLAMA.equals(endpoints.provider())
                 && !endpoints.isGigaChat();
     }
 

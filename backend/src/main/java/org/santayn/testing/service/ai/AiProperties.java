@@ -2,6 +2,7 @@ package org.santayn.testing.service.ai;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.santayn.testing.models.ai.AiEngine;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.math.BigDecimal;
@@ -13,7 +14,8 @@ import java.util.Locale;
  *     <li>{@code none} — ИИ выключен (по умолчанию);</li>
  *     <li>{@code yandex} — Yandex AI Studio: тексты, распознавание сканов и картинки;</li>
  *     <li>{@code gigachat} — GigaChat API (только тексты);</li>
- *     <li>{@code openai} — любой OpenAI-совместимый API: Ollama, DeepSeek, прокси-агрегаторы.</li>
+ *     <li>{@code openai} — внешний OpenAI-совместимый API: DeepSeek, прокси-агрегаторы;</li>
+ *     <li>{@code ollama} — собственная языковая модель через OpenAI-совместимый API Ollama.</li>
  * </ul>
  */
 @Getter
@@ -25,6 +27,7 @@ public class AiProperties {
     public static final String PROVIDER_YANDEX = "yandex";
     public static final String PROVIDER_GIGACHAT = "gigachat";
     public static final String PROVIDER_OPENAI = "openai";
+    public static final String PROVIDER_OLLAMA = "ollama";
 
     private String provider = PROVIDER_NONE;
 
@@ -41,7 +44,7 @@ public class AiProperties {
 
     private int timeoutSeconds = 90;
 
-    /** Лимит токенов за календарный месяц (вход + выход), 0 — без лимита. */
+    /** Лимит токенов внешнего API за календарный месяц (вход + выход), 0 — без лимита. */
     private long monthlyTokenLimit = 20_000_000L;
 
     private Models models = new Models();
@@ -58,13 +61,18 @@ public class AiProperties {
     public String normalizedProvider() {
         String value = provider == null ? "" : provider.trim().toLowerCase(Locale.ROOT);
         return switch (value) {
-            case PROVIDER_YANDEX, PROVIDER_GIGACHAT, PROVIDER_OPENAI -> value;
+            case PROVIDER_YANDEX, PROVIDER_GIGACHAT, PROVIDER_OPENAI, PROVIDER_OLLAMA -> value;
             default -> PROVIDER_NONE;
         };
     }
 
     public boolean textEnabled() {
         return !PROVIDER_NONE.equals(normalizedProvider());
+    }
+
+    /** Протокол OpenAI не означает внешний сервис: Ollama учитывается как собственная модель. */
+    public String textEngine() {
+        return PROVIDER_OLLAMA.equals(normalizedProvider()) ? AiEngine.LOCAL : AiEngine.API;
     }
 
     @Getter

@@ -66,13 +66,13 @@
 
 | Переменная | Default | Назначение |
 |---|---|---|
-| `APP_AI_PROVIDER` | `none` | `none`, `yandex`, `gigachat`, `openai` |
+| `APP_AI_PROVIDER` | `none` | `none`, `yandex`, `gigachat`, `openai` (внешний API), `ollama` (собственная модель) |
 | `APP_AI_API_KEY` | пусто | ключ API (GigaChat — ключ авторизации) |
 | `APP_AI_FOLDER_ID` | пусто | каталог Yandex Cloud |
 | `APP_AI_BASE_URL` | по провайдеру | адрес API, например Ollama `http://host.docker.internal:11434/v1` |
 | `APP_AI_AUTH_SCHEME` | по провайдеру | `Api-Key` у Yandex, иначе `Bearer` |
 | `APP_AI_TIMEOUT_SECONDS` | `90` | timeout запроса к модели |
-| `APP_AI_MONTHLY_TOKEN_LIMIT` | `20000000` | токенов в месяц, `0` — без лимита |
+| `APP_AI_MONTHLY_TOKEN_LIMIT` | `20000000` | токенов внешнего API в месяц, `0` — без лимита; локальные токены исключены |
 | `APP_AI_MODEL_GRADING` | `aliceai-llm-flash` | проверка ответов и критерии |
 | `APP_AI_MODEL_LECTURE` | `aliceai-llm-flash` | разметка сканов |
 | `APP_AI_MODEL_PRESENTATION` | `aliceai-llm` | план презентации |

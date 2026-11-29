@@ -167,7 +167,14 @@ ON course_template."Id" = course_version."CourseTemplateId"
     AND membership."Role" = 1
     AND membership."RemovedAtUtc" IS NULL
 WHERE lecture."SubjectMembershipId" IS NULL
-  AND lecture."CourseVersionId" = course_version."Id";
+  AND lecture."CourseVersionId" = course_version."Id"
+  -- У шаблона может быть несколько версий с одинаковыми номерами лекций:
+  -- занятое место (membership, ordinal) не перезаписываем, иначе падает уникальный индекс.
+  AND NOT EXISTS (
+      SELECT 1 FROM "CourseLectures" taken
+      WHERE taken."SubjectMembershipId" = membership."Id"
+        AND taken."Ordinal" = lecture."Ordinal"
+  );
 
 ALTER TABLE "CourseLectures"
     ALTER COLUMN "CourseVersionId" DROP NOT NULL;

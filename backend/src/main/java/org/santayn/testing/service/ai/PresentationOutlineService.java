@@ -150,7 +150,9 @@ public class PresentationOutlineService implements AiJobHandler {
         input.put("instructions", AiText.truncate(AiText.trimToNull(instructions), 1000));
         input.put("textAmount", option(textAmount, TEXT_AMOUNTS.keySet(), DEFAULT_TEXT_AMOUNT));
         input.put("imageAmount", option(imageAmount, IMAGE_AMOUNTS.keySet(), DEFAULT_IMAGE_AMOUNT));
-        return jobService.enqueue(AiJobType.PRESENTATION_OUTLINE, ownerPersonId, lectureId.longValue(), input);
+        AiJob job = jobService.enqueue(AiJobType.PRESENTATION_OUTLINE, ownerPersonId, lectureId.longValue(), input);
+        job.setEngine(properties.textEngine());
+        return job;
     }
 
     @Override
@@ -160,6 +162,7 @@ public class PresentationOutlineService implements AiJobHandler {
 
     @Override
     public Object handle(AiJob job, AiJobContext context) {
+        context.useEngine(properties.textEngine());
         JsonNode input = jobService.readInput(job);
         Integer lectureId = job.getTargetId().intValue();
         context.progress("Читаю материалы лекции");

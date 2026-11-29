@@ -1,5 +1,6 @@
 package org.santayn.testing.service.ai;
 
+import org.santayn.testing.models.ai.AiEngine;
 import org.santayn.testing.repository.AiJobRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,21 +25,24 @@ public class AiUsageService {
     public Usage currentMonth() {
         Instant since = startOfMonth();
         return new Usage(
-                jobRepository.sumTokensSince(since),
+                jobRepository.sumApiTokensSince(since),
                 properties.getMonthlyTokenLimit(),
                 jobRepository.sumOcrPagesSince(since),
                 jobRepository.sumImagesSince(since)
         );
     }
 
-    /** Бросает исключение, если месячный лимит токенов уже исчерпан. */
+    /** Ограничивает только внешний API; собственная языковая модель не зависит от его бюджета. */
     @Transactional(readOnly = true)
     public void requireTokenBudget() {
+        if (AiEngine.LOCAL.equals(properties.textEngine())) {
+            return;
+        }
         long limit = properties.getMonthlyTokenLimit();
         if (limit <= 0) {
             return;
         }
-        long used = jobRepository.sumTokensSince(startOfMonth());
+        long used = jobRepository.sumApiTokensSince(startOfMonth());
         if (used >= limit) {
             throw new AiUnavailableException(
                     "Исчерпан месячный лимит ИИ (" + limit + " токенов). Его задаёт администратор: APP_AI_MONTHLY_TOKEN_LIMIT."

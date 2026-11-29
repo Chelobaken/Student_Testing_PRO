@@ -2,6 +2,7 @@ package org.santayn.testing.service.ai;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.santayn.testing.models.ai.AiJob;
+import org.santayn.testing.models.ai.AiEngine;
 import org.santayn.testing.models.ai.AiJobStatus;
 import org.santayn.testing.models.ai.AiJobType;
 import org.santayn.testing.models.lecture.LectureMaterial;
@@ -74,7 +75,9 @@ public class PresentationBuildService implements AiJobHandler {
         input.put("outline", outline);
         input.put("withPdf", withPdf);
         input.put("autoImages", autoImages);
-        return jobService.enqueue(AiJobType.PRESENTATION_BUILD, ownerPersonId, lectureId.longValue(), input);
+        AiJob job = jobService.enqueue(AiJobType.PRESENTATION_BUILD, ownerPersonId, lectureId.longValue(), input);
+        job.setEngine(AiEngine.LOCAL);
+        return job;
     }
 
     @Override
@@ -89,6 +92,7 @@ public class PresentationBuildService implements AiJobHandler {
 
     @Override
     public Object handle(AiJob job, AiJobContext context) throws Exception {
+        context.useEngine(AiEngine.LOCAL);
         JsonNode input = jobService.readInput(job);
         JsonNode outline = input.path("outline");
         Integer lectureId = job.getTargetId().intValue();

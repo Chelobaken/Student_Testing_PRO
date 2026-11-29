@@ -189,6 +189,7 @@ public class TextAnswerGradingService implements AiJobHandler {
             verdict = localAiClient.grade(input.question(), input.expected(), input.criteria(), input.points(), input.answer());
             context.useEngine(AiEngine.LOCAL);
         } else {
+            context.useEngine(properties.textEngine());
             usageService.requireTokenBudget();
             AiChatClient.AiChatResult result = chatClient.ask(
                     properties.getModels().getGrading(),
@@ -198,7 +199,6 @@ public class TextAnswerGradingService implements AiJobHandler {
                     700
             );
             context.addUsage(result);
-            context.useEngine(AiEngine.API);
             verdict = parseVerdict(AiJson.parseObject(result.text()));
         }
         Integer reviewStatus = transactionTemplate.execute(status -> applyVerdict(job.getTargetId(), expectedAnswer, verdict, local));
@@ -237,7 +237,7 @@ public class TextAnswerGradingService implements AiJobHandler {
         } else {
             usageService.requireTokenBudget();
             AiChatClient.AiChatResult result = chatClient.ask(properties.getModels().getGrading(), CRITERIA_PROMPT, prompt, 0.2, 600);
-            jobService.recordCompleted(AiJobType.CRITERIA_SUGGESTION, ownerPersonId, null, result, AiEngine.API);
+            jobService.recordCompleted(AiJobType.CRITERIA_SUGGESTION, ownerPersonId, null, result, properties.textEngine());
             modelText = result.text();
         }
         JsonNode criteria = AiJson.parseObject(modelText).path("criteria");

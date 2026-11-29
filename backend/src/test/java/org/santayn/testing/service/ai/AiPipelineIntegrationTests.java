@@ -8,9 +8,12 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.santayn.testing.models.ai.AiJob;
+import org.santayn.testing.models.ai.AiEngine;
+import org.santayn.testing.models.ai.AiJobType;
 import org.santayn.testing.models.ai.AiJobStatus;
 import org.santayn.testing.models.lecture.Lecture;
 import org.santayn.testing.models.lecture.LectureMaterial;
@@ -48,6 +51,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:student_test_ai;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;INIT=CREATE DOMAIN IF NOT EXISTS CITEXT AS VARCHAR",
@@ -78,6 +83,8 @@ class AiPipelineIntegrationTests {
     @Autowired private AiJobService jobService;
     @Autowired private ResponseReviewService reviewService;
     @Autowired private AiUsageReportService usageReportService;
+    @Autowired private AiUsageService usageService;
+    @Autowired private AiProperties properties;
     @Autowired private LectureScanService lectureScanService;
     @Autowired private PresentationOutlineService outlineService;
     @Autowired private PresentationBuildService buildService;
@@ -95,6 +102,12 @@ class AiPipelineIntegrationTests {
     @BeforeEach
     void resetServer() {
         SERVER.reset();
+    }
+
+    @AfterEach
+    void resetProvider() {
+        properties.setProvider(AiProperties.PROVIDER_OPENAI);
+        properties.setMonthlyTokenLimit(20_000_000L);
     }
 
     @Test
@@ -167,7 +180,8 @@ class AiPipelineIntegrationTests {
         SERVER.respond(request -> LoopbackAiServer.Response.ok(LoopbackAiServer.chat(
                 "{\"score\": 1, \"verdict\": \"correct\", \"confidence\": 0.9}"
         )));
-        AiUsageReportService.Usage before = usageReportService.report(null, null).total();
+        AiUsageReportService.Report beforeReport = usageReportService.report(null, null);
+        AiUsageReportService.Usage before = beforeReport.total();
         submitTextAnswer("ОЗУ — это память компьютера для запущенных программ");
 
         worker.runReadyJobsNow();
@@ -175,6 +189,7 @@ class AiPipelineIntegrationTests {
         AiUsageReportService.Report report = usageReportService.report(null, null);
         assertThat(report.total().jobs()).isEqualTo(before.jobs() + 1);
         assertThat(report.total().tokens()).isEqualTo(before.tokens() + 150);
+        assertThat(report.monthTokens()).isEqualTo(beforeReport.monthTokens() + 150);
         assertThat(report.byType()).anySatisfy(type -> {
             assertThat(type.title()).isEqualTo("Проверка ответов");
             assertThat(type.usage().tokens()).isGreaterThanOrEqualTo(150);
@@ -235,6 +250,7 @@ class AiPipelineIntegrationTests {
         worker.runReadyJobsNow();
         AiJob outlineDone = jobService.get(outlineJob.getId());
         assertThat(outlineDone.getError()).isNull();
+        assertThat(outlineDone.getEngine()).isEqualTo(AiEngine.API);
         JsonNode outline = jobService.readResult(outlineDone);
 
         assertThat(outline.path("slides")).hasSize(2);
@@ -244,7 +260,11 @@ class AiPipelineIntegrationTests {
 
         AiJob buildJob = buildService.enqueue(null, lecture.getId(), outline, true);
         worker.runReadyJobsNow();
-        JsonNode built = jobService.readResult(jobService.get(buildJob.getId()));
+        AiJob buildDone = jobService.get(buildJob.getId());
+        JsonNode built = jobService.readResult(buildDone);
+
+        assertThat(buildDone.getEngine()).isEqualTo(AiEngine.LOCAL);
+        assertThat(buildDone.getInputTokens() + buildDone.getOutputTokens()).isZero();
 
         assertThat(built.path("slides").asInt()).isEqualTo(3);
         List<LectureMaterial> materials = lectureMaterialService.findByLectureId(lecture.getId());
@@ -283,6 +303,65 @@ class AiPipelineIntegrationTests {
         assertThat(outline.path("title").asText()).isEqualTo("Спецификация ПО");
         assertThat(outline.path("slides").get(0).path("title").asText()).isEqualTo("Модели UML");
         assertThat(outline.path("slides").get(0).path("image").path("mode").asText()).isEqualTo("none");
+    }
+
+    @Test
+    void ollamaOutlineIsLocalEvenWhenExternalBudgetIsExhausted() {
+        jobService.recordCompleted(AiJobType.CRITERIA_SUGGESTION, null, null,
+                new AiChatClient.AiChatResult("", 10, 0), AiEngine.API);
+        properties.setMonthlyTokenLimit(1);
+        assertThatThrownBy(usageService::requireTokenBudget).isInstanceOf(AiUnavailableException.class);
+        properties.setProvider(AiProperties.PROVIDER_OLLAMA);
+        AiUsageReportService.Report before = usageReportService.report(null, null);
+        long localTokensBefore = before.byEngine().stream().filter(e -> AiEngine.LOCAL.equals(e.engine()))
+                .mapToLong(e -> e.usage().tokens()).sum();
+        Lecture lecture = new Lecture();
+        lecture.setTitle("Локальная презентация");
+        lecture.setContentFolderKey("ai-test-" + System.nanoTime());
+        lecture.setBody("Данные хранятся в таблицах, связанных ключами. ".repeat(12));
+        lecture = lectureRepository.saveAndFlush(lecture);
+        SERVER.respond(request -> LoopbackAiServer.Response.ok(LoopbackAiServer.chat("""
+                {"title": "Локальная презентация", "slides": [{"title": "Ключи в реляционных таблицах",
+                  "bullets": ["Первичный ключ однозначно определяет строку", "Внешний ключ связывает таблицы между собой"]}]}
+                """)));
+
+        // Без картинок: иначе добавится отдельный запрос перевода поисковых запросов.
+        AiJob queued = outlineService.enqueue(null, lecture.getId(), 5, null, null, "none");
+        assertThat(jobService.get(queued.getId()).getEngine()).isEqualTo(AiEngine.LOCAL);
+        worker.runReadyJobsNow();
+
+        AiJob done = jobService.get(queued.getId());
+        assertThat(done.getStatus()).isEqualTo(AiJobStatus.DONE);
+        assertThat(done.getEngine()).isEqualTo(AiEngine.LOCAL);
+        assertThat(done.getInputTokens() + done.getOutputTokens()).isEqualTo(150);
+        AiUsageReportService.Report after = usageReportService.report(null, null);
+        assertThat(after.monthTokens()).isEqualTo(before.monthTokens());
+        assertThat(after.total().tokens()).isEqualTo(before.total().tokens() + 150);
+        assertThat(after.byEngine()).anySatisfy(e -> {
+            assertThat(e.engine()).isEqualTo(AiEngine.LOCAL);
+            assertThat(e.usage().tokens()).isEqualTo(localTokensBefore + 150);
+        });
+        // Смена провайдера не меняет происхождение уже выполненных задач.
+        properties.setProvider(AiProperties.PROVIDER_OPENAI);
+        assertThat(jobService.get(queued.getId()).getEngine()).isEqualTo(AiEngine.LOCAL);
+        assertThat(usageReportService.report(null, null).monthTokens()).isEqualTo(before.monthTokens());
+    }
+
+    @Test
+    void externalBudgetExcludesLocalTokensAndIncludesLegacyJobs() {
+        long before = usageService.currentMonth().tokens();
+        properties.setMonthlyTokenLimit(before + 1);
+        jobService.recordCompleted(AiJobType.CRITERIA_SUGGESTION, null, null,
+                new AiChatClient.AiChatResult("", 1_000_000, 200), AiEngine.LOCAL);
+
+        assertThat(usageService.currentMonth().tokens()).isEqualTo(before);
+        assertThatCode(usageService::requireTokenBudget).doesNotThrowAnyException();
+
+        // У старых задач engine=null: их внешний расход должен сохраниться.
+        jobService.recordCompleted(AiJobType.CRITERIA_SUGGESTION, null, null,
+                new AiChatClient.AiChatResult("", 10, 20));
+        assertThat(usageService.currentMonth().tokens()).isEqualTo(before + 30);
+        assertThatThrownBy(usageService::requireTokenBudget).isInstanceOf(AiUnavailableException.class);
     }
 
     @Test
