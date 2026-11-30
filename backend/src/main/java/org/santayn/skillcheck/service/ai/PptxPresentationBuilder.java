@@ -57,6 +57,8 @@ public class PptxPresentationBuilder {
     private static final Color MUTED = new Color(0x5B6B8C);
     private static final Color ON_PRIMARY_SOFT = new Color(0xCFE0FF);
     private static final String FONT = "Arial";
+    private static final String CODE_FONT = "Consolas";
+    private static final Color CODE_TEXT = new Color(0xE6EDF7);
 
     private final XMLSlideShow slideShow = new XMLSlideShow();
     private final String presentationTitle;
@@ -105,7 +107,7 @@ public class PptxPresentationBuilder {
             case "table" -> !strings(slide.path("table").path("columns")).isEmpty();
             case "two_columns" -> !strings(slide.path("left").path("bullets")).isEmpty()
                     || !strings(slide.path("right").path("bullets")).isEmpty();
-            default -> !strings(slide.path("bullets")).isEmpty();
+            default -> !strings(slide.path("bullets")).isEmpty() || !slide.path("code").asText("").isBlank();
         };
     }
 
@@ -174,6 +176,16 @@ public class PptxPresentationBuilder {
                 target = newSlide(Color.WHITE);
                 header(target, title);
                 List<String> bullets = strings(slide.path("bullets"));
+                String code = slide.path("code").asText("").strip();
+                if (!code.isEmpty()) {
+                    // пример кода — во всю ширину под текстом, картинка на таком слайде не нужна
+                    double textHeight = bullets.isEmpty() ? 0 : 140;
+                    bullets(target, MARGIN, 130, WIDTH - 2 * MARGIN, textHeight, bullets, TEXT);
+                    code(target, code, 130 + textHeight + (bullets.isEmpty() ? 0 : 10), HEIGHT - 60);
+                    footer(target);
+                    notes(target, slide.path("notes").asText(""), null);
+                    return;
+                }
                 double bodyWidth = image == null ? WIDTH - 2 * MARGIN : 520;
                 bullets(target, MARGIN, 130, bodyWidth, 360, bullets, TEXT);
                 if (image != null) {
@@ -405,6 +417,36 @@ public class PptxPresentationBuilder {
         return lines;
     }
 
+    /** Пример кода: моноширинный шрифт на тёмной плашке, кегль — по самой длинной строке и числу строк. */
+    private void code(XSLFSlide slide, String code, double top, double bottom) {
+        String[] lines = code.split("\n");
+        int longest = 1;
+        for (String line : lines) {
+            longest = Math.max(longest, line.length());
+        }
+        double width = WIDTH - 2 * MARGIN;
+        double available = bottom - top - 28;
+        int size = (int) Math.min(20, Math.min(available / (lines.length * 1.3), (width - 40) / (longest * 0.62)));
+        size = Math.max(10, size);
+        double height = Math.min(bottom - top, lines.length * size * 1.3 + 28);
+        XSLFAutoShape box = slide.createAutoShape();
+        box.setShapeType(ShapeType.ROUND_RECT);
+        box.setAnchor(new Rectangle2D.Double(MARGIN, top, width, height));
+        box.setFillColor(DARK);
+        box.setLineColor(null);
+        box.setWordWrap(false);
+        box.setInsets(new org.apache.poi.sl.usermodel.Insets2D(14, 20, 14, 20));
+        box.clearText();
+        for (String line : lines) {
+            XSLFTextParagraph paragraph = box.addNewTextParagraph();
+            XSLFTextRun run = paragraph.addNewTextRun();
+            run.setText(line.isEmpty() ? " " : line);
+            run.setFontFamily(CODE_FONT);
+            run.setFontSize((double) size);
+            run.setFontColor(CODE_TEXT);
+        }
+    }
+
     private void picture(XSLFSlide slide, byte[] content, Rectangle2D frame) {
         try {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(content));
@@ -494,6 +536,8 @@ public class PptxPresentationBuilder {
                     graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                     graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                    // моноширинный шрифт примеров кода есть не везде, где рисуется PDF
+                    graphics.setRenderingHint(org.apache.poi.sl.draw.Drawable.FONT_MAP, java.util.Map.of(CODE_FONT, "Monospaced"));
                     graphics.setPaint(Color.WHITE);
                     graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
                     graphics.scale(2, 2);

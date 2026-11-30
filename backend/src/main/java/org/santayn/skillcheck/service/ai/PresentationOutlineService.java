@@ -110,10 +110,14 @@ public class PresentationOutlineService implements AiJobHandler {
             презентации и список слайдов (заголовок и начало текста). Для каждого слайда придумай запрос
             для поиска фотографии в Wikimedia Commons: 2–3 английских слова через пробел, без дефисов.
             Запрос — конкретный предмет или сцена, которые видно на фото и которые связаны с темой
-            презентации, а не перевод заголовка. Примеры для темы «Фишинг»:
-            «Как проверить письмо» → phishing email; «Что делать, если нажали на ссылку» →
-            network cable unplugged; «Звонки мошенников» → phone scam call.
-            Верни только JSON {"queries": ["...", "..."]} — столько запросов и в том же порядке.
+            презентации, а не перевод заголовка. В каждом запросе должно быть слово из области темы
+            (phishing, password, sql, database, customer service, call center…): без него многозначные
+            слова находят не то — «table join» даёт мебель, «first response» — аптечку.
+            Примеры для темы «Фишинг»: «Как проверить письмо» → phishing email; «Звонки мошенников» →
+            phone scam call. Для темы «SQL»: «Соединение таблиц» → sql join diagram. Для темы
+            «Клиентский сервис»: «Первый ответ» → customer support chat.
+            У каждого слайда есть номер. Верни только JSON, где ключ — номер слайда, а значение — запрос:
+            {"queries": {"1": "...", "2": "..."}} — по одному запросу на каждый номер.
             """;
 
     private final AiProperties properties;
@@ -487,7 +491,7 @@ public class PresentationOutlineService implements AiJobHandler {
      */
     private void englishQueries(ObjectNode outline, String model, AiJobContext context) {
         List<ObjectNode> images = new ArrayList<>();
-        List<Map<String, String>> slides = new ArrayList<>();
+        List<Map<String, Object>> slides = new ArrayList<>();
         for (JsonNode slide : outline.path("slides")) {
             ObjectNode image = (ObjectNode) slide.path("image");
             String query = image.path("query").asText("");
@@ -495,6 +499,7 @@ public class PresentationOutlineService implements AiJobHandler {
                 images.add(image);
                 String text = slide.path("bullets").path(0).asText(slide.path("steps").path(0).asText(""));
                 slides.add(Map.of(
+                        "номер", images.size(),
                         "заголовок", AiText.truncate(slide.path("title").asText(query).replace(" (продолжение)", ""), 120),
                         "текст", AiText.truncate(text, 160)));
             }
@@ -516,11 +521,10 @@ public class PresentationOutlineService implements AiJobHandler {
                 AiChatClient.AiChatResult result = chatClient.askJson(model, QUERY_PROMPT, request,
                         attempt == 1 ? 0.2 : 0.5, 1200);
                 context.addUsage(result);
-                JsonNode queries = AiJson.parseObject(result.text()).path("queries");
-                for (int i = 0; i < images.size() && i < queries.size(); i++) {
-                    String query = AiText.trimToNull(queries.get(i).asText(null));
-                    if (query != null && russianShare(query) < 0.5
-                            && russianShare(images.get(i).path("query").asText("")) >= 0.5) {
+                List<String> queries = queriesByNumber(AiJson.parseObject(result.text()).path("queries"), images.size());
+                for (int i = 0; i < images.size(); i++) {
+                    String query = englishOnly(queries.get(i));
+                    if (query != null && russianShare(images.get(i).path("query").asText("")) >= 0.5) {
                         images.get(i).put("query", shortQuery(query, 4));
                     }
                 }
@@ -534,6 +538,51 @@ public class PresentationOutlineService implements AiJobHandler {
                 LOGGER.warn("Запросы картинок не переведены (попытка {}): {}", attempt, failed.toString());
             }
         }
+    }
+
+    /**
+     * Запросы из ответа модели — по номерам слайдов: {"1": "...", "2": "..."} или [{"n": 1, "query": "..."}].
+     * Простой список принимается, только если его длина совпадает с числом слайдов: модель иногда
+     * пропускает слайд или добавляет лишний запрос, и по порядку запросы съезжают на соседние слайды.
+     */
+    static List<String> queriesByNumber(JsonNode queries, int count) {
+        List<String> result = new ArrayList<>(java.util.Collections.nCopies(count, (String) null));
+        if (queries.isObject()) {
+            queries.fields().forEachRemaining(entry -> put(result, entry.getKey(), entry.getValue().asText(null)));
+        } else if (queries.isArray()) {
+            boolean numbered = queries.size() > 0 && queries.get(0).isObject();
+            if (numbered) {
+                queries.forEach(item -> put(result, item.path("n").asText(item.path("номер").asText("")),
+                        item.path("query").asText(null)));
+            } else if (queries.size() == count) {
+                for (int i = 0; i < count; i++) {
+                    result.set(i, queries.get(i).asText(null));
+                }
+            }
+        }
+        return result;
+    }
+
+    private static void put(List<String> result, String number, String query) {
+        try {
+            int index = Integer.parseInt(number.trim()) - 1;
+            if (index >= 0 && index < result.size()) {
+                result.set(index, query);
+            }
+        } catch (NumberFormatException ignored) {
+            // ключ не номер слайда
+        }
+    }
+
+    /** Только латинские слова запроса: «FRT и FCR» → «FRT FCR»; null, если английских слов нет. */
+    static String englishOnly(String query) {
+        if (query == null) {
+            return null;
+        }
+        String latin = java.util.Arrays.stream(query.split("\\s+"))
+                .filter(word -> word.matches("[A-Za-z0-9][A-Za-z0-9'.+#]*"))
+                .collect(java.util.stream.Collectors.joining(" "));
+        return latin.isBlank() || !latin.matches(".*[A-Za-z].*") ? null : latin;
     }
 
     /** Первая строка-заголовок материалов («СТАТЬЯ 9. Спецификация ПО») — название, если статья названа не по-русски. */
@@ -579,7 +628,7 @@ public class PresentationOutlineService implements AiJobHandler {
             }
             if (!"none".equals(mode)) {
                 withImage++;
-            } else if (IMAGE_LAYOUTS.contains(slide.path("layout").asText())) {
+            } else if (IMAGE_LAYOUTS.contains(slide.path("layout").asText()) && slide.path("code").asText("").isBlank()) {
                 eligible.add(slide);
             }
         }

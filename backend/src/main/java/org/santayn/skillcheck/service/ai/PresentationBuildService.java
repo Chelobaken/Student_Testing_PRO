@@ -159,17 +159,31 @@ public class PresentationBuildService implements AiJobHandler {
     /**
      * Пороги подбора картинки, подобраны на оценках при сборке демо-статей. Сама оценка CLIP (косинус картинки
      * и английского запроса) отделяет плохо: мусор из выдачи получал 0,233–0,246 («Rakonto 01», «125», дверь
-     * с номером «101»), подходящие — 0,20–0,26. Надёжнее подтверждение названием файла: чем больше слов запроса
-     * в названии, тем ниже нужная оценка.
+     * с номером «101», тестовый SVG W3C на «group by» — 0,267), подходящие — 0,20–0,26. Надёжнее подтверждение
+     * названием файла: чем больше слов запроса в названии, тем ниже нужная оценка.
      */
     static final double FULL_TITLE_SCORE = 0.19;
     static final double HALF_TITLE_SCORE = 0.24;
-    static final double NO_TITLE_SCORE = 0.26;
+    static final double NO_TITLE_SCORE = 0.28;
+    /** Укороченный запрос теряет слово темы («first response» вместо «… customer support» — аптечка, 0,199). */
+    static final double STRICT_TITLE_SCORE = 0.215;
     static final double TITLE_MATCH_BONUS = 0.04;
 
     /** Итоговая оценка картинки (для выбора лучшей) или -1, если она не проходит порог. */
     static double imageScore(double clip, double titleMatch) {
-        double required = titleMatch >= 0.99 ? FULL_TITLE_SCORE : titleMatch >= 0.5 ? HALF_TITLE_SCORE : NO_TITLE_SCORE;
+        return imageScore(clip, titleMatch, 2, false);
+    }
+
+    /**
+     * @param queryWords значимых слов в запросе: совпадение одного слова («CSAT») — слабое подтверждение
+     * @param strict     запасной укороченный запрос — картинка берётся только с полным совпадением названия
+     */
+    static double imageScore(double clip, double titleMatch, int queryWords, boolean strict) {
+        boolean full = titleMatch >= 0.99 && queryWords >= 2;
+        if (strict && !full) {
+            return -1;
+        }
+        double required = strict ? STRICT_TITLE_SCORE : full ? FULL_TITLE_SCORE : titleMatch >= 0.5 ? HALF_TITLE_SCORE : NO_TITLE_SCORE;
         return clip >= required ? clip + TITLE_MATCH_BONUS * titleMatch : -1;
     }
 
@@ -180,8 +194,9 @@ public class PresentationBuildService implements AiJobHandler {
      */
     private PptxPresentationBuilder.SlideImage findImage(String query, java.util.Set<String> usedImages) {
         boolean ranker = localAiClient.isConfigured() && localAiClient.isModelReady("images");
-        for (String attempt : queryAttempts(query)) {
-            PptxPresentationBuilder.SlideImage image = findImage(attempt, usedImages, ranker);
+        List<String> attempts = queryAttempts(query);
+        for (String attempt : attempts) {
+            PptxPresentationBuilder.SlideImage image = findImage(attempt, usedImages, ranker, attempt != attempts.get(0));
             if (image != null) {
                 return image;
             }
@@ -198,7 +213,8 @@ public class PresentationBuildService implements AiJobHandler {
         return List.of(query.trim(), words[0] + " " + words[1]);
     }
 
-    private PptxPresentationBuilder.SlideImage findImage(String query, java.util.Set<String> usedImages, boolean ranker) {
+    private PptxPresentationBuilder.SlideImage findImage(String query, java.util.Set<String> usedImages, boolean ranker,
+                                                         boolean strict) {
         List<ImageSearchService.FoundImage> found;
         try {
             found = imageSearchService.search(query, 12).images().stream()
@@ -210,7 +226,7 @@ public class PresentationBuildService implements AiJobHandler {
         }
         if (ranker) {
             try {
-                return remember(rankedImage(query, found), usedImages);
+                return remember(rankedImage(query, found, strict), usedImages);
             } catch (RuntimeException rankFailed) {
                 LOGGER.info("Подбор картинок моделью не удался, беру по названию: {}", rankFailed.getMessage());
             }
@@ -241,7 +257,7 @@ public class PresentationBuildService implements AiJobHandler {
         return ranked.image();
     }
 
-    private Ranked rankedImage(String query, List<ImageSearchService.FoundImage> found) {
+    private Ranked rankedImage(String query, List<ImageSearchService.FoundImage> found, boolean strict) {
         List<ImageSearchService.FoundImage> candidates = new ArrayList<>();
         List<byte[]> images = new ArrayList<>();
         for (ImageSearchService.FoundImage candidate : found) {
@@ -266,7 +282,8 @@ public class PresentationBuildService implements AiJobHandler {
             if (scores.get(i) == null) {
                 continue;
             }
-            double score = imageScore(scores.get(i), ImageSearchService.titleMatch(candidates.get(i), query));
+            double score = imageScore(scores.get(i), ImageSearchService.titleMatch(candidates.get(i), query),
+                    ImageSearchService.significantWords(query), strict);
             if (score > bestScore) {
                 bestScore = score;
                 best = i;

@@ -102,6 +102,7 @@ function slideToForm(slide = {}) {
     rightText: joinLines(slide.right?.bullets),
     stepsText: joinLines(slide.steps),
     tableText: tableToText(slide.table),
+    code: slide.code || '',
     notes: slide.notes || '',
     image: {
       mode: slide.image?.mode || 'none',
@@ -139,6 +140,7 @@ function slideFromForm(slide) {
     right: { title: slide.rightTitle.trim(), bullets: lines(slide.rightText) },
     steps: lines(slide.stepsText),
     table: tableFromText(slide.tableText),
+    code: (slide.code || '').replace(/\s+$/, ''),
     notes: slide.notes.trim(),
     image,
   }

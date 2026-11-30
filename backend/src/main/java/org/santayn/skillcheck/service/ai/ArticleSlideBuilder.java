@@ -1,5 +1,6 @@
 package org.santayn.skillcheck.service.ai;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -31,6 +32,9 @@ final class ArticleSlideBuilder {
     static final int MAX_SLIDES = 60;
     /** Подпись к таблице или шагам — не длиннее этого. */
     static final int MAX_CAPTION = 200;
+    static final int MAX_CODE_LINES = 10;
+    /** Сколько текста может стоять над примером кода. */
+    static final int MAX_TEXT_WITH_CODE = 260;
 
     private static final Pattern LIST_ITEM = Pattern.compile("^\\s*([-*•–—▪●]|\\d{1,2}[.)])\\s+(.+)$");
     private static final Pattern NUMBERED = Pattern.compile("^\\s*\\d{1,2}[.)]\\s+.+$");
@@ -273,7 +277,24 @@ final class ArticleSlideBuilder {
                     structured = addTable(title, block.rows(), lead);
                     part++;
                 }
-                case "code" -> notes.append("Пример:\n").append(block.items().get(0)).append('\n');
+                case "code" -> {
+                    String code = block.items().get(0);
+                    if (fitsSlide(code)) {
+                        part = flush(title, bullets, notes, part);
+                        ObjectNode last = slides.isEmpty() ? null : (ObjectNode) slides.get(slides.size() - 1);
+                        if (part > 0 && last != null && "bullets".equals(last.path("layout").asText())
+                                && last.path("code").asText("").isEmpty() && bulletChars(last) <= MAX_TEXT_WITH_CODE) {
+                            last.put("code", code);
+                        } else {
+                            ObjectNode slide = slide("bullets", title + (part > 0 ? " (продолжение)" : ""));
+                            slide.put("code", code);
+                            slides.add(slide);
+                            part++;
+                        }
+                    } else {
+                        notes.append("Пример:\n").append(code).append('\n');
+                    }
+                }
                 default -> {
                 }
             }
@@ -406,6 +427,7 @@ final class ArticleSlideBuilder {
         slide.set("table", json.createObjectNode().set("columns", json.createArrayNode()));
         ((ObjectNode) slide.path("table")).set("rows", json.createArrayNode());
         slide.put("notes", "");
+        slide.put("code", "");
         slide.set("image", json.createObjectNode().put("mode", "none").put("query", "").put("prompt", ""));
         return slide;
     }
@@ -413,6 +435,21 @@ final class ArticleSlideBuilder {
     private static void appendNotes(ObjectNode slide, String notes) {
         String existing = slide.path("notes").asText("");
         slide.put("notes", AiText.truncate((existing.isEmpty() ? "" : existing + "\n") + notes.strip(), 1500));
+    }
+
+    /** Пример кода на слайде: не больше MAX_CODE_LINES строк — длинный уходит в заметки докладчика. */
+    static boolean fitsSlide(String code) {
+        String[] lines = code.split("\n");
+        return lines.length <= MAX_CODE_LINES && code.length() <= 480
+                && java.util.Arrays.stream(lines).allMatch(line -> line.length() <= 70);
+    }
+
+    private static int bulletChars(JsonNode slide) {
+        int chars = 0;
+        for (JsonNode bullet : slide.path("bullets")) {
+            chars += bullet.asText("").length();
+        }
+        return chars;
     }
 
     static boolean fitsProcess(List<String> steps) {

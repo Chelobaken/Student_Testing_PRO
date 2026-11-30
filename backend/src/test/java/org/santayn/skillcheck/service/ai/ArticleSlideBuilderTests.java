@@ -134,6 +134,24 @@ class ArticleSlideBuilderTests {
     }
 
     @Test
+    void shortCodeExampleStaysOnTheSlideAndLongOneGoesToNotes() {
+        String longCode = "SELECT 1;\n".repeat(14);
+        String source = "## Текст статьи\n## Вычисляемые столбцы\n"
+                + "В SELECT можно вычислять новые значения и давать им имена через AS:\n\n"
+                + "```sql\nSELECT name, price * 0.9 AS discounted\nFROM products;\n```\n\n"
+                + "## Длинный пример\nПолный скрипт:\n\n```sql\n" + longCode + "```\n";
+
+        ObjectNode outline = ArticleSlideBuilder.build(json, "SQL", source, true);
+
+        JsonNode first = outline.path("slides").get(0);
+        assertThat(first.path("bullets").get(0).asText()).endsWith("через AS:");
+        assertThat(first.path("code").asText()).contains("price * 0.9 AS discounted");
+        JsonNode second = outline.path("slides").get(1);
+        assertThat(second.path("code").asText()).isEmpty();
+        assertThat(second.path("notes").asText()).contains("SELECT 1;");
+    }
+
+    @Test
     void bulletsAreSpreadEvenlyWithoutAOneLineContinuation() {
         List<String> bullets = List.of("а".repeat(150), "б".repeat(150), "в".repeat(100), "г".repeat(40));
 

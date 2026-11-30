@@ -28,6 +28,13 @@ class PresentationImageScoreTests {
     }
 
     @Test
+    void shortenedQueryNeedsAFullTitleMatchAndAReasonableScore() {
+        assertThat(PresentationBuildService.imageScore(0.199, 1.0, 2, true)).as("аптечка на «first response»").isNegative();
+        assertThat(PresentationBuildService.imageScore(0.223, 1.0, 2, true)).as("twitter-phishing-email").isPositive();
+        assertThat(PresentationBuildService.imageScore(0.30, 0.5, 2, true)).isNegative();
+    }
+
+    @Test
     void clearlyMatchingPictureWithoutTitleStillPasses() {
         assertThat(PresentationBuildService.imageScore(0.29, 0)).isPositive();
     }

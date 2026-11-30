@@ -83,6 +83,11 @@ public class ImageSearchService {
     /** Доля значимых слов запроса, которые есть в названии файла (0..1) — подсказка в дополнение к модели CLIP. */
     public static double titleMatch(FoundImage image, String query) {
         String title = image.title() == null ? "" : image.title().toLowerCase(java.util.Locale.ROOT);
+        if (title.split("[^\\p{L}\\p{N}]+").length > MAX_TITLE_WORDS) {
+            // в длинном описании («Karoonda in the Murray Mallee… Changed monthly. New Years…») слова
+            // запроса встречаются случайно — такое совпадение не в счёт
+            return 0;
+        }
         int words = 0;
         int matched = 0;
         for (String word : query.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
@@ -94,6 +99,25 @@ public class ImageSearchService {
             }
         }
         return words == 0 ? 0 : (double) matched / words;
+    }
+
+    static final int MAX_TITLE_WORDS = 12;
+
+    /** Служебные файлы Commons — тестовые наборы W3C и т. п.: по названию подходят к любому запросу, но это не иллюстрации. */
+    static boolean isTechnicalFile(FoundImage image) {
+        String title = image.title() == null ? "" : image.title().toLowerCase(java.util.Locale.ROOT);
+        return title.contains("testsuite") || title.contains("test suite") || title.startsWith("w3c svg");
+    }
+
+    /** Значимых слов в запросе — тех же, что сверяет titleMatch. */
+    public static int significantWords(String query) {
+        int words = 0;
+        for (String word : query.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
+            if (word.length() >= 4 && !STOP_WORDS.contains(word)) {
+                words++;
+            }
+        }
+        return words;
     }
 
     private static final java.util.Set<String> STOP_WORDS = java.util.Set.of(
@@ -151,6 +175,7 @@ public class ImageSearchService {
 
         List<FoundImage> images = new ArrayList<>(wikimediaOutcome.images());
         images.addAll(openverseOutcome.images());
+        images.removeIf(ImageSearchService::isTechnicalFile);
         List<String> unavailable = new ArrayList<>();
         if (!wikimediaOutcome.ok()) {
             unavailable.add("wikimedia");

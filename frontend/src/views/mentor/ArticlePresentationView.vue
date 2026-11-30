@@ -299,6 +299,15 @@ onMounted(load)
             />
 
             <UiTextarea
+              v-if="slide.layout === 'bullets'"
+              v-model="slide.code"
+              class="presentation-code"
+              label="Пример кода (необязательно)"
+              :rows="slide.code ? 4 : 1"
+              auto-resize
+            />
+
+            <UiTextarea
               v-model="slide.notes"
               label="Заметки докладчика"
               :rows="2"
@@ -481,6 +490,10 @@ onMounted(load)
 </template>
 
 <style scoped>
+.presentation-code :deep(textarea) {
+  font-family: Consolas, 'Courier New', monospace;
+}
+
 .presentation-hint {
   margin: 0;
   color: var(--p-text-muted-color, #5b6b8c);
