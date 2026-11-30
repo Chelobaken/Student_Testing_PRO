@@ -11,6 +11,8 @@ import org.santayn.skillcheck.models.article.ArticleMaterial;
 import org.santayn.skillcheck.repository.ArticleRepository;
 import org.santayn.skillcheck.service.ArticleMaterialService;
 import org.santayn.skillcheck.service.article.ArticleTextExportService;
+
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -28,6 +30,8 @@ import java.util.Set;
  */
 @Service
 public class PresentationOutlineService implements AiJobHandler {
+
+    private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(PresentationOutlineService.class);
 
     static final int MIN_SOURCE_CHARS = 300;
     static final Set<String> LAYOUTS = Set.of("bullets", "two_columns", "process", "section", "quote", "table");
@@ -499,20 +503,36 @@ public class PresentationOutlineService implements AiJobHandler {
             return;
         }
         context.progress("Подбираю запросы для поиска картинок");
+        String request;
         try {
-            String request = "Тема презентации: «" + outline.path("title").asText("") + "».\nСлайды: "
+            request = "Тема презентации: «" + outline.path("title").asText("") + "».\nСлайды: "
                     + objectMapper.writeValueAsString(slides);
-            AiChatClient.AiChatResult result = chatClient.askJson(model, QUERY_PROMPT, request, 0.2, 800);
-            context.addUsage(result);
-            JsonNode queries = AiJson.parseObject(result.text()).path("queries");
-            for (int i = 0; i < images.size() && i < queries.size(); i++) {
-                String query = AiText.trimToNull(queries.get(i).asText(null));
-                if (query != null && russianShare(query) < 0.5) {
-                    images.get(i).put("query", shortQuery(query, 4));
-                }
-            }
         } catch (Exception failed) {
-            // без перевода остаются русские запросы — наставник может их поправить в мастере
+            return;
+        }
+        // без английских запросов картинок не будет совсем, поэтому при сбое — ещё одна попытка
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            try {
+                AiChatClient.AiChatResult result = chatClient.askJson(model, QUERY_PROMPT, request,
+                        attempt == 1 ? 0.2 : 0.5, 1200);
+                context.addUsage(result);
+                JsonNode queries = AiJson.parseObject(result.text()).path("queries");
+                for (int i = 0; i < images.size() && i < queries.size(); i++) {
+                    String query = AiText.trimToNull(queries.get(i).asText(null));
+                    if (query != null && russianShare(query) < 0.5
+                            && russianShare(images.get(i).path("query").asText("")) >= 0.5) {
+                        images.get(i).put("query", shortQuery(query, 4));
+                    }
+                }
+                long left = images.stream().filter(image -> russianShare(image.path("query").asText("")) >= 0.5).count();
+                if (left == 0) {
+                    return;
+                }
+                LOGGER.warn("Запросы картинок: не переведено {} из {} (попытка {}), ответ: {}", left, images.size(),
+                        attempt, AiText.truncate(result.text(), 300));
+            } catch (Exception failed) {
+                LOGGER.warn("Запросы картинок не переведены (попытка {}): {}", attempt, failed.toString());
+            }
         }
     }
 
@@ -704,6 +724,11 @@ public class PresentationOutlineService implements AiJobHandler {
             normalized.set("table", table(slide.path("table")));
             if ("table".equals(normalized.path("layout").asText()) && normalized.path("table").path("columns").isEmpty()) {
                 normalized.put("layout", "bullets");
+            }
+            String finalLayout = normalized.path("layout").asText();
+            if (("process".equals(finalLayout) && !normalized.path("steps").isEmpty()) || "table".equals(finalLayout)) {
+                // у шагов и таблицы тезисы выводятся подписью: модель же обычно повторяет в них те же шаги
+                normalized.set("bullets", objectMapper.createArrayNode());
             }
             String notes = textOr(slide.path("notes"), "", 1500);
             if (!code.isEmpty() && !textBullets.isEmpty()) {

@@ -149,13 +149,25 @@ public class PptxPresentationBuilder {
             case "process" -> {
                 target = newSlide(Color.WHITE);
                 header(target, title);
-                process(target, strings(slide.path("steps")));
+                String caption = caption(slide);
+                process(target, strings(slide.path("steps")), caption.isEmpty() ? 200 : 150);
+                if (!caption.isEmpty()) {
+                    text(target, MARGIN, 345, WIDTH - 2 * MARGIN, 130, caption,
+                            bulletFontSize(List.of(caption), WIDTH - 2 * MARGIN, 130, 22), TEXT, false);
+                }
                 footer(target);
             }
             case "table" -> {
                 target = newSlide(Color.WHITE);
                 header(target, title);
-                table(target, slide.path("table"));
+                String caption = caption(slide);
+                double top = 136;
+                if (!caption.isEmpty()) {
+                    int size = bulletFontSize(List.of(caption), WIDTH - 2 * MARGIN, 60, 20);
+                    text(target, MARGIN, 128, WIDTH - 2 * MARGIN, 60, caption, size, TEXT, false);
+                    top = 128 + 12 + textLinesHeight(caption, size, WIDTH - 2 * MARGIN);
+                }
+                table(target, slide.path("table"), top);
                 footer(target);
             }
             default -> {
@@ -203,7 +215,17 @@ public class PptxPresentationBuilder {
         bullets(slide, x + 20, 196, width - 40, 276, strings(column.path("bullets")), TEXT);
     }
 
-    private void process(XSLFSlide slide, List<String> steps) {
+    /** Пояснение к слайду-процессу или таблице: тезисы одним абзацем, если они короткие. */
+    static String caption(JsonNode slide) {
+        String text = String.join(" ", strings(slide.path("bullets"))).trim();
+        return text.length() <= 320 ? text : "";
+    }
+
+    private static double textLinesHeight(String text, int size, double width) {
+        return textLines(text, Math.max(10, (width - 28) / (size * 0.55))) * size * 1.2;
+    }
+
+    private void process(XSLFSlide slide, List<String> steps, double y) {
         if (steps.isEmpty()) {
             return;
         }
@@ -211,10 +233,12 @@ public class PptxPresentationBuilder {
         double arrow = 28;
         double gap = 10;
         double boxWidth = (WIDTH - 2 * MARGIN - (count - 1) * (arrow + 2 * gap)) / count;
-        double y = 200;
         double height = 170;
-        int longest = steps.stream().mapToInt(String::length).max().orElse(0);
-        int fontSize = longest > 90 ? 12 : longest > 60 || count > 4 ? 14 : 17;
+        // кегль — самый крупный, при котором влезает самый длинный шаг
+        int fontSize = 20;
+        for (String step : steps) {
+            fontSize = Math.min(fontSize, bulletFontSize(List.of("0. " + step), boxWidth - 4, height - 20, 20));
+        }
         for (int index = 0; index < count; index++) {
             double x = MARGIN + index * (boxWidth + arrow + 2 * gap);
             XSLFAutoShape box = slide.createAutoShape();
@@ -239,7 +263,7 @@ public class PptxPresentationBuilder {
     }
 
     /** Таблица: строка заголовков на синем, строки данных через одну на светлом фоне. */
-    private void table(XSLFSlide slide, JsonNode table) {
+    private void table(XSLFSlide slide, JsonNode table, double top) {
         List<String> columns = strings(table.path("columns"));
         if (columns.isEmpty()) {
             return;
@@ -252,7 +276,27 @@ public class PptxPresentationBuilder {
             }
             rows.add(cells);
         });
-        int fontSize = rows.size() <= 4 ? 18 : rows.size() <= 6 ? 15 : 13;
+        // строки держим внутри слайда: над таблицей может стоять пояснение
+        double available = HEIGHT - 50 - top;
+        int fontSize = 13;
+        double cellWidth = (WIDTH - 2 * MARGIN) / columns.size() - 16;
+        List<List<String>> all = new ArrayList<>();
+        all.add(columns);
+        all.addAll(rows);
+        for (int size : new int[]{22, 20, 18, 15, 13}) {
+            double needed = 0;
+            for (List<String> row : all) {
+                int lines = 1;
+                for (String cell : row) {
+                    lines = Math.max(lines, textLines(cell, Math.max(4, (cellWidth + 28) / (size * 0.55))));
+                }
+                needed += lines * size * 1.2 + 14;
+            }
+            if (needed <= available) {
+                fontSize = size;
+                break;
+            }
+        }
         double width = WIDTH - 2 * MARGIN;
         // createTable(строк, столбцов) заполняет и сетку столбцов (tblGrid): без неё PowerPoint
         // считает файл повреждённым.
@@ -264,7 +308,7 @@ public class PptxPresentationBuilder {
         for (int i = 0; i < columns.size(); i++) {
             shape.setColumnWidth(i, width / columns.size());
         }
-        shape.setAnchor(new Rectangle2D.Double(MARGIN, 136, width, (fontSize + 30.0) * (rows.size() + 1)));
+        shape.setAnchor(new Rectangle2D.Double(MARGIN, top, width, (fontSize + 30.0) * (rows.size() + 1)));
     }
 
     private static void fillTableRow(XSLFTable table, int rowIndex, List<String> cells, Color fill, Color color,
@@ -293,20 +337,26 @@ public class PptxPresentationBuilder {
         if (items.isEmpty()) {
             return;
         }
-        // Мало текста — крупнее шрифт: два-три коротких тезиса мелким кеглем оставляют пустым
-        // почти весь слайд. В узкой колонке рядом с картинкой кегль ограничен, чтобы текст влез.
-        int totalLength = items.stream().mapToInt(String::length).sum();
-        int fontSize = totalLength > 520 ? 15 : totalLength > 380 ? 17 : totalLength > 240 ? 20
-                : totalLength > 140 ? 24 : 28;
-        if (width < WIDTH - 2 * MARGIN - 1) {
-            fontSize = Math.min(fontSize, totalLength > 240 ? 18 : 22);
-        }
+        // Кегль — самый крупный, при котором тезисы помещаются в рамку: мало текста — крупно,
+        // много — мельче, но без пустого места под текстом.
+        int fontSize = bulletFontSize(items, width, height, width < WIDTH - 2 * MARGIN - 1 ? 24 : 28);
         XSLFTextBox box = slide.createTextBox();
         box.setAnchor(new Rectangle2D.Double(x, y, width, height));
         box.setWordWrap(true);
         box.clearText();
         for (String item : items) {
             XSLFTextParagraph paragraph = box.addNewTextParagraph();
+            java.util.regex.Matcher number = NUMBERED.matcher(item);
+            if (number.lookingAt()) {
+                // нумерованный пункт: номер вместо маркера, иначе получится «• 1.»
+                paragraph.setBullet(false);
+                paragraph.setLeftMargin(28.0);
+                paragraph.setIndent(-28.0);
+                paragraph.setSpaceAfter(40.0);
+                run(paragraph, number.group(1) + " ", fontSize, PRIMARY, true);
+                run(paragraph, item.substring(number.end()), fontSize, color, false);
+                continue;
+            }
             paragraph.setBullet(true);
             paragraph.setBulletCharacter("•");
             paragraph.setBulletFontColor(ACCENT);
@@ -315,6 +365,44 @@ public class PptxPresentationBuilder {
             paragraph.setSpaceAfter(40.0);
             run(paragraph, item, fontSize, color, false);
         }
+    }
+
+    private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile("^(\\d{1,2}[.)])\\s+");
+    private static final int[] BULLET_SIZES = {28, 26, 24, 22, 20, 18, 17, 16, 15, 14, 13};
+
+    /** Оценка высоты текста по средней ширине буквы Arial (~0.55 кегля) — с запасом. */
+    static int bulletFontSize(List<String> items, double width, double height, int max) {
+        for (int size : BULLET_SIZES) {
+            if (size > max) {
+                continue;
+            }
+            double charsPerLine = Math.max(10, (width - 28) / (size * 0.55));
+            int lines = 0;
+            for (String item : items) {
+                lines += textLines(item, charsPerLine);
+            }
+            double needed = lines * size * 1.2 + (items.size() - 1) * size * 1.2 * 0.4;
+            if (needed <= height * 0.95) {
+                return size;
+            }
+        }
+        return BULLET_SIZES[BULLET_SIZES.length - 1];
+    }
+
+    /** Число строк при переносе по словам. */
+    private static int textLines(String text, double charsPerLine) {
+        int lines = 1;
+        int current = 0;
+        for (String word : text.split("\\s+")) {
+            int length = word.length();
+            if (current > 0 && current + 1 + length > charsPerLine) {
+                lines++;
+                current = length;
+            } else {
+                current += (current > 0 ? 1 : 0) + length;
+            }
+        }
+        return lines;
     }
 
     private void picture(XSLFSlide slide, byte[] content, Rectangle2D frame) {

@@ -29,6 +29,8 @@ final class ArticleSlideBuilder {
     static final int MAX_BULLET = 300;
     static final int MAX_TABLE_ROWS = 7;
     static final int MAX_SLIDES = 60;
+    /** Подпись к таблице или шагам — не длиннее этого. */
+    static final int MAX_CAPTION = 200;
 
     private static final Pattern LIST_ITEM = Pattern.compile("^\\s*([-*•–—▪●]|\\d{1,2}[.)])\\s+(.+)$");
     private static final Pattern NUMBERED = Pattern.compile("^\\s*\\d{1,2}[.)]\\s+.+$");
@@ -233,6 +235,7 @@ final class ArticleSlideBuilder {
         StringBuilder notes = new StringBuilder();
         String title = section.title();
         int part = 0;
+        ObjectNode structured = null;
         for (Block block : section.blocks()) {
             switch (block.kind()) {
                 case "para" -> {
@@ -247,11 +250,16 @@ final class ArticleSlideBuilder {
                 case "bullets" -> bullets.addAll(block.items());
                 case "steps" -> {
                     if (fitsProcess(block.items())) {
+                        String lead = takeLead(bullets);
                         part = flush(title, bullets, notes, part);
                         ObjectNode process = slide("process", title + (part > 0 ? " (продолжение)" : ""));
                         ArrayNode steps = process.putArray("steps");
                         block.items().forEach(steps::add);
+                        if (lead != null) {
+                            process.putArray("bullets").add(lead);
+                        }
                         slides.add(process);
+                        structured = process;
                         part++;
                     } else {
                         for (int i = 0; i < block.items().size(); i++) {
@@ -260,8 +268,9 @@ final class ArticleSlideBuilder {
                     }
                 }
                 case "table" -> {
+                    String lead = takeLead(bullets);
                     part = flush(title, bullets, notes, part);
-                    addTable(title, block.rows());
+                    structured = addTable(title, block.rows(), lead);
                     part++;
                 }
                 case "code" -> notes.append("Пример:\n").append(block.items().get(0)).append('\n');
@@ -269,7 +278,20 @@ final class ArticleSlideBuilder {
                 }
             }
         }
+        // короткий вывод после шагов или таблицы — пояснение на том же слайде, а не отдельный слайд
+        if (structured != null && structured == slides.get(slides.size() - 1)
+                && structured.path("bullets").isEmpty() && bullets.size() == 1 && bullets.get(0).length() <= MAX_CAPTION) {
+            structured.putArray("bullets").add(bullets.remove(0));
+        }
         flush(title, bullets, notes, part);
+    }
+
+    /** Одна короткая фраза перед таблицей или шагами («Длина важнее сложности.») — подпись к ним. */
+    private static String takeLead(List<String> bullets) {
+        if (bullets.size() == 1 && bullets.get(0).length() <= MAX_CAPTION) {
+            return bullets.remove(0);
+        }
+        return null;
     }
 
     /** Накопленные тезисы раскладываются по слайдам: не больше MAX_ITEMS пунктов и MAX_CHARS символов. */
@@ -281,24 +303,56 @@ final class ArticleSlideBuilder {
             }
             return part;
         }
-        List<String> page = new ArrayList<>();
-        int chars = 0;
-        for (String bullet : bullets) {
-            if (!page.isEmpty() && (page.size() >= MAX_ITEMS || chars + bullet.length() > MAX_CHARS)) {
-                addBullets(title, page, part++);
-                page = new ArrayList<>();
-                chars = 0;
-            }
-            page.add(bullet);
-            chars += bullet.length();
+        for (List<String> page : paginate(bullets)) {
+            addBullets(title, page, part++);
         }
-        addBullets(title, page, part++);
         if (!notes.isEmpty()) {
             appendNotes((ObjectNode) slides.get(slides.size() - 1), notes.toString());
             notes.setLength(0);
         }
         bullets.clear();
         return part;
+    }
+
+    /**
+     * Раскладка тезисов по слайдам: сначала считается, сколько слайдов нужно при лимитах MAX_ITEMS и MAX_CHARS,
+     * затем текст распределяется между ними поровну — без «продолжения» из одной строки.
+     */
+    static List<List<String>> paginate(List<String> bullets) {
+        List<List<String>> greedy = greedy(bullets, MAX_ITEMS, MAX_CHARS);
+        int pages = greedy.size();
+        if (pages <= 1) {
+            return greedy;
+        }
+        int total = bullets.stream().mapToInt(String::length).sum();
+        for (int items = (bullets.size() + pages - 1) / pages; items <= MAX_ITEMS; items++) {
+            for (int chars = total / pages; chars < MAX_CHARS; chars += 20) {
+                List<List<String>> balanced = greedy(bullets, items, chars);
+                if (balanced.size() <= pages) {
+                    return balanced;
+                }
+            }
+        }
+        return greedy;
+    }
+
+    private static List<List<String>> greedy(List<String> bullets, int maxItems, int maxChars) {
+        List<List<String>> pages = new ArrayList<>();
+        List<String> page = new ArrayList<>();
+        int chars = 0;
+        for (String bullet : bullets) {
+            if (!page.isEmpty() && (page.size() >= maxItems || chars + bullet.length() > maxChars)) {
+                pages.add(page);
+                page = new ArrayList<>();
+                chars = 0;
+            }
+            page.add(bullet);
+            chars += bullet.length();
+        }
+        if (!page.isEmpty()) {
+            pages.add(page);
+        }
+        return pages;
     }
 
     private void addBullets(String title, List<String> items, int part) {
@@ -308,14 +362,24 @@ final class ArticleSlideBuilder {
         slides.add(slide);
     }
 
-    private void addTable(String title, List<List<String>> rows) {
+    private ObjectNode addTable(String title, List<List<String>> rows, String lead) {
         if (rows.size() < 2) {
-            return;
+            if (lead != null) {
+                addBullets(title, new ArrayList<>(List.of(lead)), 0);
+            }
+            return null;
         }
+        ObjectNode first = null;
         List<String> header = rows.get(0).subList(0, Math.min(5, rows.get(0).size()));
         List<List<String>> data = rows.subList(1, rows.size());
         for (int start = 0; start < data.size(); start += MAX_TABLE_ROWS) {
             ObjectNode slide = slide("table", title + (start > 0 ? " (продолжение)" : ""));
+            if (first == null) {
+                first = slide;
+                if (lead != null) {
+                    slide.putArray("bullets").add(lead);
+                }
+            }
             ObjectNode table = slide.putObject("table");
             ArrayNode columns = table.putArray("columns");
             header.forEach(columns::add);
@@ -328,6 +392,7 @@ final class ArticleSlideBuilder {
             }
             slides.add(slide);
         }
+        return first;
     }
 
     private ObjectNode slide(String layout, String title) {

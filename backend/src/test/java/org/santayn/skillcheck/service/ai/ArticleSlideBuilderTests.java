@@ -105,6 +105,44 @@ class ArticleSlideBuilderTests {
                 .isEqualTo("Сложные вопросы передаются старшему специалисту.");
     }
 
+    @Test
+    void shortLeadBeforeTableBecomesItsCaptionInsteadOfASeparateSlide() {
+        String source = """
+                ## Текст статьи
+                ## Требования к паролю
+                Длина важнее сложности.
+
+                | Хорошо | Плохо |
+                |---|---|
+                | 12 символов | 8 символов |
+                | Фраза | Дата рождения |
+
+                ## Если пароль украден
+                1. Смените пароль.
+                2. Завершите сеансы.
+                3. Сообщите в службу безопасности.
+
+                Регулярная смена пароля менее полезна, чем 2FA.
+                """;
+
+        ObjectNode outline = ArticleSlideBuilder.build(json, "Пароли", source, true);
+
+        assertThat(titles(outline)).containsExactly("Требования к паролю", "Если пароль украден");
+        assertThat(outline.path("slides").get(0).path("bullets").get(0).asText()).isEqualTo("Длина важнее сложности.");
+        assertThat(outline.path("slides").get(1).path("bullets").get(0).asText())
+                .isEqualTo("Регулярная смена пароля менее полезна, чем 2FA.");
+    }
+
+    @Test
+    void bulletsAreSpreadEvenlyWithoutAOneLineContinuation() {
+        List<String> bullets = List.of("а".repeat(150), "б".repeat(150), "в".repeat(100), "г".repeat(40));
+
+        List<List<String>> pages = ArticleSlideBuilder.paginate(bullets);
+
+        assertThat(pages).hasSize(2);
+        assertThat(pages.get(1)).hasSizeGreaterThan(1);
+    }
+
     private static String text(JsonNode slide) {
         StringBuilder text = new StringBuilder();
         slide.path("bullets").forEach(item -> text.append(item.asText()));

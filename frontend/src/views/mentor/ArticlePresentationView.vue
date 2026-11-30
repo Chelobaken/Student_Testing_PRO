@@ -93,6 +93,12 @@ const pageSubtitle = computed(() => (
   article.value?.title ? `Статья «${article.value.title}»` : ''
 ))
 
+function bulletsLabel(layout) {
+  if (layout === 'quote') return 'Текст'
+  if (layout === 'process' || layout === 'table') return 'Пояснение к слайду (необязательно)'
+  return 'Тезисы — по одному на строку'
+}
+
 function slidesText(count) {
   const value = Number(count) || 0
   const mod10 = value % 10
@@ -254,9 +260,9 @@ onMounted(load)
             </div>
 
             <UiTextarea
-              v-if="slide.layout === 'bullets' || slide.layout === 'quote'"
+              v-if="slide.layout !== 'two_columns' && slide.layout !== 'section'"
               v-model="slide.bulletsText"
-              :label="slide.layout === 'quote' ? 'Текст' : 'Тезисы — по одному на строку'"
+              :label="bulletsLabel(slide.layout)"
               :rows="4"
               auto-resize
             />

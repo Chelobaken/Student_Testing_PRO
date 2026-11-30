@@ -134,4 +134,14 @@ class PptxPresentationBuilderTests {
 
         assertThat(result.slideCount()).as("титульный, раздел и слайд с тезисами").isEqualTo(3);
     }
+
+    @Test
+    void bulletFontFillsTheBoxButKeepsLongTextInside() {
+        assertThat(PptxPresentationBuilder.bulletFontSize(java.util.List.of("Длина важнее сложности."), 864, 360, 28))
+                .isEqualTo(28);
+        String paragraph = "Пароль — это ключ от рабочих систем, почты и клиентских данных. ".repeat(6);
+        assertThat(PptxPresentationBuilder.bulletFontSize(java.util.List.of(paragraph), 520, 360, 24)).isEqualTo(24);
+        String longText = paragraph.repeat(3);
+        assertThat(PptxPresentationBuilder.bulletFontSize(java.util.List.of(longText), 520, 360, 24)).isLessThanOrEqualTo(16);
+    }
 }

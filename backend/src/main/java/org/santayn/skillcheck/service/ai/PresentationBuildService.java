@@ -31,6 +31,8 @@ import java.util.Objects;
 public class PresentationBuildService implements AiJobHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PresentationBuildService.class);
+    /** Столько слайдов даёт и план «весь текст статьи» длинного документа. */
+    static final int MAX_SLIDES = ArticleSlideBuilder.MAX_SLIDES;
     private static final String PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
     private final AiJobService jobService;
@@ -72,8 +74,8 @@ public class PresentationBuildService implements AiJobHandler {
         if (outline == null || !outline.path("slides").isArray() || outline.path("slides").isEmpty()) {
             throw new IllegalArgumentException("В плане презентации нет слайдов.");
         }
-        if (outline.path("slides").size() > 30) {
-            throw new IllegalArgumentException("В презентации может быть до 30 слайдов.");
+        if (outline.path("slides").size() > MAX_SLIDES) {
+            throw new IllegalArgumentException("В презентации может быть до " + MAX_SLIDES + " слайдов.");
         }
         Map<String, Object> input = new LinkedHashMap<>();
         input.put("outline", outline);
@@ -155,12 +157,21 @@ public class PresentationBuildService implements AiJobHandler {
     /** Сколько кандидатов скачивать для оценки моделью: больше — дольше сборка, а лучшие обычно в начале выдачи. */
     static final int RANKED_CANDIDATES = 8;
     /**
-     * Порог оценки CLIP (косинус картинки и английского запроса + прибавка за слова запроса в названии).
-     * Подобран на слайдах демо-статей: подходящие картинки получали 0,235–0,30, мимо темы (хлеб на «проверке
-     * отправителя», логотип Twitter на «компрометации пароля») — 0,220–0,229.
+     * Пороги подбора картинки, подобраны на оценках при сборке демо-статей. Сама оценка CLIP (косинус картинки
+     * и английского запроса) отделяет плохо: мусор из выдачи получал 0,233–0,246 («Rakonto 01», «125», дверь
+     * с номером «101»), подходящие — 0,20–0,26. Надёжнее подтверждение названием файла: чем больше слов запроса
+     * в названии, тем ниже нужная оценка.
      */
-    static final double MIN_IMAGE_SCORE = 0.232;
+    static final double FULL_TITLE_SCORE = 0.19;
+    static final double HALF_TITLE_SCORE = 0.24;
+    static final double NO_TITLE_SCORE = 0.26;
     static final double TITLE_MATCH_BONUS = 0.04;
+
+    /** Итоговая оценка картинки (для выбора лучшей) или -1, если она не проходит порог. */
+    static double imageScore(double clip, double titleMatch) {
+        double required = titleMatch >= 0.99 ? FULL_TITLE_SCORE : titleMatch >= 0.5 ? HALF_TITLE_SCORE : NO_TITLE_SCORE;
+        return clip >= required ? clip + TITLE_MATCH_BONUS * titleMatch : -1;
+    }
 
     /**
      * Картинка для слайда. Если в local-ai есть модель подбора картинок (CLIP), она смотрит на сами
@@ -250,13 +261,13 @@ public class PresentationBuildService implements AiJobHandler {
         // CLIP обучалась на английских подписях: сравниваем с английским запросом, а не с русским текстом слайда
         List<Double> scores = localAiClient.rankImages(List.of(query, "a photo of " + query), images);
         int best = -1;
-        double bestScore = MIN_IMAGE_SCORE;
+        double bestScore = 0;
         for (int i = 0; i < scores.size(); i++) {
             if (scores.get(i) == null) {
                 continue;
             }
-            double score = scores.get(i) + TITLE_MATCH_BONUS * ImageSearchService.titleMatch(candidates.get(i), query);
-            if (score >= bestScore) {
+            double score = imageScore(scores.get(i), ImageSearchService.titleMatch(candidates.get(i), query));
+            if (score > bestScore) {
                 bestScore = score;
                 best = i;
             }
